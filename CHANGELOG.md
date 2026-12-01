@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.03 – 2026-12-01
+
+### New
+- **Your own picture profiles** – “New profile” saves the current picture settings from the TV under a name; as many profiles as you like, one click to apply, ✕ to delete. Saving with an existing name overwrites it.
+- The old single “My profile” is taken over automatically.
+
 ## v1.02 – 2026-12-01
 
 ### New

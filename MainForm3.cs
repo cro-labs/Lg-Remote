@@ -96,7 +96,7 @@ namespace LgRemote
                 inputs = inputsList.Select(i => new { i.id, i.label }).ToArray(),
                 apps = apps.Select(a => new { a.id, a.title }).ToArray(),
                 presets = Presets.Select(p => new { p.name, p.hint }).ToArray(),
-                hasMine = !string.IsNullOrEmpty(cfg.MyProfile),
+                userProfiles = cfg.Profiles.Select(p => new { name = p.name, count = p.data.Split(';').Length }).ToList(),
                 pic = new
                 {
                     modes = currentModes.Select(m => new { m.id, m.label }).ToArray(),
@@ -217,8 +217,9 @@ namespace LgRemote
                             await Do(() => ApplyPreset(p.name, p.settings, p.hdr));
                             break;
                         }
-                    case "myProfile": await Do(ApplyMyProfile); break;
-                    case "saveMyProfile": await Do(SaveMyProfile); break;
+                    case "userProfile": { int i = Convert.ToInt32(m["index"]); await Do(() => ApplyProfile(i)); break; }
+                    case "saveProfile": { var n = S("name"); await Do(() => SaveProfile(n)); break; }
+                    case "deleteProfile": DeleteProfile(Convert.ToInt32(m["index"])); break;
                     case "saveComp":
                         {
                             if (m["cfg"] is Dictionary<string, object> c)

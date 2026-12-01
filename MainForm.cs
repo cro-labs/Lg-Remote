@@ -19,7 +19,8 @@ namespace LgRemote
         public bool OffRestart { get => OffRestartRaw ?? OffShutdown; set => OffRestartRaw = value; }
         public int DisplayOffAction;      // 0 nothing, 1 turn off the TV screen, 2 turn off the TV
         public string PcInput = "";       // "" = any input
-        public string MyProfile = "";
+        public string MyProfile = "";     // old single profile (taken over as “My profile”)
+        public List<(string name, string data)> Profiles = new List<(string, string)>();   // user picture profiles: "key:value;key:value"
         public long UpdateCheck;          // ticks of the last update check
         public string AdvLast = "";       // last values sent for options the TV won't report: "key:value;key:value"
         public string Lang = DefaultLang();
@@ -62,6 +63,12 @@ namespace LgRemote
                         case "wakeoninput": c.WakeOnInput = v != "0"; break;
                         case "offrestart": c.OffRestartRaw = v == "1"; break;
                         case "myprofile": c.MyProfile = v; break;
+                        case "profile":
+                            {
+                                int p = v.IndexOf('|');
+                                if (p > 0) c.Profiles.Add((v.Substring(0, p), v.Substring(p + 1)));
+                                break;
+                            }
                         case "lang": c.Lang = v; break;
                         case "advlast": c.AdvLast = v; break;
                         case "updatecheck": long.TryParse(v, out c.UpdateCheck); break;
@@ -69,6 +76,8 @@ namespace LgRemote
                 }
             }
             catch { }
+            if (c.Profiles.Count == 0 && !string.IsNullOrEmpty(c.MyProfile)) c.Profiles.Add(("My profile", c.MyProfile));
+            c.MyProfile = "";
             return c;
         }
 
@@ -79,10 +88,12 @@ namespace LgRemote
             try
             {
                 Directory.CreateDirectory(Dir);
-                File.WriteAllLines(FilePath, new[] { "ip=" + Ip, "key=" + Key, "mac=" + Mac,
+                var lines = new List<string> { "ip=" + Ip, "key=" + Key, "mac=" + Mac,
                     "autostart=" + B(AutoStart), "onstartup=" + B(OnStartup), "onwake=" + B(OnWake),
                     "offshutdown=" + B(OffShutdown), "offsleep=" + B(OffSleep),
-                    "displayoff=" + DisplayOffAction, "pcinput=" + PcInput, "wakeoninput=" + B(WakeOnInput), "offrestart=" + B(OffRestart), "myprofile=" + MyProfile, "lang=" + Lang, "advlast=" + AdvLast, "updatecheck=" + UpdateCheck });
+                    "displayoff=" + DisplayOffAction, "pcinput=" + PcInput, "wakeoninput=" + B(WakeOnInput), "offrestart=" + B(OffRestart), "lang=" + Lang, "advlast=" + AdvLast, "updatecheck=" + UpdateCheck };
+                foreach (var p in Profiles) lines.Add("profile=" + p.name.Replace("|", "/") + "|" + p.data);
+                File.WriteAllLines(FilePath, lines);
             }
             catch { }
         }

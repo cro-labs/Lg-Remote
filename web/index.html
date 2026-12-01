@@ -156,6 +156,9 @@ input[type=range].temp::-webkit-slider-runnable-track{background:linear-gradient
 .preset .ico{color:var(--accent);font-size:14px}
 .preset.mine .ico{color:var(--wine)}
 .preset.save{font-weight:400;color:var(--muted)}
+.preset .del{margin-left:4px;font-size:10px;color:var(--muted);opacity:0;padding:0 2px;border-radius:4px}
+.preset:hover .del{opacity:1}.preset .del:hover{color:#fff;background:#c42b1c}
+.newprof{display:flex;gap:6px;margin-top:8px}.newprof input{flex:1;min-width:0}
 .preset.save .ico{color:var(--muted)}
 /* description as a tooltip on hover */
 .preset[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:0;top:calc(100% + 6px);z-index:10;width:260px;
@@ -284,6 +287,10 @@ dialog .tv{display:block;width:100%;text-align:left;margin-top:8px}
   <div class="card">
     <h2><i class="ico">&#xE734;</i>Quick profiles</h2>
     <div class="presets" id="presets"></div>
+    <div class="newprof" id="newProf" style="display:none">
+      <input id="profName" maxlength="40" placeholder="Profile name">
+      <button class="accent" id="profSave">Save</button><button id="profCancel">Cancel</button>
+    </div>
   </div>
   <div class="card">
     <h2><i class="ico">&#xE91B;</i>Manual</h2>
@@ -595,6 +602,8 @@ const I18N = {
   "Reduce Blue Light": ["Smanjenje plavog svjetla", "Blaulicht reduzieren"], "Dark Room Mode": ["Način za tamnu sobu", "Dunkelraum-Modus"],
   "Level 1": ["Razina 1", "Stufe 1"], "Level 2": ["Razina 2", "Stufe 2"],
   "Game Genre": ["Žanr igre", "Spielgenre"],
+  "New profile": ["Novi profil", "Neues Profil"], "Profile name": ["Naziv profila", "Profilname"], "Delete": ["Obriši", "Löschen"],
+  "Reads the current picture settings from the TV and saves them as a new profile (same name = overwrite).": ["Pročita trenutne postavke slike s TV-a i spremi ih kao novi profil (isto ime = zamjena).", "Liest die aktuellen Bildeinstellungen vom TV und speichert sie als neues Profil (gleicher Name = überschreiben)."],
   "Check for updates": ["Provjeri ažuriranja", "Nach Updates suchen"], "Checking…": ["Provjeravam…", "Prüfe…"],
   "You have the latest version": ["Imaš najnoviju verziju", "Du hast die neueste Version"], "Downloading…": ["Preuzimam…", "Lade herunter…"],
   "Update check failed": ["Provjera nije uspjela", "Prüfung fehlgeschlagen"],
@@ -619,6 +628,10 @@ const I18N_RX = [
   [/^PC: HDMI (\d+)$/, ["Računalo: HDMI $1", "PC: HDMI $1"]],
   [/^Sent to the TV: (.+?) → (.+)$/, ["Poslano na TV: $1 → $2", "An den TV gesendet: $1 → $2"]],
   [/^Sent to the TV: (.+)$/, ["Poslano na TV: $1", "An den TV gesendet: $1"]],
+  [/^Your profile – (\d+) settings$/, ["Tvoj profil – $1 postavki", "Dein Profil – $1 Einstellungen"]],
+  [/^Delete profile “(.+)”\?$/, ["Obrisati profil „$1”?", "Profil „$1“ löschen?"]],
+  [/^Profile “(.+)” saved \((\d+) settings\)\.$/, ["Profil „$1” spremljen ($2 postavki).", "Profil „$1“ gespeichert ($2 Einstellungen)."]],
+  [/^Profile “(.+)” deleted\.$/, ["Profil „$1” obrisan.", "Profil „$1“ gelöscht."]],
   [/^Update to v(.+)$/, ["Ažuriraj na v$1", "Auf v$1 aktualisieren"]],
   [/^Updated (.+)$/, ["Osvježeno $1", "Aktualisiert $1"]],
   [/^On \((.+)\)$/, ["Uključeno ($1)", "Ein ($1)"]],
@@ -892,6 +905,15 @@ function applyUpdate(m) {
   if (m.state === 'latest' || m.state === 'error') setTimeout(() => { if (updState === m.state) applyUpdate({ state: '' }); }, 5000);
   if (m.state === 'available') toast('Update to v' + m.version);
 }
+function showNewProfile() {
+  $('#newProf').style.display = 'flex'; $('#profName').value = ''; $('#profName').focus();
+}
+$('#profCancel').onclick = () => { $('#newProf').style.display = 'none'; };
+$('#profSave').onclick = () => {
+  const n = $('#profName').value.trim(); if (!n) { $('#profName').focus(); return; }
+  send('saveProfile', { name: n }); $('#newProf').style.display = 'none';
+};
+$('#profName').onkeydown = e => { if (e.key === 'Enter') $('#profSave').click(); else if (e.key === 'Escape') $('#profCancel').click(); e.stopPropagation(); };
 function setTvInfo(s) {
   const t = [s.tvModel, s.tvFirmware ? 'Firmware ' + s.tvFirmware : null].filter(Boolean).join(' · ');
   $('#tvInfo').textContent = t; $('#tvInfo').style.display = t ? '' : 'none';
@@ -916,12 +938,20 @@ function applyState(s) {
   if ($('#inputs').dataset.h !== ih) { $('#inputs').innerHTML = ih; $('#inputs').dataset.h = ih; $$('#inputs button').forEach(b => b.onclick = () => send('input', { id: b.dataset.in })); }
   // presets
   const esc = t => t.replace(/"/g, '&quot;');
+  const up = s.userProfiles || [];
   const ph = s.presets.map((p, i) => `<div class="preset" data-i="${i}" data-tip="${esc(p.hint)}"><i class="ico">&#xE91B;</i>${p.name}</div>`).join('')
-    + `<div class="preset mine" data-i="mine" data-tip="${s.hasMine ? 'Restores your saved picture settings.' : 'Not saved yet – adjust the picture, then click “Save as mine”.'}"><i class="ico">&#xE734;</i>My profile</div>`
-    + `<div class="preset save" data-i="save" data-tip="Reads the current settings from the TV and saves them as My profile."><i class="ico">&#xE74E;</i>Save as mine</div>`;
+    + up.map((p, i) => `<div class="preset mine" data-u="${i}" data-tip="Your profile – ${p.count} settings"><i class="ico">&#xE734;</i><span class="pn">${esc(p.name).replace(/</g, '&lt;')}</span><b class="del" data-del="${i}" title="Delete">✕</b></div>`).join('')
+    + `<div class="preset save" data-i="save" data-tip="Reads the current picture settings from the TV and saves them as a new profile (same name = overwrite)."><i class="ico">&#xE710;</i>New profile</div>`;
   if ($('#presets').dataset.h !== ph) {
     $('#presets').innerHTML = ph; $('#presets').dataset.h = ph;
-    $$('.preset').forEach(p => p.onclick = () => p.dataset.i === 'mine' ? send('myProfile') : p.dataset.i === 'save' ? send('saveMyProfile') : send('preset', { index: +p.dataset.i }));
+    $$('#presets .preset').forEach(p => p.onclick = e => {
+      if (e.target.dataset.del != null) {
+        const name = p.querySelector('.pn').textContent;
+        if (confirm(trText('Delete profile “' + name + '”?'))) send('deleteProfile', { index: +e.target.dataset.del });
+      } else if (p.dataset.u != null) send('userProfile', { index: +p.dataset.u });
+      else if (p.dataset.i === 'save') showNewProfile();
+      else send('preset', { index: +p.dataset.i });
+    });
   }
   // picture
   const p = s.pic;

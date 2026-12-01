@@ -449,34 +449,62 @@ namespace LgRemote
             }
         }
 
-        async Task SaveMyProfile()
+        /// <summary>Reads the current picture settings from the TV and stores them under a name (same name = overwrite).</summary>
+        async Task SaveProfile(string name)
         {
+            name = (name ?? "").Trim();
+            if (name.Length == 0) name = "My profile";
+            if (name.Length > 40) name = name.Substring(0, 40);
             var s = await tv.GetSettings("picture", ProfileKeys);
             var parts = s.Where(kv => kv.Value != null && ProfileKeys.Contains(kv.Key)).Select(kv => kv.Key + ":" + kv.Value).ToList();
             if (parts.Count == 0) { lblPic.Text = "The TV returned no settings."; lblPic.ForeColor = Red; return; }
-            cfg.MyProfile = string.Join(";", parts);
+            int i = cfg.Profiles.FindIndex(p => string.Equals(p.name, name, StringComparison.OrdinalIgnoreCase));
+            if (i >= 0) cfg.Profiles[i] = (cfg.Profiles[i].name, string.Join(";", parts));
+            else cfg.Profiles.Add((name, string.Join(";", parts)));
             cfg.Save();
-            lblPic.Text = $"My profile saved ({parts.Count} settings).";
+            Log($"Profile “{name}” saved: " + string.Join(";", parts));
+            lblPic.Text = $"Profile “{name}” saved ({parts.Count} settings).";
             lblPic.ForeColor = Green;
+            SchedulePush();
         }
 
-        async Task ApplyMyProfile()
+        async Task ApplyProfile(int index)
         {
-            if (string.IsNullOrEmpty(cfg.MyProfile))
-            {
-                lblPic.Text = "My profile isn't saved yet. Adjust the picture, then click “Save as mine”.";
-                lblPic.ForeColor = Color.DarkOrange;
-                return;
-            }
+            if (index < 0 || index >= cfg.Profiles.Count) return;
+            var p = cfg.Profiles[index];
             var d = new Dictionary<string, object>();
-            foreach (var part in cfg.MyProfile.Split(';'))
+            foreach (var part in p.data.Split(';'))
             {
                 var i = part.IndexOf(':');
                 if (i <= 0) continue;
                 var v = part.Substring(i + 1);
                 d[part.Substring(0, i)] = int.TryParse(v, out int n) ? (object)n : v;
             }
-            await ApplyPreset("My profile", d);
+            await ApplyPreset(p.name, d);
+        }
+
+        void DeleteProfile(int index)
+        {
+            if (index < 0 || index >= cfg.Profiles.Count) return;
+            var name = cfg.Profiles[index].name;
+            cfg.Profiles.RemoveAt(index);
+            cfg.Save();
+            lblPic.Text = $"Profile “{name}” deleted.";
+            lblPic.ForeColor = Theme.Muted;
+            SchedulePush();
+        }
+
+        // classic UI buttons
+        Task SaveMyProfile() => SaveProfile("My profile");
+        async Task ApplyMyProfile()
+        {
+            if (cfg.Profiles.Count == 0)
+            {
+                lblPic.Text = "No profile saved yet. Adjust the picture, then save it as a profile.";
+                lblPic.ForeColor = Color.DarkOrange;
+                return;
+            }
+            await ApplyProfile(Math.Max(0, cfg.Profiles.FindIndex(p => p.name == "My profile")));
         }
 
         static void AddRow(TableLayoutPanel t, string label, Control c, Control extra = null)
