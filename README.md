@@ -4,6 +4,18 @@ Windows program za upravljanje LG OLED televizorima (webOS) preko mreže – dal
 
 Testirano na **LG OLED42C5**; trebalo bi raditi i na ostalim webOS modelima iz 2024./2025. (C4, G4, C5, G5).
 
+## Izgled
+
+![Daljinski](screenshots/remote.jpg)
+
+| Slika | Napredno |
+|---|---|
+| ![Slika](screenshots/picture.jpg) | ![Napredno](screenshots/advanced.jpg) |
+
+| Paljenje / gašenje | Informacije |
+|---|---|
+| ![Paljenje / gašenje](screenshots/power.jpg) | ![Informacije](screenshots/information.jpg) |
+
 ## Mogućnosti
 - **Daljinski** – strelice, OK, Natrag, Početna, glasnoća, ulazi, paljenje/gašenje (Wake-on-LAN)
 - **Slika** – način slike, svjetlina, kontrast, temperatura boje, gama, gotovi profili (PC rad, Igre, Film/HDR, Noć) i vlastiti profil; automatski bira HDR/Dolby inačicu načina
