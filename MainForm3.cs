@@ -1,0 +1,273 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Web.Script.Serialization;
+using System.Windows.Forms;
+
+namespace LgRemote
+{
+    /// <summary>Most između HTML sučelja (WebView2) i postojeće logike programa.</summary>
+    partial class MainForm
+    {
+        static readonly JavaScriptSerializer Js = new JavaScriptSerializer();
+        object webUi;                 // WebUi (namjerno object: WebView2 vrste se učitavaju tek kad zatrebaju)
+        bool webMode;
+        List<(string id, string label)> inputsList = new List<(string, string)>();
+        bool infoBusy;
+
+        void StartWebUi()
+        {
+            if (Environment.GetCommandLineArgs().Contains("--klasicno")) return;   // staro sučelje na zahtjev
+            Load += async (s, e) =>
+            {
+                try
+                {
+                    var ui = await CreateWeb();
+                    webUi = ui;
+                    webMode = true;
+                    foreach (Control c in Controls) if (c != ui) c.Visible = false;
+                    sized = false;
+                    if (!StartInTray && WindowState != FormWindowState.Minimized) ApplySize();
+                    // obavijesti iz starog sučelja prosljeđuju se na web
+                    lblStatus.TextChanged += (o, a) => PostStatus();
+                    lblStatus.ForeColorChanged += (o, a) => PostStatus();
+                    lblPic.TextChanged += (o, a) => Post(new { type = "pic", text = lblPic.Text, color = Hex(lblPic.ForeColor) });
+                    lblSaved.TextChanged += (o, a) => Post(new { type = "saved", text = lblSaved.Text, color = Hex(lblSaved.ForeColor) });
+                    lblVol.TextChanged += (o, a) => SchedulePush();
+                }
+                catch (Exception ex)
+                {
+                    Log("HTML sučelje nije dostupno (" + (ex.InnerException ?? ex).Message + "), koristim klasično");
+                }
+            };
+        }
+
+        // odvojeno da se WebView2 vrste ne dotaknu dok nisu potrebne
+        async Task<Control> CreateWeb()
+        {
+            var ui = await WebUi.CreateAsync(this, Theme.Back, OnWebMessage);
+            webObj = ui;
+            return ui.Control;
+        }
+        WebUi webObj;
+
+        void Post(object o)
+        {
+            if (!webMode) return;
+            var json = Js.Serialize(o);
+            if (InvokeRequired) BeginInvoke((Action)(() => webObj?.Post(json))); else webObj?.Post(json);
+        }
+
+        static string Hex(Color c) => c.IsEmpty ? "" : $"#{c.R:X2}{c.G:X2}{c.B:X2}";
+
+        void PostStatus() => Post(new { type = "status", text = lblStatus.Text, color = Hex(lblStatus.ForeColor), connected = tv != null && tv.Connected });
+
+        bool pushPending;
+        void SchedulePush()
+        {
+            if (!webMode || pushPending) return;
+            pushPending = true;
+            BeginInvoke((Action)(async () => { await Task.Delay(120); pushPending = false; PushState(); }));
+        }
+
+        void PushTheme() => Post(new { type = "theme", dark = Theme.IsDark, accent = Hex(Theme.Accent) });
+
+        void PushState()
+        {
+            if (!webMode) return;
+            int ct = tempBar != null ? tempBar.Value - 50 : 0;
+            var picValues = new Dictionary<string, object>();
+            foreach (var kv in sliderCtl) picValues[kv.Key] = int.TryParse(kv.Value.val.Text, out int n) ? (object)n : null;
+            Post(new
+            {
+                type = "state",
+                lang = cfg.Lang,
+                theme = new { dark = Theme.IsDark, accent = Hex(Theme.Accent) },
+                ip = txtIp.Text,
+                status = new { text = lblStatus.Text, color = Hex(lblStatus.ForeColor), connected = tv != null && tv.Connected },
+                volume = lblVol.Text == "–" ? -1 : trkVol.Value,
+                muted,
+                inputs = inputsList.Select(i => new { i.id, i.label }).ToArray(),
+                apps = apps.Select(a => new { a.id, a.title }).ToArray(),
+                presets = Presets.Select(p => new { p.name, p.hint }).ToArray(),
+                hasMine = !string.IsNullOrEmpty(cfg.MyProfile),
+                pic = new
+                {
+                    modes = currentModes.Select(m => new { m.id, m.label }).ToArray(),
+                    mode = cmbMode.SelectedIndex >= 0 && cmbMode.SelectedIndex < currentModes.Length ? currentModes[cmbMode.SelectedIndex].id : null,
+                    values = picValues,
+                    temp = tempVal != null && tempVal.Text != "–" ? (int?)ct : null,
+                    gamma = cmbGamma.SelectedIndex >= 0 ? GammaModes[cmbGamma.SelectedIndex].id : null,
+                    energy = cmbEnergy.SelectedIndex >= 0 ? EnergyModes[cmbEnergy.SelectedIndex].id : null,
+                    gammas = GammaModes.Select(g => new { g.id, g.label }).ToArray(),
+                    energies = EnergyModes.Select(g => new { g.id, g.label }).ToArray()
+                },
+                comp = new
+                {
+                    autoStart = cfg.AutoStart, wakeOnInput = cfg.WakeOnInput, onStartup = cfg.OnStartup, onWake = cfg.OnWake,
+                    offShutdown = cfg.OffShutdown, offRestart = cfg.OffRestart, offSleep = cfg.OffSleep,
+                    displayOff = cfg.DisplayOffAction.ToString(), pcInput = cfg.PcInput
+                },
+                service = TvService.Status()
+            });
+        }
+
+        // ---------- naredbe iz HTML-a ----------
+
+        async void OnWebMessage(string json)
+        {
+            Dictionary<string, object> m;
+            try { m = Js.DeserializeObject(json) as Dictionary<string, object>; } catch { return; }
+            if (m == null) return;
+            string S(string k) => m.TryGetValue(k, out var v) && v != null ? v.ToString() : null;
+            int I(string k) => int.TryParse(S(k), out int n) ? n : 0;
+
+            try
+            {
+                switch (S("cmd"))
+                {
+                    case "ready": PushTheme(); PushState(); return;
+                    case "toTray":
+                        Hide();
+                        tray?.ShowBalloonTip(2000, "LG TV daljinski", L("Program radi u pozadini. Dvoklik na ikonu ga otvara.", "Still running in the background. Double-click the icon to open.", "Läuft im Hintergrund weiter. Doppelklick auf das Symbol öffnet es."), ToolTipIcon.Info);
+                        return;
+                    case "exit": reallyExit = true; Close(); return;
+                    case "lang":
+                        cfg.Lang = S("lang") ?? "hr";
+                        cfg.Save();
+                        if (tray?.ContextMenuStrip != null) TranslateTray(tray.ContextMenuStrip);
+                        return;
+                    case "size":
+                        {
+                            var h = I("h");
+                            if (h > 200 && h != webContentHeight)
+                            {
+                                webContentHeight = h;
+                                if (WindowState == FormWindowState.Normal && !(StartInTray && !Visible)) { sized = false; ApplySize(); }
+                            }
+                            return;
+                        }
+                    case "grow":
+                        {
+                            var by = I("by");
+                            if (by <= 0 || WindowState != FormWindowState.Normal) return;
+                            float sc = DeviceDpi / 96f;
+                            var wa = Screen.FromControl(this).WorkingArea;
+                            int newH = Math.Min(Height + (int)Math.Ceiling(by * sc), wa.Height);
+                            if (newH > Height)
+                            {
+                                webContentHeight += by;
+                                Height = newH;
+                                if (Bottom > wa.Bottom) Top = Math.Max(wa.Top, wa.Bottom - Height);
+                            }
+                            return;
+                        }
+                    case "connect": txtIp.Text = S("ip") ?? ""; await Connect(true); break;
+                    case "discover": await DiscoverWeb(); break;
+                    case "powerOn": await PowerOn(); break;
+                    case "powerOff": await Do(() => tv.Request("system/turnOff")); break;
+                    case "screenOff": await Do(ScreenOffManual); break;
+                    case "screenOn": await Do(() => tv.SetScreen(true)); break;
+                    case "volUp": await Do(async () => { await tv.Request("audio/volumeUp"); await RefreshVolume(); }); break;
+                    case "volDown": await Do(async () => { await tv.Request("audio/volumeDown"); await RefreshVolume(); }); break;
+                    case "setVol": { var v = I("value"); await Do(async () => { await tv.Request("audio/setVolume", TvClient.Obj("volume", v)); await RefreshVolume(); }); break; }
+                    case "mute": await Do(async () => { await tv.Request("audio/setMute", TvClient.Obj("mute", !muted)); await RefreshVolume(); }); break;
+                    case "input": { var id = S("id"); await Do(() => tv.Request("tv/switchInput", TvClient.Obj("inputId", id))); break; }
+                    case "button": { var n = S("name"); await Do(() => tv.Button(n)); return; }
+                    case "launch": { var id = S("id"); await Do(() => tv.Request("system.launcher/launch", TvClient.Obj("id", id))); break; }
+                    case "toast":
+                        {
+                            var t = S("text");
+                            await Do(() => tv.Request("system.notifications/createToast", TvClient.Obj("message", t)));
+                            Post(new { type = "toast", text = "Poruka poslana na TV." });
+                            break;
+                        }
+                    case "loadPic": if (tv != null && tv.Connected) await Do(LoadPicture); break;
+                    case "advLoad": if (tv != null && tv.Connected) await Do(LoadAdvanced); break;
+                    case "advSet": { var c = S("cat"); var k = S("key"); var v = S("value"); var l = S("label"); await Do(() => SetAdvanced(c, k, v, l)); break; }
+                    case "info":
+                        if (infoBusy || !Visible || WindowState == FormWindowState.Minimized) return;   // u traci / smanjeno: ništa ne radi
+                        infoBusy = true;
+                        try { await PushInfo(); } finally { infoBusy = false; }
+                        return;
+                    case "picSet":
+                        {
+                            var key = S("key");
+                            object val = m["value"] is int iv ? (object)iv : S("value");
+                            await Do(async () =>
+                            {
+                                await tv.SetSettings("picture", TvClient.Obj(key, val));
+                                await Task.Delay(900);           // TV zaobilazne naredbe izvršava s kašnjenjem
+                                await LoadPicture();
+                            });
+                            break;
+                        }
+                    case "picMode": await ChangeMode(S("id")); break;
+                    case "preset":
+                        {
+                            var p = Presets[Math.Max(0, Math.Min(Presets.Length - 1, I("index")))];
+                            await Do(() => ApplyPreset(p.name, p.settings, p.hdr));
+                            break;
+                        }
+                    case "myProfile": await Do(ApplyMyProfile); break;
+                    case "saveMyProfile": await Do(SaveMyProfile); break;
+                    case "saveComp":
+                        {
+                            if (m["cfg"] is Dictionary<string, object> c)
+                            {
+                                bool B(string k) => c.TryGetValue(k, out var v) && v is bool b && b;
+                                string T(string k) => c.TryGetValue(k, out var v) ? v?.ToString() ?? "" : "";
+                                chkAuto.Checked = B("autoStart"); chkWakeInput.Checked = B("wakeOnInput");
+                                chkOnStart.Checked = B("onStartup"); chkOnWake.Checked = B("onWake");
+                                chkOffShut.Checked = B("offShutdown"); chkOffRestart.Checked = B("offRestart"); chkOffSleep.Checked = B("offSleep");
+                                cmbDisp.SelectedIndex = int.TryParse(T("displayOff"), out int d) ? Math.Max(0, Math.Min(2, d)) : 0;
+                                cmbIn.SelectedIndex = Math.Max(0, Array.IndexOf(InputIds, T("pcInput")));
+                                SaveCompanion();
+                            }
+                            break;
+                        }
+                    case "toggleService": await ToggleService(); break;
+                }
+            }
+            catch (Exception ex) { SetStatus("Greška: " + ex.Message, Red); }
+            PushState();
+        }
+
+        async Task ChangeMode(string id)
+        {
+            var label = currentModes.FirstOrDefault(x => x.id == id).label ?? id;
+            lblPic.Text = $"Prebacujem na „{label}”…"; lblPic.ForeColor = Theme.Muted;
+            await Do(async () =>
+            {
+                await tv.SetSettings("picture", TvClient.Obj("pictureMode", id));
+                string now = null;
+                for (int i = 0; i < 10; i++)
+                {
+                    await Task.Delay(500);
+                    now = TvClient.Str(await tv.GetSettings("picture", "pictureMode"), "pictureMode");
+                    if (now == id) break;
+                }
+                await LoadPicture();
+                lblPic.Text = now == id ? $"Način slike: {label}" : $"TV nije prebacio na „{label}” (ostao: {now}). U HDR-u su dostupni samo HDR načini.";
+                lblPic.ForeColor = now == id ? Green : Color.DarkOrange;
+            });
+        }
+
+        async Task DiscoverWeb()
+        {
+            SetStatus("Tražim LG TV na mreži…", Theme.Muted);
+            var list = await TvClient.Discover();
+            if (list.Count == 0)
+            {
+                SetStatus("TV nije pronađen. Upiši IP ručno (TV: Postavke → Općenito → Mreža).", Red);
+                return;
+            }
+            if (list.Count == 1) { txtIp.Text = list[0].ip; await Connect(true); return; }
+            SetStatus($"Pronađeno: {list.Count}", Theme.Muted);
+            Post(new { type = "choose", list = list.Select(x => new { x.ip, x.name }).ToArray() });
+        }
+    }
+}
