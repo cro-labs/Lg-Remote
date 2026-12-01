@@ -276,6 +276,7 @@ namespace LgRemote
                 case "aiSoundPlus": case "aiSound": return "AI Sound";
                 case "cinema": return "Cinema";
                 case "game": return "Game";
+                case "movie": return "Cinema";
                 case "music": return "Music";
                 case "clearVoice": return "Clear Voice";
                 case "sports": return "Sports";
@@ -321,19 +322,23 @@ namespace LgRemote
             {
                 async Task<T2> Try<T2>(Func<Task<T2>> f) where T2 : class { try { return await f(); } catch { return null; } }
                 var sys = await Try(() => tv.Request("system/getSystemInfo", null, 3000));
-                var sw = await Try(() => tv.Request("com.webos.service.update/getCurrentSWInformation", null, 3000));
                 var power = await Try(() => tv.PowerState());
                 var app = await Try(() => tv.ForegroundApp());
-                var pic = await Try(() => tv.GetSettings("picture", "pictureMode", "energySaving", "hdrDynamicToneMapping", "truMotionMode", "peakBrightness", "dynamicContrast", "colorGamut", "eyeComfortMode"));
+                // one key at a time: one key the TV refuses (e.g. TruMotion in Game mode) would fail the whole request
+                var pic = new Dictionary<string, object>();
+                foreach (var k in new[] { "pictureMode", "energySaving", "hdrDynamicToneMapping", "truMotionMode", "peakBrightness", "dynamicContrast", "colorGamut", "eyeComfortMode" })
+                {
+                    var one = await Try(() => tv.GetSettings("picture", k));
+                    if (one != null && one.TryGetValue(k, out var v)) pic[k] = v;
+                }
                 var snd = await Try(() => tv.GetSettings("sound", "soundOutput", "soundMode"));
                 var net = await Try(() => tv.GetSettings("network", "deviceName"));
 
-                V("Model", TvClient.Str(sys, "modelName"));
+                V("Model", TvClient.Str(sys, "modelName") ?? tvModel);
                 V("Network name", TvClient.Str(net, "deviceName"));
-                var webos = TvClient.Str(sw, "product_name");
-                var ver = TvClient.Str(sw, "major_ver") != null ? TvClient.Str(sw, "major_ver") + "." + TvClient.Str(sw, "minor_ver") : null;
-                V("System", webos);
-                V("Firmware", ver);
+                if (!tvVersionRead) await ReadTvVersion();
+                V("System", tvWebOs);
+                V("Firmware", tvFirmware);
                 V("State", Fmt(power), power == "Active" ? "on" : power != null ? "off" : "");
 
                 string port = null;

@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.04 – 2026-12-01
+
+### Fixed
+- TV model wasn't shown under the connection status on newer firmware (the TV refuses the firmware request with “401 insufficient permissions”, which also blocked the model). Firmware is shown when the TV allows it.
+- Information tab didn't show picture mode, HDR signal and other picture info when the TV refused a single setting (e.g. TruMotion in Game mode) – settings are now read one by one.
+
 ## v1.03 – 2026-12-01
 
 ### New

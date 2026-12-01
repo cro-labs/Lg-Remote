@@ -332,21 +332,60 @@ namespace LgRemote
             finally { connecting = false; SchedulePush(); }
         }
 
-        string tvModel, tvFirmware;
+        string tvModel, tvFirmware, tvWebOs;
+        bool tvVersionRead;
+
+        /// <summary>
+        /// Model / firmware / webOS version. Newer firmware refuses some of these calls (401) for third-party apps,
+        /// so several sources are tried one after another.
+        /// </summary>
+        async Task ReadTvVersion()
+        {
+            tvVersionRead = true;
+            var errors = new List<string>();
+            async Task<Dictionary<string, object>> Try(string uri, Dictionary<string, object> payload = null)
+            {
+                try { return await tv.Request(uri, payload, 3000); }
+                catch (Exception ex) { errors.Add(uri.Substring(uri.LastIndexOf('/') + 1) + ": " + ex.Message); return null; }
+            }
+            var sys = await Try("system/getSystemInfo");
+            tvModel = TvClient.Str(sys, "modelName") ?? tvModel;
+            var sw = await Try("com.webos.service.update/getCurrentSWInformation");
+            var maj = TvClient.Str(sw, "major_ver"); var min = TvClient.Str(sw, "minor_ver");
+            if (maj != null) tvFirmware = maj + (min != null ? "." + min : "");
+            tvWebOs = TvClient.Str(sw, "product_name") ?? tvWebOs;
+            if (tvFirmware == null || tvModel == null)
+            {
+                var sp = await Try("com.webos.service.tv.systemproperty/getSystemInfo", TvClient.Obj("keys", new[] { "modelName", "firmwareVersion", "sdkVersion" }));
+                tvModel = tvModel ?? TvClient.Str(sp, "modelName");
+                tvFirmware = tvFirmware ?? TvClient.Str(sp, "firmwareVersion");
+                if (tvWebOs == null && TvClient.Str(sp, "sdkVersion") != null) tvWebOs = "webOS " + TvClient.Str(sp, "sdkVersion");
+            }
+            if (tvFirmware == null || tvModel == null)
+            {
+                // plain HTTP API on port 3000 (webOS 5+), no pairing needed
+                try
+                {
+                    using (var wc = new System.Net.WebClient())
+                    {
+                        wc.Headers[System.Net.HttpRequestHeader.ContentType] = "application/json";
+                        var json = await wc.UploadStringTaskAsync("http://" + cfg.Ip + ":3000/api/com.webos.service.tv.systemproperty/getSystemInfo",
+                            "{\"keys\":[\"modelName\",\"firmwareVersion\",\"sdkVersion\"]}");
+                        var d = new System.Web.Script.Serialization.JavaScriptSerializer().Deserialize<Dictionary<string, object>>(json);
+                        tvModel = tvModel ?? TvClient.Str(d, "modelName");
+                        tvFirmware = tvFirmware ?? TvClient.Str(d, "firmwareVersion");
+                    }
+                }
+                catch (Exception ex) { errors.Add("http getSystemInfo: " + ex.Message); }
+            }
+            Log("TV: " + (tvModel ?? "?") + ", firmware " + (tvFirmware ?? "?") + ", " + (tvWebOs ?? "?")
+                + (tvFirmware == null || tvModel == null ? "  (" + string.Join("; ", errors) + ")" : ""));
+        }
 
         async Task LoadTvData()
         {
             // model and firmware, shown under the connection status
-            try
-            {
-                var sys = await tv.Request("system/getSystemInfo", null, 3000);
-                var sw = await tv.Request("com.webos.service.update/getCurrentSWInformation", null, 3000);
-                tvModel = TvClient.Str(sys, "modelName");
-                var maj = TvClient.Str(sw, "major_ver"); var min = TvClient.Str(sw, "minor_ver");
-                tvFirmware = maj != null ? maj + (min != null ? "." + min : "") : null;
-                Log("TV: " + tvModel + ", firmware " + tvFirmware + ", " + TvClient.Str(sw, "product_name"));
-            }
-            catch (Exception ex) { Log("TV info: " + ex.Message); }
+            await ReadTvVersion();
             try { var inp = await tv.GetInputs(); if (inp.Count > 0) SetInputs(inp); } catch { }
             try
             {
