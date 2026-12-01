@@ -10,22 +10,36 @@ namespace LgRemote
 {
     class Config
     {
-        public static string Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "LG Daljinski");
-        public static string FilePath = Path.Combine(Dir, "postavke.ini");
+        public static string Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "LG TV Remote");
+        public static string FilePath = Path.Combine(Dir, "settings.ini");
+        static readonly string OldFile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "LG Daljinski", "postavke.ini");
         public string Ip = "", Key = "", Mac = "";
         public bool AutoStart, OnStartup, OnWake, OffShutdown, OffSleep, WakeOnInput = true;
         public bool? OffRestartRaw;
         public bool OffRestart { get => OffRestartRaw ?? OffShutdown; set => OffRestartRaw = value; }
-        public int DisplayOffAction;      // 0 ništa, 1 isključi ekran TV-a, 2 ugasi TV
-        public string PcInput = "";       // "" = bilo koji ulaz
+        public int DisplayOffAction;      // 0 nothing, 1 turn off the TV screen, 2 turn off the TV
+        public string PcInput = "";       // "" = any input
         public string MyProfile = "";
-        public string Lang = "hr";
+        public string Lang = DefaultLang();
+
+        // first start: follow the Windows display language
+        static string DefaultLang()
+        {
+            var l = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+            return l == "hr" || l == "bs" || l == "sr" ? "hr" : l == "de" ? "de" : "en";
+        }
 
         public static Config Load()
         {
             var c = new Config();
             try
             {
+                // settings from older versions (%APPDATA%\LG Daljinski\postavke.ini) are taken over once
+                if (!File.Exists(FilePath) && File.Exists(OldFile) && FilePath.StartsWith(Dir))
+                {
+                    Directory.CreateDirectory(Dir);
+                    File.Copy(OldFile, FilePath);
+                }
                 foreach (var line in File.ReadAllLines(FilePath))
                 {
                     var i = line.IndexOf('=');
@@ -89,11 +103,11 @@ namespace LgRemote
 
         internal static readonly Color Dark = Color.FromArgb(55, 71, 79), Red = Color.FromArgb(198, 40, 40),
                               Green = Color.FromArgb(46, 125, 50), Wine = Color.FromArgb(165, 0, 52);
-        static Color Blue => Theme.Accent;   // boja naglaska iz Windowsa
+        static Color Blue => Theme.Accent;   // accent color from Windows
 
         public MainForm()
         {
-            Text = "LG TV daljinski";
+            Text = "LG TV Remote";
             Font = new Font(System.Drawing.FontFamily.Families.Any(f => f.Name == "Segoe UI Variable Text") ? "Segoe UI Variable Text" : "Segoe UI", 10f);
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
@@ -105,26 +119,26 @@ namespace LgRemote
 
             var root = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false, Padding = new Padding(14, 10, 14, 6) };
 
-            // --- veza ---
+            // --- connection ---
             var conn = Row();
-            conn.Controls.Add(new Label { Text = "IP TV-a:", AutoSize = true, Margin = new Padding(0, 8, 4, 0) });
+            conn.Controls.Add(new Label { Text = "TV IP:", AutoSize = true, Margin = new Padding(0, 8, 4, 0) });
             txtIp.Text = cfg.Ip;
             txtIp.Margin = new Padding(0, 4, 6, 0);
             conn.Controls.Add(txtIp);
-            conn.Controls.Add(Btn("Pronađi", Dark, async () => await Discover(), 110, Icons.Search));
-            conn.Controls.Add(Btn("Spoji", Blue, async () => await Connect(true), 100, Icons.Link));
+            conn.Controls.Add(Btn("Find", Dark, async () => await Discover(), 110, Icons.Search));
+            conn.Controls.Add(Btn("Connect", Blue, async () => await Connect(true), 100, Icons.Link));
             conn.Controls.Add(lblStatus);
             root.Controls.Add(conn);
 
-            // --- napajanje ---
-            var power = Group("Napajanje", Icons.Power);
-            power.Controls.Add(Btn("Upali", Green, async () => await PowerOn(), 140, Icons.Power));
-            power.Controls.Add(Btn("Ugasi", Red, () => Do(() => tv.Request("system/turnOff")), 140, Icons.Power));
-            power.Controls.Add(Btn("Ekran isključi", Dark, () => Do(ScreenOffManual), 150, Icons.Tv));
-            power.Controls.Add(Btn("Ekran uključi", Dark, () => Do(() => tv.SetScreen(true)), 150, Icons.Tv));
+            // --- power ---
+            var power = Group("Power", Icons.Power);
+            power.Controls.Add(Btn("Turn on", Green, async () => await PowerOn(), 140, Icons.Power));
+            power.Controls.Add(Btn("Turn off", Red, () => Do(() => tv.Request("system/turnOff")), 140, Icons.Power));
+            power.Controls.Add(Btn("Screen off", Dark, () => Do(ScreenOffManual), 150, Icons.Tv));
+            power.Controls.Add(Btn("Screen on", Dark, () => Do(() => tv.SetScreen(true)), 150, Icons.Tv));
             root.Controls.Add(power.Parent);
 
-            // --- zvuk ---
+            // --- volume ---
             var sound = Group("Zvuk", Icons.Volume);
             sound.Controls.Add(Btn(Icons.Available ? "" : "−", Dark, () => Do(async () => { await tv.Request("audio/volumeDown"); await RefreshVolume(); }), 44, Icons.Minus));
             trkVol.Margin = new Padding(4, 6, 4, 0);
@@ -139,18 +153,18 @@ namespace LgRemote
             sound.Controls.Add(trkVol);
             sound.Controls.Add(Btn(Icons.Available ? "" : "+", Dark, () => Do(async () => { await tv.Request("audio/volumeUp"); await RefreshVolume(); }), 44, Icons.Plus));
             sound.Controls.Add(lblVol);
-            btnMute = Btn("Utišaj", Dark, () => Do(async () => { await tv.Request("audio/setMute", TvClient.Obj("mute", !muted)); await RefreshVolume(); }), 130, Icons.Mute);
+            btnMute = Btn("Mute", Dark, () => Do(async () => { await tv.Request("audio/setMute", TvClient.Obj("mute", !muted)); await RefreshVolume(); }), 130, Icons.Mute);
             sound.Controls.Add(btnMute);
             root.Controls.Add(sound.Parent);
 
-            // --- ulazi ---
-            var inputs = Group("Ulazi", Icons.Input);
+            // --- inputs ---
+            var inputs = Group("Inputs", Icons.Input);
             inputs.Controls.Add(inputsPanel);
             SetInputs(Enumerable.Range(1, 4).Select(i => ($"HDMI_{i}", $"HDMI {i}")).ToList());
             root.Controls.Add(inputs.Parent);
 
-            // --- daljinski ---
-            var remote = Group("Daljinski  ·  tipkovnica: strelice, Enter, Backspace, Esc, H", Icons.Settings);
+            // --- remote ---
+            var remote = Group("Remote  ·  keyboard: arrows, Enter, Backspace, Esc, H", Icons.Settings);
             var pad = new TableLayoutPanel { ColumnCount = 3, RowCount = 3, AutoSize = true, Margin = new Padding(0, 0, 20, 0) };
             pad.Controls.Add(Key(Icons.Available ? "" : "▲", "UP", null, Icons.Up), 1, 0);
             pad.Controls.Add(Key(Icons.Available ? "" : "◀", "LEFT", null, Icons.Left), 0, 1);
@@ -159,18 +173,18 @@ namespace LgRemote
             pad.Controls.Add(Key(Icons.Available ? "" : "▼", "DOWN", null, Icons.Down), 1, 2);
             remote.Controls.Add(pad);
             var side = new TableLayoutPanel { ColumnCount = 2, RowCount = 4, AutoSize = true };
-            side.Controls.Add(Btn("Natrag", Dark, () => Do(() => tv.Button("BACK")), 140, Icons.Back), 0, 0);
-            side.Controls.Add(Btn("Početna", Dark, () => Do(() => tv.Button("HOME")), 140, Icons.Home), 1, 0);
-            side.Controls.Add(Btn("Postavke", Dark, () => Do(() => tv.Button("MENU")), 140, Icons.Settings), 0, 1);
-            side.Controls.Add(Btn("Izlaz", Dark, () => Do(() => tv.Button("EXIT")), 140, Icons.Close), 1, 1);
+            side.Controls.Add(Btn("Back", Dark, () => Do(() => tv.Button("BACK")), 140, Icons.Back), 0, 0);
+            side.Controls.Add(Btn("Home", Dark, () => Do(() => tv.Button("HOME")), 140, Icons.Home), 1, 0);
+            side.Controls.Add(Btn("Settings", Dark, () => Do(() => tv.Button("MENU")), 140, Icons.Settings), 0, 1);
+            side.Controls.Add(Btn("Exit", Dark, () => Do(() => tv.Button("EXIT")), 140, Icons.Close), 1, 1);
             side.Controls.Add(Btn("Play", Dark, () => Do(() => tv.Button("PLAY")), 140, Icons.Play), 0, 2);
-            side.Controls.Add(Btn("Pauza", Dark, () => Do(() => tv.Button("PAUSE")), 140, Icons.Pause), 1, 2);
-            side.Controls.Add(Btn("Premotaj", Dark, () => Do(() => tv.Button("REWIND")), 140, Icons.Rewind), 0, 3);
-            side.Controls.Add(Btn("Naprijed", Dark, () => Do(() => tv.Button("FASTFORWARD")), 140, Icons.Forward), 1, 3);
+            side.Controls.Add(Btn("Pause", Dark, () => Do(() => tv.Button("PAUSE")), 140, Icons.Pause), 1, 2);
+            side.Controls.Add(Btn("Rewind", Dark, () => Do(() => tv.Button("REWIND")), 140, Icons.Rewind), 0, 3);
+            side.Controls.Add(Btn("Forward", Dark, () => Do(() => tv.Button("FASTFORWARD")), 140, Icons.Forward), 1, 3);
             remote.Controls.Add(side);
             root.Controls.Add(remote.Parent);
 
-            // --- aplikacije ---
+            // --- apps ---
             var appsBox = Group("Aplikacije", Icons.Play);
             cmbApps.Margin = new Padding(3, 7, 6, 0);
             appsBox.Controls.Add(cmbApps);
@@ -181,11 +195,11 @@ namespace LgRemote
             })));
             root.Controls.Add(appsBox.Parent);
 
-            // --- poruka ---
-            var toast = Group("Poruka na ekranu TV-a", Icons.Send);
+            // --- message ---
+            var toast = Group("Message on the TV screen", Icons.Send);
             txtToast.Margin = new Padding(3, 7, 6, 0);
             toast.Controls.Add(txtToast);
-            toast.Controls.Add(Btn("Pošalji", Wine, 140, Icons.Send, () => Do(async () =>
+            toast.Controls.Add(Btn("Send", Wine, 140, Icons.Send, () => Do(async () =>
             {
                 if (txtToast.Text.Trim().Length == 0) return;
                 await tv.Request("system.notifications/createToast", TvClient.Obj("message", txtToast.Text.Trim()));
@@ -195,7 +209,7 @@ namespace LgRemote
             root.Controls.Add(toast.Parent);
 
             BuildTabs(root);
-            SetStatus("Nije spojen", Theme.Muted);
+            SetStatus("Not connected", Theme.Muted);
 
             Shown += async (s, e) =>
             {
@@ -209,7 +223,7 @@ namespace LgRemote
             KeyDown += OnKey;
         }
 
-        // ---------- UI pomoćnici ----------
+        // ---------- UI helpers ----------
 
         static FlowLayoutPanel Row() => new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0, 0, 0, 6) };
 
@@ -253,7 +267,7 @@ namespace LgRemote
             }
         }
 
-        // ---------- radnje ----------
+        // ---------- actions ----------
 
         async Task Do(Func<Task> action)
         {
@@ -266,30 +280,30 @@ namespace LgRemote
                 }
                 await action();
             }
-            catch (Exception ex) { SetStatus("Greška: " + ex.Message, Red); }
+            catch (Exception ex) { SetStatus("Error: " + ex.Message, Red); }
         }
 
         async Task Connect(bool showErrors)
         {
             if (connecting) return;
             var ip = txtIp.Text.Trim();
-            if (ip.Length == 0) { SetStatus("Upiši IP adresu ili klikni Pronađi", Red); return; }
+            if (ip.Length == 0) { SetStatus("Enter the IP address or click Find", Red); return; }
             connecting = true;
-            SetStatus("Spajam se…", Theme.Muted);
+            SetStatus("Connecting…", Theme.Muted);
             try
             {
-                if (ip != cfg.Ip) cfg.Key = "";   // drugi TV, novo uparivanje
+                if (ip != cfg.Ip) cfg.Key = "";   // different TV, pair again
                 tv?.Dispose();
                 tv = new TvClient();
-                tv.Disconnected += () => BeginInvoke((Action)(() => SetStatus("Veza prekinuta (TV ugašen?)", Theme.Muted)));
+                tv.Disconnected += () => BeginInvoke((Action)(() => SetStatus("Connection lost (TV off?)", Theme.Muted)));
                 await tv.ConnectAsync(ip, cfg.Key, () => BeginInvoke((Action)(() =>
-                    SetStatus("Na TV-u prihvati zahtjev za povezivanje (Da / Yes)…", Color.DarkOrange))));
+                    SetStatus("Accept the connection request on the TV (Yes)…", Color.DarkOrange))));
                 cfg.Ip = ip;
                 cfg.Key = tv.ClientKey;
                 var macs = await tv.GetMacs();
                 if (macs.Count > 0) cfg.Mac = string.Join(",", macs);
                 cfg.Save();
-                SetStatus("Spojeno", Green);
+                SetStatus("Connected", Green);
                 await LoadTvData();
             }
             catch (Exception ex)
@@ -297,7 +311,7 @@ namespace LgRemote
                 tv?.Dispose();
                 SetStatus(ex.Message, Red);
                 if (showErrors)
-                    MessageBox.Show(this, ex.Message + "\n\nProvjeri je li TV upaljen i na istoj mreži.", "Nije spojeno",
+                    MessageBox.Show(this, ex.Message + "\n\nCheck that the TV is on and on the same network.", "Not connected",
                                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             finally { connecting = false; SchedulePush(); }
@@ -321,7 +335,7 @@ namespace LgRemote
         {
             var (vol, mute) = await tv.GetVolume();
             muted = mute;
-            btnMute.Text = mute ? "Uključi zvuk" : "Utišaj";
+            btnMute.Text = mute ? "Unmute" : "Mute";
             if (vol >= 0)
             {
                 volUpdating = true;
@@ -336,27 +350,27 @@ namespace LgRemote
         {
             if (string.IsNullOrEmpty(cfg.Mac))
             {
-                MessageBox.Show(this, "MAC adresa TV-a još nije poznata. Spoji se jednom dok je TV upaljen, " +
-                                      "program će je zapamtiti.", "Upali", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(this, "The TV's MAC address isn't known yet. Connect once while the TV is on, " +
+                                      "and the app will remember it.", "Turn on", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
-            SetStatus("Palim TV…", Theme.Muted);
+            SetStatus("Turning the TV on…", Theme.Muted);
             var macs = cfg.Mac.Split(',');
             var ip = txtIp.Text.Trim();
             var key = cfg.Key;
             bool on = await Task.Run(() => TvClient.EnsureOn(ip, key, macs, 30, MainForm.Log));
             if (on) { await Task.Delay(1500); await Connect(false); return; }
-            SetStatus("TV se nije upalio. Uključi „Uključi putem Wi-Fi-ja/LAN-a” na TV-u.", Red);
+            SetStatus("The TV didn't turn on. Enable “Turn on via Wi-Fi/LAN” on the TV.", Red);
         }
 
         async Task Discover()
         {
-            SetStatus("Tražim LG TV na mreži (do 20 s)…", Theme.Muted);
+            SetStatus("Searching for LG TV on the network (up to 20 s)…", Theme.Muted);
             var list = await TvClient.Discover();
             if (list.Count == 0)
             {
-                SetStatus("Nisam pronašao TV.", Red);
-                MessageBox.Show(this, "TV nije pronađen. Provjeri:\n\n• je li TV upaljen i na istoj mreži (ne u gostinjskoj / IoT mreži)\n• je li na TV-u uključeno „LG Connect Apps” / „Mobilna veza TV-a”\n• je li program dopušten u Windows vatrozidu\n\nIP adresu TV-a vidiš na TV-u: Postavke → Općenito → Mreža → (Žična / Wi-Fi) → Napredne postavke, pa je upiši ručno.", "Pronađi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                SetStatus("TV not found.", Red);
+                MessageBox.Show(this, "TV not found. Check that:\n\n• the TV is on and on the same network (not a guest / IoT network)\n• “LG Connect Apps” / “Mobile TV On” is enabled on the TV\n• the app is allowed in Windows Firewall\n\nYou can find the TV's IP address on the TV: Settings → General → Network → (Wired / Wi-Fi) → Advanced settings, then enter it manually.", "Find", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
             if (list.Count == 1) { txtIp.Text = list[0].ip; await Connect(true); return; }
@@ -364,7 +378,7 @@ namespace LgRemote
             foreach (var (ip, name) in list)
                 menu.Items.Add($"{ip}  –  {name}", null, async (s, e) => { txtIp.Text = ip; await Connect(true); });
             menu.Show(txtIp, new Point(0, txtIp.Height));
-            SetStatus($"Pronađeno: {list.Count}", Theme.Muted);
+            SetStatus($"Found: {list.Count}", Theme.Muted);
         }
 
         async void OnKey(object sender, KeyEventArgs e)
@@ -394,7 +408,7 @@ namespace LgRemote
 
         protected override bool ProcessDialogKey(Keys keyData)
         {
-            // strelice inače mijenjaju fokus između gumba
+            // otherwise the arrow keys move focus between buttons
             if (!(ActiveControl is TextBox) && !(ActiveControl is ComboBox) && !(ActiveControl is TrackBar) &&
                 (keyData == Keys.Up || keyData == Keys.Down || keyData == Keys.Left || keyData == Keys.Right || keyData == Keys.Enter))
             {
@@ -415,7 +429,7 @@ namespace LgRemote
             if (args.Length > 0 && args[0] == "--install-service") { Environment.Exit(TvService.Install(args.Length > 1 ? args[1] : Config.FilePath) ? 0 : 1); }
             if (args.Length > 0 && args[0] == "--uninstall-service") { Environment.Exit(TvService.Uninstall() ? 0 : 1); }
             bool created;
-            var mutex = new System.Threading.Mutex(true, "LgDaljinski_jedna_instanca", out created);
+            var mutex = new System.Threading.Mutex(true, "LgDaljinski_jedna_instanca", out created);   // name kept from older versions so old and new can't run at the same time
             if (!created) return;
             MainForm.StartInTray = args.Contains("--tray");
             var ti = Array.IndexOf(args, "--tab");

@@ -7,7 +7,7 @@ using Microsoft.Win32;
 
 namespace LgRemote
 {
-    /// <summary>Prati temu Windowsa (svijetla/tamna) i boju naglaska.</summary>
+    /// <summary>Follows the Windows theme (light/dark) and accent color.</summary>
     static class Theme
     {
         public static bool IsDark;
@@ -51,7 +51,7 @@ namespace LgRemote
                     if (k?.GetValue("AccentColor") is int abgr)
                     {
                         var c = Color.FromArgb(abgr & 0xFF, (abgr >> 8) & 0xFF, (abgr >> 16) & 0xFF);
-                        // bijeli tekst na gumbu mora biti čitljiv
+                        // white text on the button must stay readable
                         double lum = (0.299 * c.R + 0.587 * c.G + 0.114 * c.B) / 255;
                         if (lum > 0.6) c = ControlPaint.Dark(c, 0.3f);
                         Accent = c;
@@ -62,7 +62,7 @@ namespace LgRemote
 
         public static string Signature => $"{IsDark}{Accent.ToArgb()}";
 
-        // ---------- primjena na kontrole ----------
+        // ---------- applying to controls ----------
 
         enum Role { Normal, Muted, Keep, AccentButton, FixedButton, NeutralButton, Input, Panel, Card }
         static readonly Dictionary<Control, Role> roles = new Dictionary<Control, Role>();
@@ -114,7 +114,7 @@ namespace LgRemote
             foreach (Control ch in c.Controls) Walk(ch, inCard);
         }
 
-        // tamna traka naslova (Windows 10 20H1+ / 11)
+        // dark title bar (Windows 10 20H1+ / 11)
         [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int val, int size);
 
         public static void SetDarkTitleBar(Form f)

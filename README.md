@@ -31,7 +31,7 @@ Tested on the **LG OLED42C5**. It should also work on other 2024/2025 webOS mode
 - On the TV: **General → Devices → External Devices → Turn on via Wi-Fi / LAN**
 
 ## Download
-Grab `LG_Daljinski.exe` from [Releases](../../releases) – a single file, no installer.
+Grab `LG_TV_Remote.exe` from [Releases](../../releases) – a single file, no installer.
 
 ## Building
 Requires the [.NET SDK](https://dotnet.microsoft.com/download) (8 or newer) or Visual Studio 2022.
@@ -40,7 +40,7 @@ Requires the [.NET SDK](https://dotnet.microsoft.com/download) (8 or newer) or V
 dotnet build -c Release
 ```
 
-The output is a single file: `bin\Release\net48\LG_Daljinski.exe` (the WebView2 DLLs are embedded in the exe).
+The output is a single file: `bin\Release\net48\LG_TV_Remote.exe` (the WebView2 DLLs are embedded in the exe).
 
 ## Files
 | File | Contents |
@@ -53,7 +53,7 @@ The output is a single file: `bin\Release\net48\LG_Daljinski.exe` (the WebView2 
 | `WebUi.cs`, `web/index.html` | HTML/CSS UI hosted in WebView2 |
 | `Theme.cs`, `UiKit.cs` | theme and fallback WinForms UI |
 
-Settings are stored in `%APPDATA%\LG Daljinski\postavke.ini`, the log in `dnevnik.txt` in the same folder.
+Settings are stored in `%APPDATA%\LG TV Remote\settings.ini`, the log in `log.txt` in the same folder. Settings from older versions (`%APPDATA%\LG Daljinski\postavke.ini`) are taken over automatically.
 
 ## Notes
 - The app is not code-signed, so Windows Defender sometimes flags it as suspicious (because of autostart, the service and network scanning). Fix: add the app's folder to Defender exclusions.

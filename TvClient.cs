@@ -15,14 +15,14 @@ namespace LgRemote
 {
     class TvException : Exception { public TvException(string m) : base(m) { } }
 
-    /// <summary>webOS SSAP klijent (port 3001 wss / 3000 ws).</summary>
+    /// <summary>webOS SSAP client (port 3001 wss / 3000 ws).</summary>
     class TvClient : IDisposable
     {
         static readonly JavaScriptSerializer Json = new JavaScriptSerializer { MaxJsonLength = int.MaxValue };
 
         static TvClient()
         {
-            // TV koristi samopotpisani certifikat
+            // the TV uses a self-signed certificate
             ServicePointManager.ServerCertificateValidationCallback = (s, c, ch, e) => true;
             try { ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12 | (SecurityProtocolType)12288; }
             catch { ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12; }
@@ -61,7 +61,7 @@ namespace LgRemote
             return c;
         }
 
-        /// <param name="onPrompt">poziva se kad TV prikaže upit za uparivanje</param>
+        /// <param name="onPrompt">called when the TV shows the pairing prompt</param>
         public async Task ConnectAsync(string host, string clientKey, Action onPrompt)
         {
             Dispose();
@@ -75,26 +75,26 @@ namespace LgRemote
                 try { ws = await Open(uri, cts.Token); break; }
                 catch (Exception ex) { last = ex; ws = null; }
             }
-            if (ws == null) throw new TvException("TV se ne javlja na " + host + " (" + (last?.Message ?? "") + ")");
+            if (ws == null) throw new TvException("The TV doesn't respond at " + host + " (" + (last?.Message ?? "") + ")");
 
             _ = Task.Run(ReceiveLoop);
 
             var resp = await Register(true);
-            if (Type(resp) == "error") resp = await Register(false); // novi firmware odbija potpisani manifest
+            if (Type(resp) == "error") resp = await Register(false); // newer firmware rejects the signed manifest
             if (Type(resp) == "response" && Str(Payload(resp), "pairingType") == "PROMPT")
             {
                 onPrompt?.Invoke();
                 resp = await NextHandshake(TimeSpan.FromSeconds(60));
             }
             if (Type(resp) == "error") throw new TvException("Uparivanje odbijeno: " + Str(resp, "error"));
-            if (Type(resp) != "registered") throw new TvException("Neočekivan odgovor TV-a.");
+            if (Type(resp) != "registered") throw new TvException("Unexpected response from the TV.");
             var key = Str(Payload(resp), "client-key");
             if (!string.IsNullOrEmpty(key)) ClientKey = key;
         }
 
         async Task<Dictionary<string, object>> Register(bool signed)
         {
-            // manifest se šalje kao gotov JSON (sadrži prazne ključeve koje JavaScriptSerializer ne podržava)
+            // the manifest is sent as raw JSON (it has empty keys JavaScriptSerializer can't handle)
             var payload = signed ? Handshake.Signed : Handshake.Unsigned;
             if (!string.IsNullOrEmpty(ClientKey))
                 payload = "{\"client-key\":" + Json.Serialize(ClientKey) + "," + payload.Substring(1);
@@ -105,9 +105,9 @@ namespace LgRemote
         async Task<Dictionary<string, object>> NextHandshake(TimeSpan timeout)
         {
             if (!await hsSignal.WaitAsync(timeout))
-                throw new TvException("TV nije odgovorio na vrijeme (uparivanje).");
+                throw new TvException("The TV didn't respond in time (pairing).");
             hsQueue.TryDequeue(out var m);
-            if (m == null) throw new TvException("Veza s TV-om je prekinuta.");
+            if (m == null) throw new TvException("The connection to the TV was lost.");
             return m;
         }
 
@@ -139,7 +139,7 @@ namespace LgRemote
                 }
             }
             catch { }
-            foreach (var p in pending.Values) p.TrySetException(new TvException("Veza s TV-om je prekinuta."));
+            foreach (var p in pending.Values) p.TrySetException(new TvException("The connection to the TV was lost."));
             pending.Clear();
             hsQueue.Enqueue(null); hsSignal.Release();
             if (!cts.IsCancellationRequested) Disconnected?.Invoke();
@@ -155,7 +155,7 @@ namespace LgRemote
 
         public async Task<Dictionary<string, object>> Request(string uri, Dictionary<string, object> payload = null, int timeoutMs = 8000)
         {
-            if (!Connected) throw new TvException("Nisi spojen na TV.");
+            if (!Connected) throw new TvException("Not connected to the TV.");
             var id = "c" + Interlocked.Increment(ref counter);
             var tcs = new TaskCompletionSource<Dictionary<string, object>>(TaskCreationOptions.RunContinuationsAsynchronously);
             pending[id] = tcs;
@@ -165,14 +165,14 @@ namespace LgRemote
             if (await Task.WhenAny(tcs.Task, Task.Delay(timeoutMs)) != tcs.Task)
             {
                 pending.TryRemove(id, out _);
-                throw new TvException("TV nije odgovorio: " + uri);
+                throw new TvException("The TV didn't respond: " + uri);
             }
             var resp = await tcs.Task;
             if (Type(resp) == "error")
-                throw new TvException(Str(resp, "error") ?? "Greška");
+                throw new TvException(Str(resp, "error") ?? "Error");
             var pl = Payload(resp);
             if (pl.TryGetValue("returnValue", out var rv) && rv is bool b && !b)
-                throw new TvException(Str(pl, "errorText") ?? Str(pl, "errorCode") ?? "TV je odbio naredbu.");
+                throw new TvException(Str(pl, "errorText") ?? Str(pl, "errorCode") ?? "The TV rejected the command.");
             return pl;
         }
 
@@ -187,7 +187,7 @@ namespace LgRemote
             catch { input = null; throw; }
         }
 
-        /// <summary>interni luna API preko trika s obaviješću (rezultat se ne vraća)</summary>
+        /// <summary>internal luna API via the alert trick (no result is returned)</summary>
         public async Task Luna(string uri, Dictionary<string, object> prms)
         {
             var lunaUri = "luna://" + uri;
@@ -197,14 +197,14 @@ namespace LgRemote
                 "onfail", Obj("uri", lunaUri, "params", prms));
             var r = await Request("system.notifications/createAlert", payload);
             var id = Str(r, "alertId");
-            if (id == null) throw new TvException("TV nije prihvatio naredbu.");
+            if (id == null) throw new TvException("The TV didn't accept the command.");
             await Request("system.notifications/closeAlert", Obj("alertId", id));
         }
 
         public static Action<string> DebugLog;
         bool ssapSettingsDenied;
 
-        /// <summary>vrijednosti se šalju kao tekst, kao što ih TV i sam sprema ("50", "-40", "medium")</summary>
+        /// <summary>values are sent as strings, the way the TV stores them itself ("50", "-40", "medium")</summary>
         public async Task SetSettings(string category, Dictionary<string, object> settings)
         {
             var asText = settings.ToDictionary(kv => kv.Key, kv => (object)(kv.Value is bool b ? (b ? "true" : "false") : kv.Value?.ToString()));
@@ -215,18 +215,18 @@ namespace LgRemote
                 try
                 {
                     await Request("settings/setSystemSettings", prms);      // webOS 9+ (2024+)
-                    DebugLog?.Invoke("Postavka OK: " + what);
+                    DebugLog?.Invoke("Setting OK: " + what);
                     return;
                 }
                 catch (TvException ex)
                 {
-                    // novi firmware daje vanjskim aplikacijama ograničena prava (401) – dalje odmah preko lune
-                    if (ex.Message.Contains("401")) { ssapSettingsDenied = true; DebugLog?.Invoke("TV ne dopušta izravno mijenjanje postavki (401), koristim zaobilazni put"); }
-                    else DebugLog?.Invoke("Postavka odbijena: " + what + " → " + ex.Message);
+                    // newer firmware gives third-party apps limited rights (401) – go straight to luna from then on
+                    if (ex.Message.Contains("401")) { ssapSettingsDenied = true; DebugLog?.Invoke("The TV doesn't allow changing settings directly (401), using the workaround"); }
+                    else DebugLog?.Invoke("Setting rejected: " + what + " → " + ex.Message);
                 }
             }
             await Luna("com.webos.settingsservice/setSystemSettings", prms);
-            DebugLog?.Invoke("Postavka (luna): " + what);
+            DebugLog?.Invoke("Setting (luna): " + what);
         }
 
         public async Task<Dictionary<string, object>> GetSettings(string category, params string[] keys)
@@ -251,7 +251,7 @@ namespace LgRemote
             }
         }
 
-        /// <summary>vraća (glasnoća, utišano); -1 ako nije poznato</summary>
+        /// <summary>returns (volume, muted); -1 if unknown</summary>
         public async Task<(int vol, bool mute)> GetVolume()
         {
             var p = await Request("audio/getVolume");
@@ -316,8 +316,8 @@ namespace LgRemote
         }
 
         /// <summary>
-        /// Pali TV dok stvarno ne bude upaljen. TV u „Quick Start+” stanju pripravnosti i dalje odgovara na mreži,
-        /// pa samo uspješno spajanje ne znači da je upaljen – provjerava se stanje napajanja.
+        /// Turns the TV on until it's really on. In “Quick Start+” standby the TV still answers on the network,
+        /// so a successful connection alone doesn't mean it's on – the power state is checked.
         /// </summary>
         public static async Task<bool> EnsureOn(string ip, string key, string[] macs, int seconds, Action<string> log, CancellationToken ct = default(CancellationToken))
         {
@@ -329,7 +329,7 @@ namespace LgRemote
                 round++;
                 if (System.Net.NetworkInformation.NetworkInterface.GetIsNetworkAvailable())
                     try { WakeOnLan(macs, ip); } catch { }
-                else if (round == 1) log?.Invoke("Mreža još nije spremna, čekam…");
+                else if (round == 1) log?.Invoke("Network not ready yet, waiting…");
                 try { await Task.Delay(2500, ct); } catch { return false; }
 
                 if (string.IsNullOrEmpty(key)) continue;
@@ -341,20 +341,20 @@ namespace LgRemote
                         if (await Task.WhenAny(connect, Task.Delay(5000)) != connect) continue;
                         await connect;
                         string state;
-                        try { state = await c.PowerState(); } catch { state = "Active"; }   // stariji TV bez te usluge
-                        if (state != lastState) { log?.Invoke("Stanje TV-a: " + state); lastState = state; }
+                        try { state = await c.PowerState(); } catch { state = "Active"; }   // older TV without that service
+                        if (state != lastState) { log?.Invoke("TV state: " + state); lastState = state; }
                         if (string.IsNullOrEmpty(state) || state == "Active" || state == "Screen Saver") return true;
-                        if (state == "Screen Off") { await c.SetScreen(true); log?.Invoke("Ekran uključen"); return true; }
+                        if (state == "Screen Off") { await c.SetScreen(true); log?.Invoke("Screen on"); return true; }
                         try { await c.Request("system/turnOn", null, 2000); } catch { }
                     }
                 }
                 catch { }
             }
-            log?.Invoke("TV se nije upalio" + (lastState != null ? " (zadnje stanje: " + lastState + ")" : " (ne javlja se na mreži)"));
+            log?.Invoke("The TV didn't turn on" + (lastState != null ? " (last state: " + lastState + ")" : " (not responding on the network)"));
             return false;
         }
 
-        // ---------- Wake-on-LAN i pretraga ----------
+        // ---------- Wake-on-LAN and discovery ----------
 
         public static void WakeOnLan(IEnumerable<string> macs, string host)
         {
@@ -406,7 +406,7 @@ namespace LgRemote
                 "ST: urn:lge-com:service:webos-second-screen:1\r\n\r\n");
             var locals = LocalIPv4();
 
-            // 1) SSDP na svakoj mrežnoj kartici posebno
+            // 1) SSDP on each network adapter separately
             var ssdp = locals.Select(l => Task.Run(async () =>
             {
                 try
@@ -431,7 +431,7 @@ namespace LgRemote
                 catch { }
             })).ToList();
 
-            // 2) ako SSDP ne prođe (vatrozid, VLAN, IGMP), pregledaj lokalnu mrežu za otvoren port 3001/3000
+            // 2) if SSDP fails (firewall, VLAN, IGMP), scan the local network for an open port 3001/3000
             var scan = Task.Run(async () =>
             {
                 var tasks = new List<Task>();
@@ -440,9 +440,9 @@ namespace LgRemote
                     foreach (var (addr, mask) in locals)
                     {
                         var a = addr.GetAddressBytes(); var m = mask.GetAddressBytes();
-                        if (m[0] != 255 || m[1] != 255) continue;           // samo /16 i manje mreže
+                        if (m[0] != 255 || m[1] != 255) continue;           // only /16 and smaller networks
                         var bits = m.Sum(b => Convert.ToString(b, 2).Count(c => c == '1'));
-                        if (bits < 22) { m[2] = 255; }                      // za velike mreže samo vlastitih /24
+                        if (bits < 22) { m[2] = 255; }                      // for large networks only our own /24
                         uint baseIp = (uint)((a[0] << 24) | (a[1] << 16) | (a[2] << 8) | a[3]) & (uint)((m[0] << 24) | (m[1] << 16) | (m[2] << 8) | m[3]);
                         uint hosts = ~(uint)((m[0] << 24) | (m[1] << 16) | (m[2] << 8) | m[3]);
                         for (uint h = 1; h < hosts && h < 1024; h++)

@@ -9,18 +9,18 @@ using System.Windows.Forms;
 
 namespace LgRemote
 {
-    /// <summary>Most između HTML sučelja (WebView2) i postojeće logike programa.</summary>
+    /// <summary>Bridge between the HTML UI (WebView2) and the app logic.</summary>
     partial class MainForm
     {
         static readonly JavaScriptSerializer Js = new JavaScriptSerializer();
-        object webUi;                 // WebUi (namjerno object: WebView2 vrste se učitavaju tek kad zatrebaju)
+        object webUi;                 // WebUi (object on purpose: WebView2 types are loaded only when needed)
         bool webMode;
         List<(string id, string label)> inputsList = new List<(string, string)>();
         bool infoBusy;
 
         void StartWebUi()
         {
-            if (Environment.GetCommandLineArgs().Contains("--klasicno")) return;   // staro sučelje na zahtjev
+            if (Environment.GetCommandLineArgs().Contains("--klasicno")) return;   // classic UI on request
             Load += async (s, e) =>
             {
                 try
@@ -31,7 +31,7 @@ namespace LgRemote
                     foreach (Control c in Controls) if (c != ui) c.Visible = false;
                     sized = false;
                     if (!StartInTray && WindowState != FormWindowState.Minimized) ApplySize();
-                    // obavijesti iz starog sučelja prosljeđuju se na web
+                    // status messages from the classic UI are forwarded to the web UI
                     lblStatus.TextChanged += (o, a) => PostStatus();
                     lblStatus.ForeColorChanged += (o, a) => PostStatus();
                     lblPic.TextChanged += (o, a) => Post(new { type = "pic", text = lblPic.Text, color = Hex(lblPic.ForeColor) });
@@ -40,12 +40,12 @@ namespace LgRemote
                 }
                 catch (Exception ex)
                 {
-                    Log("HTML sučelje nije dostupno (" + (ex.InnerException ?? ex).Message + "), koristim klasično");
+                    Log("HTML UI not available (" + (ex.InnerException ?? ex).Message + "), using the classic UI");
                 }
             };
         }
 
-        // odvojeno da se WebView2 vrste ne dotaknu dok nisu potrebne
+        // separate so WebView2 types aren't touched until needed
         async Task<Control> CreateWeb()
         {
             var ui = await WebUi.CreateAsync(this, Theme.Back, OnWebMessage);
@@ -115,7 +115,7 @@ namespace LgRemote
             });
         }
 
-        // ---------- naredbe iz HTML-a ----------
+        // ---------- commands from the HTML ----------
 
         async void OnWebMessage(string json)
         {
@@ -132,7 +132,7 @@ namespace LgRemote
                     case "ready": PushTheme(); PushState(); return;
                     case "toTray":
                         Hide();
-                        tray?.ShowBalloonTip(2000, "LG TV daljinski", L("Program radi u pozadini. Dvoklik na ikonu ga otvara.", "Still running in the background. Double-click the icon to open.", "Läuft im Hintergrund weiter. Doppelklick auf das Symbol öffnet es."), ToolTipIcon.Info);
+                        tray?.ShowBalloonTip(2000, "LG TV Remote", L("Program radi u pozadini. Dvoklik na ikonu ga otvara.", "Still running in the background. Double-click the icon to open.", "Läuft im Hintergrund weiter. Doppelklick auf das Symbol öffnet es."), ToolTipIcon.Info);
                         return;
                     case "exit": reallyExit = true; Close(); return;
                     case "lang":
@@ -182,14 +182,14 @@ namespace LgRemote
                         {
                             var t = S("text");
                             await Do(() => tv.Request("system.notifications/createToast", TvClient.Obj("message", t)));
-                            Post(new { type = "toast", text = "Poruka poslana na TV." });
+                            Post(new { type = "toast", text = "Message sent to the TV." });
                             break;
                         }
                     case "loadPic": if (tv != null && tv.Connected) await Do(LoadPicture); break;
                     case "advLoad": if (tv != null && tv.Connected) await Do(LoadAdvanced); break;
                     case "advSet": { var c = S("cat"); var k = S("key"); var v = S("value"); var l = S("label"); await Do(() => SetAdvanced(c, k, v, l)); break; }
                     case "info":
-                        if (infoBusy || !Visible || WindowState == FormWindowState.Minimized) return;   // u traci / smanjeno: ništa ne radi
+                        if (infoBusy || !Visible || WindowState == FormWindowState.Minimized) return;   // in the tray / minimized: do nothing
                         infoBusy = true;
                         try { await PushInfo(); } finally { infoBusy = false; }
                         return;
@@ -200,7 +200,7 @@ namespace LgRemote
                             await Do(async () =>
                             {
                                 await tv.SetSettings("picture", TvClient.Obj(key, val));
-                                await Task.Delay(900);           // TV zaobilazne naredbe izvršava s kašnjenjem
+                                await Task.Delay(900);           // the TV applies workaround commands with a delay
                                 await LoadPicture();
                             });
                             break;
@@ -232,14 +232,14 @@ namespace LgRemote
                     case "toggleService": await ToggleService(); break;
                 }
             }
-            catch (Exception ex) { SetStatus("Greška: " + ex.Message, Red); }
+            catch (Exception ex) { SetStatus("Error: " + ex.Message, Red); }
             PushState();
         }
 
         async Task ChangeMode(string id)
         {
             var label = currentModes.FirstOrDefault(x => x.id == id).label ?? id;
-            lblPic.Text = $"Prebacujem na „{label}”…"; lblPic.ForeColor = Theme.Muted;
+            lblPic.Text = $"Switching to “{label}”…"; lblPic.ForeColor = Theme.Muted;
             await Do(async () =>
             {
                 await tv.SetSettings("picture", TvClient.Obj("pictureMode", id));
@@ -251,22 +251,22 @@ namespace LgRemote
                     if (now == id) break;
                 }
                 await LoadPicture();
-                lblPic.Text = now == id ? $"Način slike: {label}" : $"TV nije prebacio na „{label}” (ostao: {now}). U HDR-u su dostupni samo HDR načini.";
+                lblPic.Text = now == id ? $"Picture mode: {label}" : $"The TV didn't switch to “{label}” (still: {now}). In HDR only HDR modes are available.";
                 lblPic.ForeColor = now == id ? Green : Color.DarkOrange;
             });
         }
 
         async Task DiscoverWeb()
         {
-            SetStatus("Tražim LG TV na mreži…", Theme.Muted);
+            SetStatus("Searching for LG TV on the network…", Theme.Muted);
             var list = await TvClient.Discover();
             if (list.Count == 0)
             {
-                SetStatus("TV nije pronađen. Upiši IP ručno (TV: Postavke → Općenito → Mreža).", Red);
+                SetStatus("TV not found. Enter the IP manually (TV: Settings → General → Network).", Red);
                 return;
             }
             if (list.Count == 1) { txtIp.Text = list[0].ip; await Connect(true); return; }
-            SetStatus($"Pronađeno: {list.Count}", Theme.Muted);
+            SetStatus($"Found: {list.Count}", Theme.Muted);
             Post(new { type = "choose", list = list.Select(x => new { x.ip, x.name }).ToArray() });
         }
     }

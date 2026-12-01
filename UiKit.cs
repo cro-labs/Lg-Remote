@@ -7,7 +7,7 @@ using System.Windows.Forms;
 
 namespace LgRemote
 {
-    /// <summary>Ikone iz fonta Segoe Fluent Icons (Win 11) / Segoe MDL2 Assets (Win 10).</summary>
+    /// <summary>Icons from the Segoe Fluent Icons (Win 11) / Segoe MDL2 Assets (Win 10) font.</summary>
     static class Icons
     {
         public static readonly string FontName;
@@ -48,12 +48,12 @@ namespace LgRemote
             Color.FromArgb((int)(a.R + (b.R - a.R) * t), (int)(a.G + (b.G - a.G) * t), (int)(a.B + (b.B - a.B) * t));
     }
 
-    /// <summary>Zaobljeni gumb s ikonom, hover i pritisak.</summary>
+    /// <summary>Rounded button with an icon, hover and pressed states.</summary>
     class RoundButton : Button
     {
         public string Glyph;
         public float Radius = 8;
-        public float GlyphSize = 0;   // 0 = prema fontu
+        public float GlyphSize = 0;   // 0 = from the font
         bool hover, down;
 
         public RoundButton()
@@ -113,7 +113,7 @@ namespace LgRemote
         }
     }
 
-    /// <summary>Zaobljena „kartica” s naslovom – zamjena za GroupBox.</summary>
+    /// <summary>Rounded “card” with a title – replacement for GroupBox.</summary>
     class Card : Panel
     {
         public string Title;
@@ -164,7 +164,7 @@ namespace LgRemote
             }
         }
 
-        /// <summary>kartica s jednim sadržajem (FlowLayoutPanel / TableLayoutPanel)</summary>
+        /// <summary>card with a single content control (FlowLayoutPanel / TableLayoutPanel)</summary>
         public static Card Wrap(string title, Control content, string glyph = null, int minWidth = 0)
         {
             var c = new Card(title, glyph);

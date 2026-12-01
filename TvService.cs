@@ -8,10 +8,11 @@ using System.Threading.Tasks;
 
 namespace LgRemote
 {
-    /// <summary>Windows servis: pali/gasi TV i kad nitko nije prijavljen (zaslon za prijavu).</summary>
+    /// <summary>Windows service: turns the TV on/off even when nobody is signed in (sign-in screen).</summary>
     class TvService : ServiceBase
     {
-        public const string Name = "LGDaljinski";
+        public const string Name = "LGTVRemote";
+        const string OldName = "LGDaljinski";   // name used by older versions
         readonly string cfgPath;
         CancellationTokenSource startup;
 
@@ -35,11 +36,11 @@ namespace LgRemote
             Run(new TvService(cfgPath));
         }
 
-        Config Cfg() => Config.Load();   // svaki put svježe, da vrijede promjene iz programa
+        Config Cfg() => Config.Load();   // fresh every time, so changes made in the app apply
 
         protected override void OnStart(string[] args)
         {
-            MainForm.Log("Servis pokrenut");
+            MainForm.Log("Service started");
             var cfg = Cfg();
             if (cfg.OnStartup) WakeLoop(cfg, 90);
         }
@@ -58,27 +59,27 @@ namespace LgRemote
             var cfg = Cfg();
             if (s == PowerBroadcastStatus.Suspend && cfg.OffSleep)
             {
-                MainForm.Log("Servis: računalo ide spavati");
+                MainForm.Log("Service: PC going to sleep");
                 TurnOff(cfg, 4000);
             }
             else if ((s == PowerBroadcastStatus.ResumeAutomatic || s == PowerBroadcastStatus.ResumeSuspend) && cfg.OnWake)
             {
-                MainForm.Log("Servis: računalo se probudilo");
+                MainForm.Log("Service: PC woke up");
                 WakeLoop(cfg, 60);
             }
             return true;
         }
 
-        /// <summary>šalje Wake-on-LAN dok se TV ne javi (mreža se pri pokretanju diže sporo)</summary>
+        /// <summary>sends Wake-on-LAN until the TV responds (the network comes up slowly at boot)</summary>
         void WakeLoop(Config cfg, int seconds)
         {
-            if (string.IsNullOrEmpty(cfg.Mac)) { MainForm.Log("Servis: MAC adresa TV-a nije poznata"); return; }
+            if (string.IsNullOrEmpty(cfg.Mac)) { MainForm.Log("Service: TV MAC address unknown"); return; }
             startup?.Cancel();
             startup = new CancellationTokenSource();
             var ct = startup.Token;
             Task.Run(async () =>
             {
-                await TvClient.EnsureOn(cfg.Ip, cfg.Key, cfg.Mac.Split(','), seconds, t => MainForm.Log("Servis: " + t), ct);
+                await TvClient.EnsureOn(cfg.Ip, cfg.Key, cfg.Mac.Split(','), seconds, t => MainForm.Log("Service: " + t), ct);
             });
         }
 
@@ -113,20 +114,20 @@ namespace LgRemote
                             try { app = await c.ForegroundApp(); } catch { }
                             if (app.Length > 0 && !app.EndsWith("." + cfg.PcInput.Replace("_", "").ToLowerInvariant(), StringComparison.OrdinalIgnoreCase))
                             {
-                                MainForm.Log($"Servis: TV je na drugom ulazu ({app}), ne gasim");
+                                MainForm.Log($"Service: TV is on another input ({app}), not turning it off");
                                 return;
                             }
                         }
                         await c.Request("system/turnOff", null, 3000);
-                        MainForm.Log("Servis: TV ugašen");
+                        MainForm.Log("Service: TV turned off");
                     }
                 }).Wait(timeoutMs);
-                if (!ok) MainForm.Log("Servis: gašenje TV-a nije stiglo na vrijeme");
+                if (!ok) MainForm.Log("Service: TV turn-off didn't finish in time");
             }
-            catch (Exception ex) { MainForm.Log("Servis: gašenje nije uspjelo – " + (ex.InnerException ?? ex).Message); }
+            catch (Exception ex) { MainForm.Log("Service: turn-off failed – " + (ex.InnerException ?? ex).Message); }
         }
 
-        // ---------- instalacija ----------
+        // ---------- installation ----------
 
         static int Sc(string args)
         {
@@ -142,24 +143,35 @@ namespace LgRemote
             var exe = System.Windows.Forms.Application.ExecutablePath;
             if (IsInstalled()) Uninstall();
             var bin = $"\\\"{exe}\\\" --service \\\"{cfgPath}\\\"";
-            bool ok = Sc($"create {Name} binPath= \"{bin}\" start= auto DisplayName= \"LG TV daljinski\"") == 0;
+            bool ok = Sc($"create {Name} binPath= \"{bin}\" start= auto DisplayName= \"LG TV Remote\"") == 0;
             if (ok)
             {
-                Sc($"description {Name} \"Pali i gasi LG TV zajedno s računalom (i na zaslonu za prijavu).\"");
+                Sc($"description {Name} \"Turns the LG TV on and off together with the PC (also on the sign-in screen).\"");
                 Sc($"failure {Name} reset= 86400 actions= restart/60000");
                 Sc($"start {Name}");
-                MainForm.Log("Servis instaliran");
+                MainForm.Log("Service installed");
             }
             return ok;
         }
 
         public static bool Uninstall()
         {
-            Sc($"stop {Name}");
-            Thread.Sleep(1500);
-            bool ok = Sc($"delete {Name}") == 0;
-            if (ok) MainForm.Log("Servis uklonjen");
+            bool ok = true;
+            foreach (var n in new[] { Name, OldName })
+            {
+                if (Find(n) == null) continue;
+                Sc($"stop {n}");
+                Thread.Sleep(1500);
+                ok &= Sc($"delete {n}") == 0;
+            }
+            if (ok) MainForm.Log("Service removed");
             return ok;
+        }
+
+        static ServiceController Find(string n)
+        {
+            try { return ServiceController.GetServices().FirstOrDefault(x => x.ServiceName == n); }
+            catch { return null; }
         }
 
         public static bool IsInstalled() => Status() != null;
@@ -168,12 +180,12 @@ namespace LgRemote
         {
             try
             {
-                var s = ServiceController.GetServices().FirstOrDefault(x => x.ServiceName == Name);
+                var s = Find(Name) ?? Find(OldName);
                 if (s == null) return null;
                 switch (s.Status)
                 {
-                    case ServiceControllerStatus.Running: return "radi";
-                    case ServiceControllerStatus.Stopped: return "zaustavljen";
+                    case ServiceControllerStatus.Running: return "running";
+                    case ServiceControllerStatus.Stopped: return "stopped";
                     default: return s.Status.ToString();
                 }
             }

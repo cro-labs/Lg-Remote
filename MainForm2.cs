@@ -17,16 +17,16 @@ namespace LgRemote
         bool reallyExit, displayFirst = true;
         IntPtr displayNotify = IntPtr.Zero;
 
-        // ---------------- kartice ----------------
+        // ---------------- tabs ----------------
 
         void BuildTabs(Control remoteRoot)
         {
             TvClient.DebugLog = MainForm.Log;
 
-            // vlastite kartice (sistemski TabControl se ne može obojiti za tamnu temu)
+            // custom tabs (the system TabControl can't be themed dark)
             tabHeader = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, WrapContents = false, Padding = new Padding(14, 10, 14, 6) };
             var host = new Panel { Dock = DockStyle.Fill };
-            var remotePage = new Panel { Text = "Daljinski", AutoScroll = true };
+            var remotePage = new Panel { Text = "Remote", AutoScroll = true };
             remotePage.Controls.Add(remoteRoot);
             pages = new[] { remotePage, BuildPictureTab(), BuildCompanionTab() };
             tabButtons = new Button[pages.Length];
@@ -51,12 +51,12 @@ namespace LgRemote
             FormBorderStyle = FormBorderStyle.Sizable;
             Controls.Add(tabHeader);
             Controls.Add(host);
-            host.BringToFront();      // Fill se raspoređuje zadnji
+            host.BringToFront();      // Fill is laid out last
             StyleTabs();
 
             Load += async (s, e) => { if (!StartInTray) ApplySize(); if (StartTab > 0 && StartTab < pages.Length) await SelectPage(StartTab); };
 
-            // tema Windowsa
+            // Windows theme
             Theme.Apply(this);
             StyleTabs();
             HandleCreated += (s, e) => Theme.SetDarkTitleBar(this);
@@ -114,7 +114,7 @@ namespace LgRemote
             }
         }
 
-        // veličina prozora prema najvećoj kartici (tek kad je raspored gotov i prozor nije minimiziran)
+        // window size from the largest tab (only once layout is done and the window isn't minimized)
         void ApplySize()
         {
             if (WindowState == FormWindowState.Minimized) return;
@@ -126,11 +126,11 @@ namespace LgRemote
                 MinimumSize = Size.Empty;
                 int hCss = webContentHeight > 0 ? webContentHeight : 800;
                 ClientSize = new Size(Math.Min((int)(1090 * sc), waW.Width - bd.Width), Math.Min((int)(hCss * sc), waW.Height - bd.Height));
-                FormBorderStyle = FormBorderStyle.FixedSingle;   // fiksna veličina prema najvećoj stranici
+                FormBorderStyle = FormBorderStyle.FixedSingle;   // fixed size based on the tallest page
                 MaximizeBox = false;
                 if (!webCentered) { CenterToScreen(); webCentered = true; }
                 else
-                {   // ostani gdje jesi, samo ne izlazi preko ruba ekrana
+                {   // stay where you are, just don't go past the screen edge
                     if (Bottom > waW.Bottom) Top = Math.Max(waW.Top, waW.Bottom - Height);
                     if (Right > waW.Right) Left = Math.Max(waW.Left, waW.Right - Width);
                 }
@@ -155,23 +155,23 @@ namespace LgRemote
             sized = true;
         }
 
-        // ---------------- slika ----------------
+        // ---------------- picture ----------------
 
         static readonly (string id, string label)[] PictureModes =
         {
-            ("vivid", "Živo"), ("normal", "Standardno"), ("eco", "Eco / Auto ušteda"), ("cinema", "Kino"),
-            ("sports", "Sport"), ("game", "Igre (Game Optimizer)"), ("filmMaker", "Filmmaker"),
-            ("expert1", "ISF Expert (svijetla soba)"), ("expert2", "ISF Expert (tamna soba)"), ("personalized", "Osobno")
+            ("vivid", "Vivid"), ("normal", "Standard"), ("eco", "Eco / Auto power save"), ("cinema", "Cinema"),
+            ("sports", "Sports"), ("game", "Game (Game Optimizer)"), ("filmMaker", "Filmmaker"),
+            ("expert1", "ISF Expert (bright room)"), ("expert2", "ISF Expert (dark room)"), ("personalized", "Personal")
         };
         static readonly (string id, string label)[] HdrModes =
         {
-            ("hdrVivid", "Živo (HDR)"), ("hdrStandard", "Standardno (HDR)"), ("hdrCinemaBright", "Kino dom (HDR)"), ("hdrCinema", "Kino (HDR)"),
-            ("hdrFilmMaker", "Filmmaker (HDR)"), ("hdrGame", "Igre (HDR)"), ("hdrPersonalized", "Osobno (HDR)")
+            ("hdrVivid", "Vivid (HDR)"), ("hdrStandard", "Standard (HDR)"), ("hdrCinemaBright", "Cinema Home (HDR)"), ("hdrCinema", "Cinema (HDR)"),
+            ("hdrFilmMaker", "Filmmaker (HDR)"), ("hdrGame", "Game (HDR)"), ("hdrPersonalized", "Personal (HDR)")
         };
         static readonly (string id, string label)[] DolbyModes =
         {
-            ("dolbyHdrVivid", "Živo (Dolby Vision)"), ("dolbyHdrStandard", "Standardno (Dolby Vision)"), ("dolbyHdrCinemaBright", "Kino dom (Dolby Vision)"),
-            ("dolbyHdrCinema", "Kino (Dolby Vision)"), ("dolbyHdrGame", "Igre (Dolby Vision)"), ("dolbyHdrPersonalized", "Osobno (Dolby Vision)")
+            ("dolbyHdrVivid", "Vivid (Dolby Vision)"), ("dolbyHdrStandard", "Standard (Dolby Vision)"), ("dolbyHdrCinemaBright", "Cinema Home (Dolby Vision)"),
+            ("dolbyHdrCinema", "Cinema (Dolby Vision)"), ("dolbyHdrGame", "Game (Dolby Vision)"), ("dolbyHdrPersonalized", "Personal (Dolby Vision)")
         };
         (string id, string label)[] currentModes = PictureModes;
 
@@ -180,12 +180,12 @@ namespace LgRemote
 
         static readonly (string id, string label)[] EnergyModes =
         {
-            ("off", "Isključeno"), ("auto", "Automatski"), ("min", "Minimalno"), ("med", "Srednje"), ("max", "Maksimalno"), ("screen_off", "Isključi ekran")
+            ("off", "Off"), ("auto", "Auto"), ("min", "Minimum"), ("med", "Medium"), ("max", "Maximum"), ("screen_off", "Screen off")
         };
         static readonly (string key, string label, int max)[] Sliders =
         {
-            ("backlight", "OLED svjetlina (Pixel)", 100), ("contrast", "Kontrast", 100), ("brightness", "Svjetlina (crna)", 100),
-            ("color", "Boja", 100), ("sharpness", "Oštrina", 50)
+            ("backlight", "OLED brightness (Pixel)", 100), ("contrast", "Contrast", 100), ("brightness", "Brightness (black)", 100),
+            ("color", "Color", 100), ("sharpness", "Sharpness", 50)
         };
 
         readonly ComboBox cmbMode = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 260 };
@@ -198,19 +198,19 @@ namespace LgRemote
         readonly ComboBox cmbGamma = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 260 };
         static readonly (string id, string label)[] GammaModes =
         {
-            ("low", "1.9"), ("medium", "2.2"), ("mediumHavingLevel", "2.2 (s razinom)"), ("high1", "BT.1886"), ("high2", "2.4")
+            ("low", "1.9"), ("medium", "2.2"), ("mediumHavingLevel", "2.2 (with level)"), ("high1", "BT.1886"), ("high2", "2.4")
         };
-        static string TempLabel(int ct) => ct < 0 ? $"Toplo {-ct}" : ct > 0 ? $"Hladno {ct}" : "Neutralno";
+        static string TempLabel(int ct) => ct < 0 ? $"Warm {-ct}" : ct > 0 ? $"Cool {ct}" : "Neutral";
 
         Panel BuildPictureTab()
         {
-            var page = new Panel { Text = "Slika", AutoScroll = true };
+            var page = new Panel { Text = "Picture", AutoScroll = true };
             var t = new TableLayoutPanel { ColumnCount = 3, AutoSize = true, Padding = new Padding(0) };
             t.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 190));
             t.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 340));
             t.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 60));
 
-            // --- brzi profili ---
+            // --- quick profiles ---
             var presetsBox = new FlowLayoutPanel { AutoSize = true, WrapContents = true, MaximumSize = new Size(600, 0), Margin = new Padding(0, 0, 0, 8) };
             foreach (var p in Presets)
             {
@@ -219,32 +219,32 @@ namespace LgRemote
                 new ToolTip().SetToolTip(b, preset.hint);
                 presetsBox.Controls.Add(b);
             }
-            presetsBox.Controls.Add(Btn("Moj profil", Blue, () => Do(ApplyMyProfile), 190, Icons.Picture));
-            presetsBox.Controls.Add(Btn("Spremi kao moj profil", Dark, () => Do(SaveMyProfile), 220, Icons.Save));
-            var presetsLbl = new Label { Text = "Brzi profili", AutoSize = true, Font = new Font(Font, FontStyle.Bold), Margin = new Padding(0, 4, 0, 2) };
+            presetsBox.Controls.Add(Btn("My profile", Blue, () => Do(ApplyMyProfile), 190, Icons.Picture));
+            presetsBox.Controls.Add(Btn("Save as my profile", Dark, () => Do(SaveMyProfile), 220, Icons.Save));
+            var presetsLbl = new Label { Text = "Quick profiles", AutoSize = true, Font = new Font(Font, FontStyle.Bold), Margin = new Padding(0, 4, 0, 2) };
             t.Controls.Add(presetsLbl, 0, t.RowCount++);
             t.SetColumnSpan(presetsLbl, 3);
             t.Controls.Add(presetsBox, 0, t.RowCount++);
             t.SetColumnSpan(presetsBox, 3);
-            var manualLbl = new Label { Text = "Ručno", AutoSize = true, Font = new Font(Font, FontStyle.Bold), Margin = new Padding(0, 8, 0, 2) };
+            var manualLbl = new Label { Text = "Manual", AutoSize = true, Font = new Font(Font, FontStyle.Bold), Margin = new Padding(0, 8, 0, 2) };
             t.Controls.Add(manualLbl, 0, t.RowCount++);
             t.SetColumnSpan(manualLbl, 3);
 
             foreach (var m in PictureModes) cmbMode.Items.Add(m.label);
-            // samo kad korisnik stvarno odabere (ne kotačić miša ni osvježavanje popisa)
+            // only when the user actually picks (not the mouse wheel or a list refresh)
             cmbMode.MouseWheel += (s, e) => ((HandledMouseEventArgs)e).Handled = true;
             cmbMode.SelectionChangeCommitted += async (s, e) =>
             {
                 if (picLoading || cmbMode.SelectedIndex < 0) return;
                 var (id, label) = currentModes[cmbMode.SelectedIndex];
                 cmbMode.Enabled = false;
-                lblPic.Text = $"Prebacujem na „{label}”…"; lblPic.ForeColor = Theme.Muted;
+                lblPic.Text = $"Switching to “{label}”…"; lblPic.ForeColor = Theme.Muted;
                 try
                 {
                     await Do(async () =>
                     {
                         await tv.SetSettings("picture", TvClient.Obj("pictureMode", id));
-                        // TV naredbu izvrši s kašnjenjem – pričekaj dok ne javi novi način (najviše ~5 s)
+                        // the TV applies the command with a delay – wait until it reports the new mode (up to ~5 s)
                         string now = null;
                         for (int i = 0; i < 10; i++)
                         {
@@ -253,13 +253,13 @@ namespace LgRemote
                             if (now == id) break;
                         }
                         await LoadPicture();
-                        lblPic.Text = now == id ? $"Način slike: {label}" : $"TV nije prebacio na „{label}” (ostao: {now}). U HDR-u su dostupni samo HDR načini.";
+                        lblPic.Text = now == id ? $"Picture mode: {label}" : $"The TV didn't switch to “{label}” (still: {now}). In HDR only HDR modes are available.";
                         lblPic.ForeColor = now == id ? Green : Color.DarkOrange;
                     });
                 }
                 finally { cmbMode.Enabled = true; }
             };
-            AddRow(t, "Način slike", cmbMode);
+            AddRow(t, "Picture mode", cmbMode);
 
             foreach (var (key, label, max) in Sliders)
             {
@@ -279,7 +279,7 @@ namespace LgRemote
                 AddRow(t, label, bar, val);
             }
 
-            // temperatura boje: LG interno -50 = Toplo 50, 0 = neutralno, +50 = Hladno 50 (lijevo toplo)
+            // color temperature: LG internal -50 = Warm 50, 0 = neutral, +50 = Cool 50 (warm on the left)
             tempBar = new TrackBar { Minimum = 0, Maximum = 100, TickFrequency = 10, Width = 330, Height = 45, SmallChange = 5, LargeChange = 10 };
             tempVal = new Label { AutoSize = true, Text = "–", Font = new Font(Font, FontStyle.Bold), Margin = new Padding(4, 8, 0, 0) };
             tempBar.Scroll += (s, e) => tempVal.Text = TempLabel(tempBar.Value - 50);
@@ -293,16 +293,16 @@ namespace LgRemote
                     await tv.SetSettings("picture", TvClient.Obj("colorTemperature", want));
                     await Task.Delay(1200);
                     var got = TvClient.Str(await tv.GetSettings("picture", "colorTemperature", "pictureMode"), "colorTemperature");
-                    Log($"Temperatura boje: poslano {want}, TV javlja {got}");
+                    Log($"Color temperature: sent {want}, TV reports {got}");
                     lblPic.Text = int.TryParse(got, out int g) && g == want
-                        ? $"TV je prihvatio: {TempLabel(g)}"
-                        : $"TV javlja {(int.TryParse(got, out g) ? TempLabel(g) : got)} umjesto {TempLabel(want)}";
+                        ? $"The TV accepted: {TempLabel(g)}"
+                        : $"The TV reports {(int.TryParse(got, out g) ? TempLabel(g) : got)} instead of {TempLabel(want)}";
                     lblPic.ForeColor = got == want.ToString() ? Green : Color.DarkOrange;
                 });
             }
             tempBar.MouseUp += applyTemp;
             tempBar.KeyUp += applyTemp;
-            AddRow(t, "Temperatura boje", tempBar, tempVal);
+            AddRow(t, "Color temperature", tempBar, tempVal);
             t.ColumnStyles[2].Width = 90;
 
             foreach (var g in GammaModes) cmbGamma.Items.Add(g.label);
@@ -312,7 +312,7 @@ namespace LgRemote
                 if (picLoading || cmbGamma.SelectedIndex < 0) return;
                 await Do(() => tv.SetSettings("picture", TvClient.Obj("gamma", GammaModes[cmbGamma.SelectedIndex].id)));
             };
-            AddRow(t, "Gama", cmbGamma);
+            AddRow(t, "Gamma", cmbGamma);
 
             foreach (var m in EnergyModes) cmbEnergy.Items.Add(m.label);
             cmbEnergy.MouseWheel += (s, e) => ((HandledMouseEventArgs)e).Handled = true;
@@ -321,16 +321,16 @@ namespace LgRemote
                 if (picLoading || cmbEnergy.SelectedIndex < 0) return;
                 await Do(() => tv.SetSettings("picture", TvClient.Obj("energySaving", EnergyModes[cmbEnergy.SelectedIndex].id)));
             };
-            AddRow(t, "Ušteda energije", cmbEnergy);
+            AddRow(t, "Energy saving", cmbEnergy);
 
             var btns = new FlowLayoutPanel { AutoSize = true, Margin = new Padding(0, 10, 0, 0) };
-            btns.Controls.Add(Btn("Učitaj s TV-a", Dark, () => Do(LoadPicture), 160, Icons.Refresh));
-            btns.Controls.Add(Btn("Ekran isključi", Dark, () => Do(ScreenOffManual), 160, Icons.Tv));
+            btns.Controls.Add(Btn("Load from TV", Dark, () => Do(LoadPicture), 160, Icons.Refresh));
+            btns.Controls.Add(Btn("Screen off", Dark, () => Do(ScreenOffManual), 160, Icons.Tv));
             t.Controls.Add(btns, 1, t.RowCount);
             t.SetColumnSpan(btns, 2);
             t.RowCount++;
 
-            lblPic.Text = "Promjene vrijede za način slike i ulaz koji su trenutno aktivni na TV-u (npr. HDMI 1 + Igre).";
+            lblPic.Text = "Changes apply to the picture mode and input currently active on the TV (e.g. HDMI 1 + Game).";
             t.Controls.Add(lblPic, 0, t.RowCount);
             t.SetColumnSpan(lblPic, 3);
             var holderP = new FlowLayoutPanel { AutoSize = true, Padding = new Padding(14, 4, 14, 6), Location = new Point(0, 0) };
@@ -339,29 +339,29 @@ namespace LgRemote
             return page;
         }
 
-        // ---------------- profili ----------------
+        // ---------------- profiles ----------------
 
         static Dictionary<string, object> S(params object[] kv) => TvClient.Obj(kv);
 
-        // vrijednosti prema RTINGS (C5 kalibracija), AVPasión vodiču za C5/G5 i forumima; „Peak Brightness” se ne šalje jer ga PC način zaključa.
-        // Zadnji element: što se mijenja ako je signal HDR (TV za HDR pamti zasebne postavke).
+        // values from RTINGS (C5 calibration), the AVPasión C5/G5 guide and forums; “Peak Brightness” isn't sent because PC mode locks it.
+        // Last element: what changes if the signal is HDR (the TV keeps separate settings for HDR).
         static readonly (string name, string hint, Dictionary<string, object> settings, Dictionary<string, object> hdr)[] Presets =
         {
-            ("PC – rad", "Za Windows desktop: OLED svjetlina 40 (manje trošenja panela kod statične slike), kontrast 85, Topla 40, gama 2.2, oštrina 0",
+            ("PC – work", "For the Windows desktop: OLED brightness 40 (less panel wear with static images), contrast 85, Warm 40, gamma 2.2, sharpness 0",
                 S("pictureMode", "game", "backlight", 40, "contrast", 85, "brightness", 50, "color", 50, "sharpness", 0,
                   "colorTemperature", -40, "gamma", "medium", "dynamicContrast", "off",
                   "superResolution", "off", "noiseReduction", "off", "mpegNoiseReduction", "off", "energySaving", "off"),
                 null),
-            ("Igre", "SDR: OLED svjetlina 60, kontrast 85.  HDR: svjetlina i kontrast 100, mapiranje tonova isključeno (AVPasión)",
+            ("Game", "SDR: OLED brightness 60, contrast 85. HDR: brightness and contrast 100, tone mapping off (AVPasión)",
                 S("pictureMode", "game", "backlight", 60, "contrast", 85, "brightness", 50, "color", 50, "sharpness", 0,
                   "colorTemperature", -40, "gamma", "medium", "dynamicContrast", "off", "hdrDynamicToneMapping", "off",
                   "superResolution", "off", "noiseReduction", "off", "mpegNoiseReduction", "off", "energySaving", "off"),
                 S("backlight", 100, "contrast", 100)),
-            ("Film / HDR", "Filmmaker, OLED svjetlina 100, kontrast 100, Topla 40, mapiranje tonova isključeno, oštrina 0 (RTINGS)",
+            ("Movie / HDR", "Filmmaker, OLED brightness 100, contrast 100, Warm 40, tone mapping off, sharpness 0 (RTINGS)",
                 S("pictureMode", "filmMaker", "backlight", 100, "contrast", 100, "brightness", 50, "color", 50, "sharpness", 0,
                   "colorTemperature", -40, "dynamicContrast", "off", "hdrDynamicToneMapping", "off", "energySaving", "off"),
                 null),
-            ("Noć (200 nita)", "OLED svjetlina 25 (≈200 nita prema RTINGS), kontrast 85, gama 2.2, Topla 40 – za tamnu sobu",
+            ("Night (200 nits)", "OLED brightness 25 (≈200 nits per RTINGS), contrast 85, gamma 2.2, Warm 40 – for a dark room",
                 S("pictureMode", "game", "backlight", 25, "contrast", 85, "brightness", 50, "colorTemperature", -40,
                   "gamma", "medium", "dynamicContrast", "off", "energySaving", "off"),
                 null),
@@ -373,41 +373,41 @@ namespace LgRemote
             "dynamicContrast", "peakBrightness", "hdrDynamicToneMapping", "superResolution", "noiseReduction", "mpegNoiseReduction", "energySaving"
         };
 
-        /// <summary>šalje postavke jednu po jednu – ako TV neku ne podržava, ostale se ipak primijene</summary>
+        /// <summary>sends settings one by one – if the TV doesn't support one, the rest are still applied</summary>
         async Task ApplyPreset(string name, Dictionary<string, object> settings, Dictionary<string, object> hdrOverrides = null)
         {
             settings = new Dictionary<string, object>(settings);
             TvClient.DebugLog = MainForm.Log;
-            lblPic.Text = $"Primjenjujem „{name}”…";
+            lblPic.Text = $"Applying “{name}”…";
             lblPic.ForeColor = Theme.Muted;
-            Log($"--- Profil „{name}” ---");
+            Log($"--- Profile “{name}” ---");
             var problems = new List<string>();
 
-            // 1) način slike prvi, pa provjera je li ga TV stvarno promijenio
+            // 1) picture mode first, then check the TV actually changed it
             if (settings.TryGetValue("pictureMode", out var mode))
             {
-                // u HDR-u (npr. uključen HDR u Windowsima) TV ima zasebne HDR načine: game → hdrGame
+                // in HDR (e.g. HDR enabled in Windows) the TV has separate HDR modes: game → hdrGame
                 try
                 {
                     var cur = TvClient.Str(await tv.GetSettings("picture", "pictureMode"), "pictureMode") ?? "";
                     var mapped = MapForSignal(mode.ToString(), cur);
                     if (hdrOverrides != null && (cur.StartsWith("hdr") || cur.StartsWith("dolbyHdr")))
                         foreach (var kv in hdrOverrides) settings[kv.Key] = kv.Value;
-                    if (mapped != mode.ToString()) { Log($"Signal je HDR ({cur}), koristim {mapped}"); mode = mapped; }
+                    if (mapped != mode.ToString()) { Log($"Signal is HDR ({cur}), using {mapped}"); mode = mapped; }
                 }
                 catch { }
-                try { await tv.SetSettings("picture", TvClient.Obj("pictureMode", mode)); } catch (Exception ex) { problems.Add("način slike: " + ex.Message); }
-                await Task.Delay(3000);   // TV treba vremena da prebaci način
+                try { await tv.SetSettings("picture", TvClient.Obj("pictureMode", mode)); } catch (Exception ex) { problems.Add("picture mode: " + ex.Message); }
+                await Task.Delay(3000);   // the TV needs time to switch modes
                 try
                 {
                     var now = TvClient.Str(await tv.GetSettings("picture", "pictureMode"), "pictureMode");
-                    Log($"Način slike nakon promjene: {now} (traženo {mode})");
-                    if (now != null && now != mode.ToString()) problems.Add($"TV je ostao na načinu „{now}”");
+                    Log($"Picture mode after change: {now} (requested {mode})");
+                    if (now != null && now != mode.ToString()) problems.Add($"The TV stayed on “{now}”");
                 }
                 catch { }
             }
 
-            // 2) ostale postavke jedna po jedna
+            // 2) the remaining settings one by one
             int ok = 0, total = 0;
             foreach (var kv in settings.Where(k => k.Key != "pictureMode"))
             {
@@ -416,19 +416,19 @@ namespace LgRemote
                 catch (Exception ex) { problems.Add(kv.Key + ": " + ex.Message); }
             }
 
-            // 3) provjera – TV zaobilazne naredbe izvršava s malim zakašnjenjem
+            // 3) verify – the TV applies workaround commands with a small delay
             await Task.Delay(1500);
             try
             {
                 var check = await tv.GetSettings("picture", settings.Keys.ToArray());
                 var diff = settings.Where(kv => kv.Key != "pictureMode" && check.TryGetValue(kv.Key, out var v) && v != null && v.ToString() != kv.Value.ToString())
-                                   .Select(kv => $"{kv.Key} ({check[kv.Key]} umjesto {kv.Value})").ToList();
-                if (diff.Count > 0) { problems.Add("nije primijenjeno: " + string.Join(", ", diff)); Log("Razlike: " + string.Join(", ", diff)); }
+                                   .Select(kv => $"{kv.Key} ({check[kv.Key]} instead of {kv.Value})").ToList();
+                if (diff.Count > 0) { problems.Add("not applied: " + string.Join(", ", diff)); Log("Differences: " + string.Join(", ", diff)); }
             }
             catch { }
 
             await LoadPicture();
-            lblPic.Text = problems.Count == 0 ? $"„{name}” primijenjen." : $"„{name}”: " + string.Join("; ", problems.Take(3)) + "  (detalji u dnevnik.txt)";
+            lblPic.Text = problems.Count == 0 ? $"“{name}” applied." : $"“{name}”: " + string.Join("; ", problems.Take(3)) + "  (details in log.txt)";
             lblPic.ForeColor = problems.Count == 0 ? Green : Color.DarkOrange;
         }
 
@@ -452,10 +452,10 @@ namespace LgRemote
         {
             var s = await tv.GetSettings("picture", ProfileKeys);
             var parts = s.Where(kv => kv.Value != null && ProfileKeys.Contains(kv.Key)).Select(kv => kv.Key + ":" + kv.Value).ToList();
-            if (parts.Count == 0) { lblPic.Text = "TV nije vratio postavke."; lblPic.ForeColor = Red; return; }
+            if (parts.Count == 0) { lblPic.Text = "The TV returned no settings."; lblPic.ForeColor = Red; return; }
             cfg.MyProfile = string.Join(";", parts);
             cfg.Save();
-            lblPic.Text = $"Moj profil spremljen ({parts.Count} postavki).";
+            lblPic.Text = $"My profile saved ({parts.Count} settings).";
             lblPic.ForeColor = Green;
         }
 
@@ -463,7 +463,7 @@ namespace LgRemote
         {
             if (string.IsNullOrEmpty(cfg.MyProfile))
             {
-                lblPic.Text = "Moj profil još nije spremljen. Namjesti sliku pa klikni „Spremi kao moj profil”.";
+                lblPic.Text = "My profile isn't saved yet. Adjust the picture, then click “Save as mine”.";
                 lblPic.ForeColor = Color.DarkOrange;
                 return;
             }
@@ -475,7 +475,7 @@ namespace LgRemote
                 var v = part.Substring(i + 1);
                 d[part.Substring(0, i)] = int.TryParse(v, out int n) ? (object)n : v;
             }
-            await ApplyPreset("Moj profil", d);
+            await ApplyPreset("My profile", d);
         }
 
         static void AddRow(TableLayoutPanel t, string label, Control c, Control extra = null)
@@ -502,7 +502,7 @@ namespace LgRemote
                 var mode = TvClient.Str(s, "pictureMode");
                 var list = ModesFor(mode);
                 if (mode != null && Array.FindIndex(list, m => m.id == mode) < 0)
-                    list = list.Concat(new[] { (mode, mode) }).ToArray();      // nepoznat način – prikaži ga jednom
+                    list = list.Concat(new[] { (mode, mode) }).ToArray();      // unknown mode – show it once
                 if (list != currentModes || cmbMode.Items.Count != list.Length)
                 {
                     currentModes = list;
@@ -525,7 +525,7 @@ namespace LgRemote
 
         // ---------------- companion ----------------
 
-        // kontrole kartice (vrijednosti se spremaju tek na „Spremi”)
+        // tab controls (values are stored only on “Save”)
         CheckBox chkWakeInput, chkAuto, chkOnStart, chkOnWake, chkOffShut, chkOffRestart, chkOffSleep;
         ComboBox cmbDisp, cmbIn;
         Label lblSaved;
@@ -533,7 +533,7 @@ namespace LgRemote
 
         Panel BuildCompanionTab()
         {
-            var page = new Panel { Text = "Paljenje / gašenje", AutoScroll = true };
+            var page = new Panel { Text = "Power on / off", AutoScroll = true };
             var f = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, Padding = new Padding(0), WrapContents = false };
 
             CheckBox Chk(string text)
@@ -551,37 +551,37 @@ namespace LgRemote
             }
 
             Head("Program");
-            chkAuto = Chk("Pokreni program s Windowsima (skriven u traci pokraj sata)");
-            chkWakeInput = Chk("Uključi ekran TV-a pomicanjem miša ili tipkom (nakon „Ekran isključi”)");
+            chkAuto = Chk("Start with Windows (hidden in the tray next to the clock)");
+            chkWakeInput = Chk("Turn the TV screen back on with the mouse or keyboard (after “Screen off”)");
 
-            Head("Paljenje TV-a");
-            chkOnStart = Chk("Kad se računalo pokrene");
-            chkOnWake = Chk("Kad se računalo probudi iz spavanja");
+            Head("Turning the TV on");
+            chkOnStart = Chk("When the PC starts");
+            chkOnWake = Chk("When the PC wakes from sleep");
 
-            Head("Gašenje TV-a");
-            chkOffShut = Chk("Kad se računalo gasi");
-            chkOffRestart = Chk("Kad se računalo restarta");
-            chkOffSleep = Chk("Kad računalo ide spavati");
+            Head("Turning the TV off");
+            chkOffShut = Chk("When the PC shuts down");
+            chkOffRestart = Chk("When the PC restarts");
+            chkOffSleep = Chk("When the PC goes to sleep");
 
-            Head("Kad Windows ugasi zaslon (neaktivnost)");
+            Head("When Windows turns off the display (idle)");
             cmbDisp = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 360, Margin = new Padding(3, 5, 3, 0) };
-            cmbDisp.Items.AddRange(new object[] { "Ne radi ništa", "Isključi samo ekran TV-a (brzo se vraća)", "Ugasi TV" });
+            cmbDisp.Items.AddRange(new object[] { "Do nothing", "Turn off only the TV screen (quick to come back)", "Turn off the TV" });
             cmbDisp.SelectedIndexChanged += (s, e) => MarkDirty();
             f.Controls.Add(cmbDisp);
 
-            Head("Gasi TV samo ako je na ulazu računala");
+            Head("Turn off only if the TV is on the PC input");
             cmbIn = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 360, Margin = new Padding(3, 5, 3, 0) };
-            cmbIn.Items.AddRange(new object[] { "Bilo koji ulaz (uvijek gasi)", "HDMI 1", "HDMI 2", "HDMI 3", "HDMI 4" });
+            cmbIn.Items.AddRange(new object[] { "Any input (always turn off)", "HDMI 1", "HDMI 2", "HDMI 3", "HDMI 4" });
             cmbIn.SelectedIndexChanged += (s, e) => MarkDirty();
             f.Controls.Add(cmbIn);
             f.Controls.Add(new Label
             {
-                Text = "Tako se TV ne ugasi ako netko gleda Netflix ili PS5 dok se računalo gasi.\n" +
-                       "Za paljenje mora na TV-u biti uključeno „Uključi putem Wi-Fi-ja / LAN-a”.",
+                Text = "So the TV doesn't turn off while someone watches Netflix or plays PS5 when the PC shuts down.\n" +
+                       "To turn the TV on, “Turn on via Wi-Fi / LAN” must be enabled on the TV.",
                 AutoSize = true, MaximumSize = new Size(600, 0), ForeColor = Theme.Muted, Margin = new Padding(3, 4, 3, 0)
             });
 
-            Head("Servis (radi i na zaslonu za prijavu, prije prijave korisnika)");
+            Head("Service (also works on the sign-in screen, before anyone signs in)");
             var svcRow = new FlowLayoutPanel { AutoSize = true, Margin = new Padding(0, 4, 0, 0) };
             lblSvc = new Label { AutoSize = true, Margin = new Padding(3, 10, 10, 0) };
             svcRow.Controls.Add(lblSvc);
@@ -590,21 +590,21 @@ namespace LgRemote
             f.Controls.Add(svcRow);
             f.Controls.Add(new Label
             {
-                Text = "Servis pali TV pri pokretanju računala i gasi ga pri gašenju, restartu i spavanju, " +
-                       "i kad nitko nije prijavljen. Koristi iste postavke s ove kartice. Za instalaciju treba administrator.",
+                Text = "The service turns the TV on when the PC starts and off at shutdown, restart and sleep, " +
+                       "even when nobody is signed in. It uses the settings from this tab. Installing requires an administrator.",
                 AutoSize = true, MaximumSize = new Size(600, 0), ForeColor = Theme.Muted, Margin = new Padding(3, 4, 3, 0)
             });
             Shown += (s, e) => RefreshServiceUi();
 
             var btns = new FlowLayoutPanel { AutoSize = true, Margin = new Padding(0, 14, 0, 0) };
-            btns.Controls.Add(Btn("Spremi", Green, () => { SaveCompanion(); return Task.CompletedTask; }, 130, Icons.Save));
-            btns.Controls.Add(Btn("Odustani", Dark, () => { LoadCompanion(); return Task.CompletedTask; }, 130, Icons.Undo));
+            btns.Controls.Add(Btn("Save", Green, () => { SaveCompanion(); return Task.CompletedTask; }, 130, Icons.Save));
+            btns.Controls.Add(Btn("Cancel", Dark, () => { LoadCompanion(); return Task.CompletedTask; }, 130, Icons.Undo));
             lblSaved = new Label { AutoSize = true, Margin = new Padding(10, 12, 0, 0) };
             btns.Controls.Add(lblSaved);
             f.Controls.Add(btns);
 
             var holderC = new FlowLayoutPanel { AutoSize = true, Padding = new Padding(14, 4, 14, 6), Location = new Point(0, 0) };
-            holderC.Controls.Add(Card.Wrap("Paljenje i gašenje TV-a", f, Icons.Power, 660));
+            holderC.Controls.Add(Card.Wrap("TV power on / off", f, Icons.Power, 660));
             page.Controls.Add(holderC);
             LoadCompanion();
             return page;
@@ -617,7 +617,7 @@ namespace LgRemote
         void RefreshServiceUi()
         {
             var st = TvService.Status();
-            lblSvc.Text = st == null ? "Servis nije instaliran" : "Servis: " + st;
+            lblSvc.Text = st == null ? "Service not installed" : "Service: " + st;
             lblSvc.ForeColor = st == null ? Theme.Muted : Green;
             btnSvc.Text = st == null ? "Instaliraj servis" : "Ukloni servis";
         }
@@ -633,16 +633,16 @@ namespace LgRemote
                 { UseShellExecute = true, Verb = "runas" });
                 await Task.Run(() => p.WaitForExit(30000));
                 if (p.ExitCode != 0)
-                    MessageBox.Show(this, "Nije uspjelo. Detalji su u dnevnik.txt.", "Servis", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show(this, "Failed. Details are in log.txt.", "Service", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
-            catch { }   // korisnik je odbio UAC
+            catch { }   // the user declined UAC
             RefreshServiceUi();
         }
 
         void MarkDirty()
         {
             if (loadingCompanion || lblSaved == null) return;
-            lblSaved.Text = "Promjene nisu spremljene";
+            lblSaved.Text = "Changes not saved";
             lblSaved.ForeColor = Color.DarkOrange;
         }
 
@@ -675,17 +675,18 @@ namespace LgRemote
             cfg.PcInput = InputIds[Math.Max(0, cmbIn.SelectedIndex)];
             cfg.Save();
             var ok = SetAutoStart(cfg.AutoStart);
-            lblSaved.Text = ok ? "Spremljeno" : "Spremljeno, ali automatsko pokretanje nije postavljeno";
+            lblSaved.Text = ok ? "Saved" : "Saved, but autostart could not be set";
             lblSaved.ForeColor = ok ? Green : Red;
         }
 
         const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
         const string ApprovedKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
-        const string RunName = "LG Daljinski";
+        const string RunName = "LG TV Remote";
+        const string OldRunName = "LG Daljinski";
 
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern bool DeleteFile(string path);
 
-        const string TaskName = "LG TV daljinski";
+        const string TaskName = "LG TV daljinski";   // old Task Scheduler task (removed if still present)
 
         static int Schtasks(string args)
         {
@@ -700,14 +701,10 @@ namespace LgRemote
             catch { return -1; }
         }
 
-        /// <summary>
-        /// Pokretanje pri prijavi preko Task Schedulera: bez odgode koju Windows dodaje programima iz „Run” ključa
-        /// i s normalnim prioritetom.
-        /// </summary>
-        /// <summary>Autostart preko standardnog Run ključa (Defender je brisao zadatak iz Task Schedulera).</summary>
+        /// <summary>Autostart via the standard Run key (Defender kept deleting the Task Scheduler task).</summary>
         static bool SetAutoStart(bool on)
         {
-            // stari zadatak iz Task Schedulera makni ako je ostao
+            // remove the old Task Scheduler task if it's still there
             try
             {
                 var old = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "Tasks", TaskName);
@@ -716,19 +713,26 @@ namespace LgRemote
             catch { }
             try
             {
+                // entry from older versions
+                using (var k = Registry.CurrentUser.CreateSubKey(RunKey)) k.DeleteValue(OldRunName, false);
+                using (var k = Registry.CurrentUser.CreateSubKey(ApprovedKey)) k.DeleteValue(OldRunName, false);
+            }
+            catch { }
+            try
+            {
                 using (var k = Registry.CurrentUser.CreateSubKey(RunKey))
                 {
-                    if (!on) { k.DeleteValue(RunName, false); Log("Autostart isključen"); return true; }
+                    if (!on) { k.DeleteValue(RunName, false); Log("Autostart disabled"); return true; }
                     var want = $"\"{Application.ExecutablePath}\" --tray";
-                    if (k.GetValue(RunName) as string != want) { k.SetValue(RunName, want); Log("Autostart postavljen: " + want); }
+                    if (k.GetValue(RunName) as string != want) { k.SetValue(RunName, want); Log("Autostart set: " + want); }
                 }
-                // ako je isključen u Upravitelju zadataka → Pokretanje, ponovno ga omogući
+                // if it was disabled in Task Manager → Startup apps, enable it again
                 using (var k = Registry.CurrentUser.CreateSubKey(ApprovedKey))
                     if (k.GetValue(RunName) is byte[] b && b.Length > 0 && b[0] != 2)
                         k.SetValue(RunName, new byte[] { 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, RegistryValueKind.Binary);
                 return true;
             }
-            catch (Exception ex) { Log("Autostart greška: " + ex.Message); return false; }
+            catch (Exception ex) { Log("Autostart error: " + ex.Message); return false; }
         }
 
         bool CompanionActive => cfg.AutoStart || cfg.OffShutdown || cfg.OffRestart || cfg.OffSleep || cfg.OnWake || cfg.DisplayOffAction > 0;
@@ -739,16 +743,16 @@ namespace LgRemote
             menu.Items.Add("Otvori", null, (s, e) => ShowWindow());
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add("Upali TV", null, async (s, e) => await PowerOn());
-            menu.Items.Add("Ugasi TV", null, async (s, e) => await Do(() => tv.Request("system/turnOff")));
-            menu.Items.Add("Isključi ekran TV-a", null, async (s, e) => await Do(ScreenOffManual));
-            menu.Items.Add("Uključi ekran TV-a", null, async (s, e) => await Do(() => tv.SetScreen(true)));
+            menu.Items.Add("Turn off the TV", null, async (s, e) => await Do(() => tv.Request("system/turnOff")));
+            menu.Items.Add("Turn off the TV screen", null, async (s, e) => await Do(ScreenOffManual));
+            menu.Items.Add("Turn on the TV screen", null, async (s, e) => await Do(() => tv.SetScreen(true)));
             menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add("Izlaz", null, (s, e) => { reallyExit = true; Close(); });
+            menu.Items.Add("Exit", null, (s, e) => { reallyExit = true; Close(); });
             TranslateTray(menu);
-            tray = new NotifyIcon { Icon = Icon ?? SystemIcons.Application, Text = "LG TV daljinski", ContextMenuStrip = menu, Visible = true };
+            tray = new NotifyIcon { Icon = Icon ?? SystemIcons.Application, Text = "LG TV Remote", ContextMenuStrip = menu, Visible = true };
             tray.DoubleClick += (s, e) => ShowWindow();
-            if (cfg.AutoStart) Task.Run(() => SetAutoStart(true));   // svaki put provjeri da postoji i da pokazuje na ovaj exe
-            if (StartInTray) { Log("Pokrenut s Windowsima"); tray.ShowBalloonTip(3000, "LG TV daljinski", L("Radi u pozadini.", "Running in the background.", "Läuft im Hintergrund."), ToolTipIcon.None); }
+            if (cfg.AutoStart) Task.Run(() => SetAutoStart(true));   // check every time that it exists and points to this exe
+            if (StartInTray) { Log("Started with Windows"); tray.ShowBalloonTip(3000, "LG TV Remote", L("Radi u pozadini.", "Running in the background.", "Läuft im Hintergrund."), ToolTipIcon.None); }
 
             FormClosing += (s, e) =>
             {
@@ -756,7 +760,7 @@ namespace LgRemote
                 {
                     e.Cancel = true;
                     Hide();
-                    tray.ShowBalloonTip(2000, "LG TV daljinski", L("Program radi u pozadini. Desni klik na ikonu za izlaz.", "Still running in the background. Right-click the icon to exit.", "Läuft im Hintergrund weiter. Rechtsklick auf das Symbol zum Beenden."), ToolTipIcon.Info);
+                    tray.ShowBalloonTip(2000, "LG TV Remote", L("Program radi u pozadini. Desni klik na ikonu za izlaz.", "Still running in the background. Right-click the icon to exit.", "Läuft im Hintergrund weiter. Rechtsklick auf das Symbol zum Beenden."), ToolTipIcon.Info);
                     return;
                 }
                 tray.Visible = false;
@@ -765,7 +769,7 @@ namespace LgRemote
             };
         }
 
-        // jezik izbornika ikone i obavijesti (hr / en / de)
+        // language of the tray menu and notifications (hr / en / de)
         internal string L(string hr, string en, string de) => cfg.Lang == "en" ? en : cfg.Lang == "de" ? de : hr;
 
         void TranslateTray(ContextMenuStrip menu)
@@ -773,7 +777,7 @@ namespace LgRemote
             var t = new[]
             {
                 L("Otvori", "Open", "Öffnen"), null, L("Upali TV", "Turn TV on", "TV einschalten"), L("Ugasi TV", "Turn TV off", "TV ausschalten"),
-                L("Isključi ekran TV-a", "TV screen off", "TV-Bildschirm aus"), L("Uključi ekran TV-a", "TV screen on", "TV-Bildschirm an"), null,
+                L("Turn off the TV screen", "TV screen off", "TV-Bildschirm aus"), L("Turn on the TV screen", "TV screen on", "TV-Bildschirm an"), null,
                 L("Izlaz", "Exit", "Beenden")
             };
             for (int i = 0; i < t.Length && i < menu.Items.Count; i++) if (t[i] != null) menu.Items[i].Text = t[i];
@@ -790,7 +794,7 @@ namespace LgRemote
             Activate();
         }
 
-        // ---------------- ekran se vraća mišem / tipkovnicom ----------------
+        // ---------------- screen comes back with mouse / keyboard ----------------
 
         [StructLayout(LayoutKind.Sequential)] struct LASTINPUTINFO { public uint cbSize, dwTime; }
         [DllImport("user32.dll")] static extern bool GetLastInputInfo(ref LASTINPUTINFO lii);
@@ -803,7 +807,7 @@ namespace LgRemote
         {
             await tv.SetScreen(false);
             if (!cfg.WakeOnInput) return;
-            wakeAfter = unchecked((uint)Environment.TickCount + 1500);   // klik na gumb se ne računa
+            wakeAfter = unchecked((uint)Environment.TickCount + 1500);   // a click on the button doesn't count
             if (wakeWatch == null)
             {
                 wakeWatch = new Timer { Interval = 250 };
@@ -817,7 +821,7 @@ namespace LgRemote
             wakeWatch.Start();
         }
 
-        // ---------------- događaji napajanja ----------------
+        // ---------------- power events ----------------
 
         const int WM_QUERYENDSESSION = 0x11, WM_POWERBROADCAST = 0x218, PBT_POWERSETTINGCHANGE = 0x8013;
         const long ENDSESSION_LOGOFF = 0x80000000;
@@ -835,7 +839,7 @@ namespace LgRemote
             if (IsHandleCreated) reg();
             SystemEvents.PowerModeChanged += (s, e) =>
             {
-                if (e.Mode == PowerModes.Suspend && cfg.OffSleep && !TvService.IsInstalled()) BackgroundOff(false);   // inače to radi servis
+                if (e.Mode == PowerModes.Suspend && cfg.OffSleep && !TvService.IsInstalled()) BackgroundOff(false);   // otherwise the service does it
                 else if (e.Mode == PowerModes.Resume && cfg.OnWake)
                     BeginInvoke((Action)(async () => { await Task.Delay(4000); await PowerOn(); }));
             };
@@ -858,15 +862,15 @@ namespace LgRemote
                 var g = (Guid)Marshal.PtrToStructure(m.LParam, typeof(Guid));
                 if (g == GUID_CONSOLE_DISPLAY_STATE)
                 {
-                    int state = Marshal.ReadInt32(m.LParam, 20);   // 0 isključen, 1 uključen, 2 zatamnjen
-                    if (displayFirst) displayFirst = false;         // prvu (trenutno stanje) preskoči
+                    int state = Marshal.ReadInt32(m.LParam, 20);   // 0 off, 1 on, 2 dimmed
+                    if (displayFirst) displayFirst = false;         // skip the first one (current state)
                     else OnDisplayState(state);
                 }
             }
             base.WndProc(ref m);
         }
 
-        /// <summary>Restart ili gašenje? Windows to zapiše u dnevnik događaja (ID 1074) prije nego što zatvori programe.</summary>
+        /// <summary>Restart or shutdown? Windows writes it to the event log (ID 1074) before it closes apps.</summary>
         internal static bool IsRestart()
         {
             string type = "";
@@ -882,7 +886,7 @@ namespace LgRemote
             catch { }
             var t = type.ToLowerInvariant();
             bool restart = new[] { "restart", "reboot", "ponovn", "neustart", "redémarr", "riavvi", "reinici", "uudelleen", "opnieuw" }.Any(t.Contains);
-            Log($"Gašenje računala: vrsta=\"{type}\" → {(restart ? "restart" : "gašenje")}");
+            Log($"PC shutdown: type=\"{type}\" → {(restart ? "restart" : "shutdown")}");
             return restart;
         }
 
@@ -892,7 +896,7 @@ namespace LgRemote
             {
                 var dir = Config.Dir;
                 System.IO.Directory.CreateDirectory(dir);
-                System.IO.File.AppendAllText(System.IO.Path.Combine(dir, "dnevnik.txt"), $"{DateTime.Now:dd.MM.yyyy HH:mm:ss}  {text}\r\n");
+                System.IO.File.AppendAllText(System.IO.Path.Combine(dir, "log.txt"), $"{DateTime.Now:dd.MM.yyyy HH:mm:ss}  {text}\r\n");
             }
             catch { }
         }
@@ -931,7 +935,7 @@ namespace LgRemote
             catch { return true; }
         }
 
-        /// <summary>sinkrono gašenje (gašenje/spavanje računala) – bez UI-ja, najviše ~4 s</summary>
+        /// <summary>synchronous turn-off (PC shutdown/sleep) – no UI, at most ~4 s</summary>
         void BackgroundOff(bool screenOnly)
         {
             var ip = cfg.Ip; var key = cfg.Key; var pcInput = cfg.PcInput; var current = tv;

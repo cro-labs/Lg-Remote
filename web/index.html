@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="hr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>LG TV daljinski</title>
+<title>LG TV Remote</title>
 <style>
 :root{
   --accent:#0067c0; --accent-fg:#fff;
@@ -24,7 +24,7 @@ body{
 }
 .ico{font-family:"Segoe Fluent Icons","Segoe MDL2 Assets";font-style:normal;font-size:16px;line-height:1;display:inline-block}
 
-/* ---- navigacija ---- */
+/* ---- navigation ---- */
 nav{width:178px;flex:none;padding:12px 8px;display:flex;flex-direction:column;gap:4px}
 .brand{display:flex;align-items:center;gap:8px;padding:2px 8px 12px;font-weight:600;font-size:13px}
 .brand .logo{width:24px;height:24px;border-radius:8px;background:linear-gradient(135deg,#a50034,#e0004d);display:grid;place-items:center;color:#fff;font-size:15px}
@@ -55,7 +55,7 @@ body.noicons .alt{display:inline}
 .dot.on{background:#16c60c;box-shadow:0 0 8px #16c60c80}
 #statusText{font-size:12px;color:var(--muted);display:flex;align-items:flex-start;line-height:1.35}
 
-/* ---- sadržaj ---- */
+/* ---- content ---- */
 main{flex:1;overflow-y:auto;padding:10px 14px 14px 4px}
 main::-webkit-scrollbar{width:10px} main::-webkit-scrollbar-thumb{background:var(--ctrl);border-radius:5px;border:3px solid var(--bg)}
 h1{font-size:20px;font-weight:600;margin:2px 0 10px}
@@ -91,7 +91,7 @@ h1{font-size:20px;font-weight:600;margin:2px 0 10px}
 .infohead h1{margin:0;flex:1}
 .sub{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.35}
 
-/* ---- gumbi ---- */
+/* ---- buttons ---- */
 button{font:inherit;color:var(--fg);background:var(--ctrl);border:1px solid var(--border);border-radius:6px;padding:5px 12px;cursor:pointer;
   display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .12s,transform .06s,filter .12s;min-height:30px}
 button:hover{background:var(--ctrl-hover)}
@@ -106,13 +106,13 @@ button.round{width:32px;height:32px;padding:0;border-radius:50%}
 .btns{display:flex;flex-wrap:wrap;gap:6px}
 .btns.fill>button{flex:1}
 
-/* ---- polja ---- */
+/* ---- inputs ---- */
 input[type=text],select{font:inherit;color:var(--fg);background:var(--input);border:1px solid var(--border);border-bottom:1px solid var(--muted);
   border-radius:6px;padding:4px 8px;outline:none;min-height:30px;width:100%}
 input[type=text]:focus,select:focus{border-bottom:2px solid var(--accent)}
 select option{background:var(--card);color:var(--fg)}
 
-/* ---- klizači ---- */
+/* ---- sliders ---- */
 input[type=range]{-webkit-appearance:none;width:100%;height:20px;background:transparent;cursor:pointer}
 input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,var(--accent) var(--p,50%),var(--ctrl) var(--p,50%))}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;margin-top:-8px;background:var(--card);
@@ -123,7 +123,7 @@ input[type=range].temp::-webkit-slider-runnable-track{background:linear-gradient
 .slider .val{font-variant-numeric:tabular-nums;text-align:right;font-weight:600}
 .row2{display:grid;grid-template-columns:130px 1fr;align-items:center;gap:10px;padding:3px 0}
 
-/* ---- zvuk ---- */
+/* ---- volume ---- */
 .vol{display:flex;align-items:center;gap:12px}
 .vol .num{font-size:22px;font-weight:600;min-width:48px;text-align:center;font-variant-numeric:tabular-nums}
 
@@ -139,7 +139,7 @@ input[type=range].temp::-webkit-slider-runnable-track{background:linear-gradient
 .media{display:flex;gap:6px;justify-content:center;margin-top:8px}
 .kbd{font-size:11px;color:var(--muted);text-align:center;margin-top:6px}
 
-/* ---- profili ---- */
+/* ---- presets ---- */
 .presets{display:flex;flex-wrap:wrap;gap:6px}
 .preset{position:relative;background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:6px 12px;cursor:pointer;
   display:inline-flex;align-items:center;gap:7px;font-weight:600;transition:border-color .15s,transform .08s}
@@ -149,12 +149,12 @@ input[type=range].temp::-webkit-slider-runnable-track{background:linear-gradient
 .preset.mine .ico{color:var(--wine)}
 .preset.save{font-weight:400;color:var(--muted)}
 .preset.save .ico{color:var(--muted)}
-/* opis kao oblačić iznad miša */
+/* description as a tooltip on hover */
 .preset[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:0;top:calc(100% + 6px);z-index:10;width:260px;
   padding:8px 10px;border-radius:8px;background:var(--card);border:1px solid var(--border);box-shadow:0 6px 18px rgba(0,0,0,.3);
   font-weight:400;font-size:12px;line-height:1.4;color:var(--fg);white-space:normal;pointer-events:none}
 
-/* ---- prekidači ---- */
+/* ---- switches ---- */
 .opt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--border)}
 .opt:last-child{border-bottom:none}
 .opt .t{line-height:1.35}.opt .t small{display:block;color:var(--muted);font-size:12px}
@@ -171,7 +171,7 @@ input[type=range].temp::-webkit-slider-runnable-track{background:linear-gradient
 .pill{white-space:nowrap;font-size:12px;padding:3px 10px;border-radius:20px;background:var(--ctrl);color:var(--muted)}
 .pill.ok{background:#16c60c22;color:var(--green)}
 
-/* ---- obavijest ---- */
+/* ---- toast ---- */
 #toastMsg{position:fixed;right:20px;bottom:20px;max-width:420px;padding:12px 16px;border-radius:var(--radius);background:var(--card);border:1px solid var(--border);
   box-shadow:0 8px 24px rgba(0,0,0,.2);font-size:13px;opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none}
 #toastMsg.show{opacity:1;transform:none}
@@ -183,36 +183,36 @@ dialog .tv{display:block;width:100%;text-align:left;margin-top:8px}
 </head>
 <body>
 <nav>
-  <div class="brand"><div class="logo"><i class="ico">&#xE7F4;</i><span class="alt" style="font-size:10px;font-weight:700">LG</span></div>LG TV daljinski</div>
-  <div class="navbtn sel" data-page="remote"><i class="ico">&#xE7F4;</i>Daljinski</div>
-  <div class="navbtn" data-page="picture"><i class="ico">&#xE91B;</i>Slika</div>
-  <div class="navbtn" data-page="adv"><i class="ico">&#xE9E9;</i>Napredno</div>
-  <div class="navbtn" data-page="power"><i class="ico">&#xE7E8;</i>Paljenje / gašenje</div>
-  <div class="navbtn" data-page="info"><i class="ico">&#xE946;</i>Informacije</div>
+  <div class="brand"><div class="logo"><i class="ico">&#xE7F4;</i><span class="alt" style="font-size:10px;font-weight:700">LG</span></div>LG TV Remote</div>
+  <div class="navbtn sel" data-page="remote"><i class="ico">&#xE7F4;</i>Remote</div>
+  <div class="navbtn" data-page="picture"><i class="ico">&#xE91B;</i>Picture</div>
+  <div class="navbtn" data-page="adv"><i class="ico">&#xE9E9;</i>Advanced</div>
+  <div class="navbtn" data-page="power"><i class="ico">&#xE7E8;</i>Power on / off</div>
+  <div class="navbtn" data-page="info"><i class="ico">&#xE946;</i>Information</div>
   <div class="navsep"></div>
-  <div class="navbtn act" data-act="toTray" title="Program nastavlja raditi u pozadini (ikona pokraj sata)"><i class="ico">&#xE921;</i>Spusti u traku</div>
-  <div class="navbtn act exit" data-act="exit" title="Potpuno zatvori program"><i class="ico">&#xE711;</i>Izlaz</div>
-  <div class="lang" title="Jezik">
+  <div class="navbtn act" data-act="toTray" title="Keeps running in the background (icon next to the clock)"><i class="ico">&#xE921;</i>Minimize to tray</div>
+  <div class="navbtn act exit" data-act="exit" title="Close the program completely"><i class="ico">&#xE711;</i>Exit</div>
+  <div class="lang" title="Language">
     <button data-l="hr">HR</button><button data-l="en">EN</button><button data-l="de">DE</button>
   </div>
   <div class="conn">
-    <div id="statusText"><span class="dot" id="dot"></span><span id="statusMsg">Nije spojen</span></div>
+    <div id="statusText"><span class="dot" id="dot"></span><span id="statusMsg">Not connected</span></div>
     <div class="iprow">
-      <input type="text" id="ip" placeholder="IP adresa TV-a">
-      <button id="btnFind" class="sq" title="Pronađi TV na mreži"><i class="ico">&#xE721;</i><span class="alt">⌕</span></button>
+      <input type="text" id="ip" placeholder="TV IP address">
+      <button id="btnFind" class="sq" title="Find the TV on the network"><i class="ico">&#xE721;</i><span class="alt">⌕</span></button>
     </div>
-    <button id="btnConnect" class="accent wide"><i class="ico">&#xE71B;</i>Spoji</button>
+    <button id="btnConnect" class="accent wide"><i class="ico">&#xE71B;</i>Connect</button>
   </div>
   <div class="made" title="Made in Croatia"><svg class="flag" viewBox="0 0 48 24" aria-hidden="true"><rect width="48" height="8" fill="#FF0000"/><rect y="8" width="48" height="8" fill="#fff"/><rect y="16" width="48" height="8" fill="#171796"/><g transform="translate(18.5 3.2)"><path d="M0 2.6h11v6.6a5.5 5.5 0 0 1-11 0z" fill="#fff" stroke="#c00" stroke-width=".5"/><clipPath id="sh"><path d="M0 2.6h11v6.6a5.5 5.5 0 0 1-11 0z"/></clipPath><g clip-path="url(#sh)" fill="#FF0000"><rect x="0.0" y="2.6" width="2.2" height="2.2"/><rect x="4.4" y="2.6" width="2.2" height="2.2"/><rect x="8.8" y="2.6" width="2.2" height="2.2"/><rect x="2.2" y="4.8" width="2.2" height="2.2"/><rect x="6.6" y="4.8" width="2.2" height="2.2"/><rect x="0.0" y="7.0" width="2.2" height="2.2"/><rect x="4.4" y="7.0" width="2.2" height="2.2"/><rect x="8.8" y="7.0" width="2.2" height="2.2"/><rect x="2.2" y="9.2" width="2.2" height="2.2"/><rect x="6.6" y="9.2" width="2.2" height="2.2"/><rect x="0.0" y="11.4" width="2.2" height="2.2"/><rect x="4.4" y="11.4" width="2.2" height="2.2"/><rect x="8.8" y="11.4" width="2.2" height="2.2"/></g><g stroke="#fff" stroke-width=".3"><path d="M0 2.6l.3-2.2h2l.1 2.2z" fill="#0093dd"/><path d="M2.2 2.6l.2-2.4h2.2v2.4z" fill="#171796"/><path d="M4.4 2.6V0h2.2v2.6z" fill="#0093dd"/><path d="M6.6 2.6V.2h2.2l.2 2.4z" fill="#171796"/><path d="M8.8 2.6l.1-2.2h2l.1 2.2z" fill="#0093dd"/></g></g></svg>Made in Croatia</div>
 </nav>
 
 <main>
-<!-- ================= DALJINSKI ================= -->
+<!-- ================= REMOTE ================= -->
 <section class="page sel" id="remote">
-  <h1>Daljinski</h1>
+  <h1>Remote</h1>
   <div class="grid rgrid">
     <div class="card dcard">
-      <h2><i class="ico">&#xE765;</i>Daljinski</h2>
+      <h2><i class="ico">&#xE765;</i>Remote</h2>
       <div class="remote">
         <div class="dpad">
           <button class="up" data-key="UP"><i class="ico">&#xE70E;</i><span class="alt">▲</span></button>
@@ -223,341 +223,400 @@ dialog .tv{display:block;width:100%;text-align:left;margin-top:8px}
         </div>
         <div class="side">
           <div class="keys">
-            <button data-key="BACK"><i class="ico">&#xE72B;</i>Natrag</button>
-            <button data-key="HOME"><i class="ico">&#xE80F;</i>Početna</button>
-            <button data-key="MENU"><i class="ico">&#xE713;</i>Postavke</button>
-            <button data-key="EXIT"><i class="ico">&#xE711;</i>Izlaz</button>
+            <button data-key="BACK"><i class="ico">&#xE72B;</i>Back</button>
+            <button data-key="HOME"><i class="ico">&#xE80F;</i>Home</button>
+            <button data-key="MENU"><i class="ico">&#xE713;</i>Settings</button>
+            <button data-key="EXIT"><i class="ico">&#xE711;</i>Exit</button>
           </div>
           <div class="media">
-            <button class="round" data-key="REWIND" title="Premotaj"><i class="ico">&#xEB9E;</i><span class="alt">«</span></button>
+            <button class="round" data-key="REWIND" title="Rewind"><i class="ico">&#xEB9E;</i><span class="alt">«</span></button>
             <button class="round" data-key="PLAY" title="Play"><i class="ico">&#xE768;</i><span class="alt">▶</span></button>
-            <button class="round" data-key="PAUSE" title="Pauza"><i class="ico">&#xE769;</i><span class="alt">❚❚</span></button>
-            <button class="round" data-key="FASTFORWARD" title="Naprijed"><i class="ico">&#xEB9D;</i><span class="alt">»</span></button>
+            <button class="round" data-key="PAUSE" title="Pause"><i class="ico">&#xE769;</i><span class="alt">❚❚</span></button>
+            <button class="round" data-key="FASTFORWARD" title="Forward"><i class="ico">&#xEB9D;</i><span class="alt">»</span></button>
           </div>
         </div>
       </div>
       <div class="vol">
         <i class="ico vico">&#xE767;</i>
-        <button class="round" data-cmd="volDown" title="Tiše"><i class="ico">&#xE738;</i><span class="alt">−</span></button>
+        <button class="round" data-cmd="volDown" title="Quieter"><i class="ico">&#xE738;</i><span class="alt">−</span></button>
         <input type="range" id="vol" min="0" max="100" value="0">
-        <button class="round" data-cmd="volUp" title="Glasnije"><i class="ico">&#xE710;</i><span class="alt">+</span></button>
+        <button class="round" data-cmd="volUp" title="Louder"><i class="ico">&#xE710;</i><span class="alt">+</span></button>
         <div class="num" id="volNum">–</div>
-        <button id="btnMute" class="round" data-cmd="mute" title="Utišaj"><i class="ico">&#xE74F;</i><span class="alt">×</span></button>
+        <button id="btnMute" class="round" data-cmd="mute" title="Mute"><i class="ico">&#xE74F;</i><span class="alt">×</span></button>
       </div>
-      <div class="kbd" title="Strelice, Enter, Backspace = natrag, Esc = izlaz, H = početna, razmak = pauza, + / − = glasnoća">Radi i tipkovnica (strelice, Enter, Backspace, Esc, H, +/−)</div>
+      <div class="kbd" title="Arrows, Enter, Backspace = back, Esc = exit, H = home, space = pause, + / − = volume">Keyboard works too (arrows, Enter, Backspace, Esc, H, +/−)</div>
     </div>
 
     <div class="col">
       <div class="card">
-        <h2><i class="ico">&#xE7E8;</i>Napajanje</h2>
+        <h2><i class="ico">&#xE7E8;</i>Power</h2>
         <div class="btns fill">
-          <button class="green" data-cmd="powerOn"><i class="ico">&#xE7E8;</i>Upali</button>
-          <button class="red" data-cmd="powerOff"><i class="ico">&#xE7E8;</i>Ugasi</button>
+          <button class="green" data-cmd="powerOn"><i class="ico">&#xE7E8;</i>Turn on</button>
+          <button class="red" data-cmd="powerOff"><i class="ico">&#xE7E8;</i>Turn off</button>
         </div>
         <div class="btns fill" style="margin-top:6px">
-          <button data-cmd="screenOff"><i class="ico">&#xE7F4;</i>Ekran isključi</button>
-          <button data-cmd="screenOn"><i class="ico">&#xE7F4;</i>Ekran uključi</button>
+          <button data-cmd="screenOff"><i class="ico">&#xE7F4;</i>Screen off</button>
+          <button data-cmd="screenOn"><i class="ico">&#xE7F4;</i>Screen on</button>
         </div>
       </div>
       <div class="card">
-        <h2><i class="ico">&#xE7F8;</i>Ulazi</h2>
+        <h2><i class="ico">&#xE7F8;</i>Inputs</h2>
         <div class="btns fill" id="inputs"></div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ================= SLIKA ================= -->
+<!-- ================= PICTURE ================= -->
 <section class="page" id="picture">
-  <h1>Slika</h1>
+  <h1>Picture</h1>
   <div class="grid two">
   <div class="card">
-    <h2><i class="ico">&#xE734;</i>Brzi profili</h2>
+    <h2><i class="ico">&#xE734;</i>Quick profiles</h2>
     <div class="presets" id="presets"></div>
   </div>
   <div class="card">
-    <h2><i class="ico">&#xE91B;</i>Ručno</h2>
-    <div class="row2"><span>Način slike</span><select id="mode"></select></div>
+    <h2><i class="ico">&#xE91B;</i>Manual</h2>
+    <div class="row2"><span>Picture mode</span><select id="mode"></select></div>
     <div id="sliders"></div>
-    <div class="slider"><span>Temperatura boje</span><input type="range" class="temp" id="temp" min="-50" max="50" step="1"><span class="val" id="tempVal">–</span></div>
-    <div class="row2"><span>Gama</span><select id="gamma"></select></div>
-    <div class="row2"><span>Ušteda energije</span><select id="energy"></select></div>
+    <div class="slider"><span>Color temperature</span><input type="range" class="temp" id="temp" min="-50" max="50" step="1"><span class="val" id="tempVal">–</span></div>
+    <div class="row2"><span>Gamma</span><select id="gamma"></select></div>
+    <div class="row2"><span>Energy saving</span><select id="energy"></select></div>
     <div class="btns" style="margin-top:10px">
-      <button data-cmd="loadPic"><i class="ico">&#xE72C;</i>Učitaj s TV-a</button>
-      <button data-cmd="screenOff"><i class="ico">&#xE7F4;</i>Ekran isključi</button>
+      <button data-cmd="loadPic"><i class="ico">&#xE72C;</i>Load from TV</button>
+      <button data-cmd="screenOff"><i class="ico">&#xE7F4;</i>Screen off</button>
     </div>
     <div class="status-line" id="picStatus"></div>
-    <div class="sub">Promjene vrijede za način slike i ulaz koji su trenutno aktivni na TV-u. SDR i HDR imaju zasebne postavke.</div>
+    <div class="sub">Changes apply to the picture mode and input currently active on the TV. SDR and HDR have separate settings.</div>
   </div>
   </div>
 </section>
 
-<!-- ================= NAPREDNO ================= -->
+<!-- ================= ADVANCED ================= -->
 <section class="page" id="adv">
-  <div class="infohead"><h1>Napredno</h1><span class="sub" id="advPort" style="margin:0"></span>
-    <button data-cmd="advLoad"><i class="ico">&#xE72C;</i>Učitaj s TV-a</button></div>
+  <div class="infohead"><h1>Advanced</h1><span class="sub" id="advPort" style="margin:0"></span>
+    <button data-cmd="advLoad"><i class="ico">&#xE72C;</i>Load from TV</button></div>
   <div class="grid two">
     <div class="card">
-      <h2><i class="ico">&#xE91B;</i>Obrada slike</h2>
+      <h2><i class="ico">&#xE91B;</i>Picture processing</h2>
       <div id="advPic"></div>
-      <div class="sub">Vrijedi za trenutni način slike. U načinu Igre TV neke od ovih opcija zaključa.</div>
+      <div class="sub">Applies to the current picture mode. In Game mode the TV locks some of these.</div>
     </div>
     <div class="card">
-      <h2><i class="ico">&#xE7FC;</i>Igre i HDMI</h2>
+      <h2><i class="ico">&#xE7FC;</i>Gaming and HDMI</h2>
       <div id="advGame"></div>
-      <div class="sub">TV ne javlja trenutno stanje ovih opcija (osim Deep Colora), zato su gumbi umjesto prekidača. Vrijede za HDMI ulaz na kojem je računalo.</div>
+      <div class="sub">The TV doesn't report the current state of these options (except Deep Color), so they are buttons instead of switches. They apply to the HDMI input the PC is on.</div>
     </div>
   </div>
 </section>
 
-<!-- ================= INFORMACIJE ================= -->
+<!-- ================= INFORMATION ================= -->
 <section class="page" id="info">
-  <div class="infohead"><h1>Informacije</h1><span class="sub" id="infoTime" style="margin:0"></span>
-    <button data-cmd="info"><i class="ico">&#xE72C;</i>Osvježi</button></div>
+  <div class="infohead"><h1>Information</h1><span class="sub" id="infoTime" style="margin:0"></span>
+    <button data-cmd="info"><i class="ico">&#xE72C;</i>Refresh</button></div>
   <div class="grid two">
     <div class="card">
-      <h2><i class="ico">&#xE7F8;</i>Računalo → TV</h2>
-      <div id="infoPc"><div class="sub">Učitavam…</div></div>
-      <div class="sub">Ovo je signal koji računalo šalje na TV (prema Windowsima).</div>
+      <h2><i class="ico">&#xE7F8;</i>PC → TV</h2>
+      <div id="infoPc"><div class="sub">Loading…</div></div>
+      <div class="sub">This is the signal the PC sends to the TV (as reported by Windows).</div>
     </div>
     <div class="card">
-      <h2><i class="ico">&#xE7F4;</i>Televizor</h2>
-      <div id="infoTv"><div class="sub">Učitavam…</div></div>
+      <h2><i class="ico">&#xE7F4;</i>Television</h2>
+      <div id="infoTv"><div class="sub">Loading…</div></div>
     </div>
   </div>
 </section>
 
-<!-- ================= PALJENJE ================= -->
+<!-- ================= POWER ================= -->
 <section class="page" id="power">
-  <h1>Paljenje i gašenje</h1>
+  <h1>Power on and off</h1>
   <div class="grid">
     <div class="card">
-      <h2><i class="ico">&#xE7E8;</i>Paljenje TV-a</h2>
-      <div class="opt"><div class="t">Kad se računalo pokrene</div><label class="switch"><input type="checkbox" data-c="onStartup"><span></span></label></div>
-      <div class="opt"><div class="t">Kad se računalo probudi iz spavanja</div><label class="switch"><input type="checkbox" data-c="onWake"><span></span></label></div>
+      <h2><i class="ico">&#xE7E8;</i>Turning the TV on</h2>
+      <div class="opt"><div class="t">When the PC starts</div><label class="switch"><input type="checkbox" data-c="onStartup"><span></span></label></div>
+      <div class="opt"><div class="t">When the PC wakes from sleep</div><label class="switch"><input type="checkbox" data-c="onWake"><span></span></label></div>
     </div>
     <div class="card">
-      <h2><i class="ico">&#xE7E8;</i>Gašenje TV-a</h2>
-      <div class="opt"><div class="t">Kad se računalo gasi</div><label class="switch"><input type="checkbox" data-c="offShutdown"><span></span></label></div>
-      <div class="opt"><div class="t">Kad se računalo restarta</div><label class="switch"><input type="checkbox" data-c="offRestart"><span></span></label></div>
-      <div class="opt"><div class="t">Kad računalo ide spavati</div><label class="switch"><input type="checkbox" data-c="offSleep"><span></span></label></div>
+      <h2><i class="ico">&#xE7E8;</i>Turning the TV off</h2>
+      <div class="opt"><div class="t">When the PC shuts down</div><label class="switch"><input type="checkbox" data-c="offShutdown"><span></span></label></div>
+      <div class="opt"><div class="t">When the PC restarts</div><label class="switch"><input type="checkbox" data-c="offRestart"><span></span></label></div>
+      <div class="opt"><div class="t">When the PC goes to sleep</div><label class="switch"><input type="checkbox" data-c="offSleep"><span></span></label></div>
     </div>
     <div class="card wide">
-      <h2><i class="ico">&#xE713;</i>Ponašanje</h2>
-      <div class="opt"><div class="t">Kad Windows ugasi zaslon (neaktivnost)</div>
-        <select data-c="displayOff"><option value="0">Ne radi ništa</option><option value="1">Isključi samo ekran TV-a</option><option value="2">Ugasi TV</option></select></div>
-      <div class="opt"><div class="t">Gasi TV samo ako je na ulazu računala<small>Da se TV ne ugasi dok netko gleda Netflix ili PS5.</small></div>
-        <select data-c="pcInput"><option value="">Bilo koji ulaz (uvijek gasi)</option><option value="HDMI_1">HDMI 1</option><option value="HDMI_2">HDMI 2</option><option value="HDMI_3">HDMI 3</option><option value="HDMI_4">HDMI 4</option></select></div>
-      <div class="opt"><div class="t">Uključi ekran TV-a mišem ili tipkom<small>Nakon „Ekran isključi”.</small></div><label class="switch"><input type="checkbox" data-c="wakeOnInput"><span></span></label></div>
-      <div class="opt"><div class="t">Pokreni program s Windowsima<small>Skriven u traci pokraj sata.</small></div><label class="switch"><input type="checkbox" data-c="autoStart"><span></span></label></div>
+      <h2><i class="ico">&#xE713;</i>Behaviour</h2>
+      <div class="opt"><div class="t">When Windows turns off the display (idle)</div>
+        <select data-c="displayOff"><option value="0">Do nothing</option><option value="1">Turn off the TV screen only</option><option value="2">Turn off the TV</option></select></div>
+      <div class="opt"><div class="t">Turn off only if the TV is on the PC input<small>So the TV doesn't turn off while someone watches Netflix or plays PS5.</small></div>
+        <select data-c="pcInput"><option value="">Any input (always turn off)</option><option value="HDMI_1">HDMI 1</option><option value="HDMI_2">HDMI 2</option><option value="HDMI_3">HDMI 3</option><option value="HDMI_4">HDMI 4</option></select></div>
+      <div class="opt"><div class="t">Turn the TV screen on with mouse or keyboard<small>After “Screen off”.</small></div><label class="switch"><input type="checkbox" data-c="wakeOnInput"><span></span></label></div>
+      <div class="opt"><div class="t">Start with Windows<small>Hidden in the tray next to the clock.</small></div><label class="switch"><input type="checkbox" data-c="autoStart"><span></span></label></div>
     </div>
     <div class="card wide">
-      <h2><i class="ico">&#xE912;</i>Servis</h2>
-      <div class="opt"><div class="t">Radi i na zaslonu za prijavu, prije prijave korisnika
-          <small>Pali i gasi TV pri pokretanju, gašenju, restartu i spavanju i kad nitko nije prijavljen. Za instalaciju treba administrator.</small></div>
-        <div style="display:flex;align-items:center;gap:10px"><span class="pill" id="svcState">–</span><button class="accent" id="btnSvc">Instaliraj</button></div></div>
-      <div class="sub">Za paljenje mora na TV-u biti uključeno „Uključi putem Wi-Fi-ja / LAN-a” (Općenito → Uređaji → Vanjski uređaji).</div>
+      <h2><i class="ico">&#xE912;</i>Service</h2>
+      <div class="opt"><div class="t">Works on the sign-in screen too, before anyone signs in
+          <small>Turns the TV on and off at startup, shutdown, restart and sleep, even when nobody is signed in. Installing requires an administrator.</small></div>
+        <div style="display:flex;align-items:center;gap:10px"><span class="pill" id="svcState">–</span><button class="accent" id="btnSvc">Install</button></div></div>
+      <div class="sub">To turn the TV on, “Turn on via Wi-Fi / LAN” must be enabled on the TV (General → Devices → External devices).</div>
     </div>
   </div>
   <div class="savebar">
-    <button class="green" id="btnSave"><i class="ico">&#xE74E;</i>Spremi</button>
-    <button id="btnCancel"><i class="ico">&#xE7A7;</i>Odustani</button>
+    <button class="green" id="btnSave"><i class="ico">&#xE74E;</i>Save</button>
+    <button id="btnCancel"><i class="ico">&#xE7A7;</i>Cancel</button>
     <span class="msg" id="saveMsg"></span>
   </div>
 </section>
 </main>
 
 <div id="toastMsg"></div>
-<dialog id="pick"><b>Pronađeno više TV-a</b><div id="pickList"></div><div class="btns" style="margin-top:12px;justify-content:flex-end"><button onclick="pick.close()">Odustani</button></div></dialog>
+<dialog id="pick"><b>Several TVs found</b><div id="pickList"></div><div class="btns" style="margin-top:12px;justify-content:flex-end"><button onclick="pick.close()">Cancel</button></div></dialog>
 
 <script>
-// ---- prijevodi: hrvatski je izvorni tekst, ključ; [engleski, njemački] ----
+// ---- translations: English is the source text (key) → [Croatian, German] ----
 const I18N = {
-  "LG TV daljinski": ["LG TV Remote", "LG TV Fernbedienung"],
-  "Daljinski": ["Remote", "Fernbedienung"],
-  "Slika": ["Picture", "Bild"],
-  "Paljenje / gašenje": ["Power on / off", "Ein / Aus"],
-  "Paljenje i gašenje": ["Power on and off", "Ein- und Ausschalten"],
-  "Spusti u traku": ["Minimize to tray", "In Infobereich"],
-  "Izlaz": ["Exit", "Beenden"],
-  "Spojeno": ["Connected", "Verbunden"],
-  "Nije spojen": ["Not connected", "Nicht verbunden"],
-  "Spoji": ["Connect", "Verbinden"],
-  "Natrag": ["Back", "Zurück"],
-  "Početna": ["Home", "Home"],
-  "Postavke": ["Settings", "Einstellungen"],
-  "Radi i tipkovnica (strelice, Enter, Backspace, Esc, H, +/−)": ["Keyboard works too (arrows, Enter, Backspace, Esc, H, +/−)", "Tastatur geht auch (Pfeile, Enter, Rücktaste, Esc, H, +/−)"],
-  "Strelice, Enter, Backspace = natrag, Esc = izlaz, H = početna, razmak = pauza, + / − = glasnoća": ["Arrows, Enter, Backspace = back, Esc = exit, H = home, space = pause, + / − = volume", "Pfeile, Enter, Rücktaste = zurück, Esc = beenden, H = Home, Leertaste = Pause, + / − = Lautstärke"],
-  "Napajanje": ["Power", "Strom"],
-  "Upali": ["Turn on", "Einschalten"],
-  "Ugasi": ["Turn off", "Ausschalten"],
-  "Ekran isključi": ["Screen off", "Bildschirm aus"],
-  "Ekran uključi": ["Screen on", "Bildschirm an"],
-  "Ulazi": ["Inputs", "Eingänge"],
-  "Brzi profili": ["Quick profiles", "Schnellprofile"],
-  "PC – rad": ["PC – work", "PC – Arbeit"],
-  "Igre": ["Games", "Spiele"],
-  "Film / HDR": ["Movie / HDR", "Film / HDR"],
-  "Noć (200 nita)": ["Night (200 nits)", "Nacht (200 Nits)"],
-  "Moj profil": ["My profile", "Mein Profil"],
-  "Spremi kao moj": ["Save as mine", "Als meins speichern"],
-  "Ručno": ["Manual", "Manuell"],
-  "Način slike": ["Picture mode", "Bildmodus"],
-  "OLED svjetlina": ["OLED brightness", "OLED-Helligkeit"],
-  "Kontrast": ["Contrast", "Kontrast"],
-  "Svjetlina (crna)": ["Brightness (black)", "Helligkeit (Schwarz)"],
-  "Boja": ["Color", "Farbe"],
-  "Oštrina": ["Sharpness", "Schärfe"],
-  "Temperatura boje": ["Color temperature", "Farbtemperatur"],
-  "Neutralno": ["Neutral", "Neutral"],
-  "Gama": ["Gamma", "Gamma"],
-  "Ušteda energije": ["Energy saving", "Energiesparen"],
-  "Isključeno": ["Off", "Aus"],
-  "Automatski": ["Auto", "Automatisch"],
-  "Minimalno": ["Minimum", "Minimum"],
-  "Srednje": ["Medium", "Mittel"],
-  "Maksimalno": ["Maximum", "Maximum"],
-  "Isključi ekran": ["Screen off", "Bildschirm aus"],
-  "2.2 (s razinom)": ["2.2 (with level)", "2.2 (mit Stufe)"],
-  "Učitaj s TV-a": ["Load from TV", "Vom TV laden"],
-  "Promjene vrijede za način slike i ulaz koji su trenutno aktivni na TV-u. SDR i HDR imaju zasebne postavke.": ["Changes apply to the picture mode and input currently active on the TV. SDR and HDR have separate settings.", "Änderungen gelten für den Bildmodus und Eingang, die gerade am TV aktiv sind. SDR und HDR haben getrennte Einstellungen."],
-  "Živo": ["Vivid", "Lebhaft"], "Standardno": ["Standard", "Standard"], "Eco / Auto ušteda": ["Eco / Auto power save", "Eco / Auto-Energiesparen"],
-  "Kino": ["Cinema", "Kino"], "Kino dom": ["Cinema Home", "Kino Home"], "Sport": ["Sports", "Sport"], "Igre (Game Optimizer)": ["Game (Game Optimizer)", "Spiel (Game Optimizer)"],
-  "Filmmaker": ["Filmmaker", "Filmmaker"], "ISF Expert (svijetla soba)": ["ISF Expert (bright room)", "ISF Expert (heller Raum)"],
-  "ISF Expert (tamna soba)": ["ISF Expert (dark room)", "ISF Expert (dunkler Raum)"], "Osobno": ["Personal", "Persönlich"],
-  "Paljenje TV-a": ["Turning the TV on", "TV einschalten"],
-  "Kad se računalo pokrene": ["When the PC starts", "Wenn der PC startet"],
-  "Kad se računalo probudi iz spavanja": ["When the PC wakes from sleep", "Wenn der PC aus dem Ruhezustand aufwacht"],
-  "Gašenje TV-a": ["Turning the TV off", "TV ausschalten"],
-  "Kad se računalo gasi": ["When the PC shuts down", "Wenn der PC herunterfährt"],
-  "Kad se računalo restarta": ["When the PC restarts", "Wenn der PC neu startet"],
-  "Kad računalo ide spavati": ["When the PC goes to sleep", "Wenn der PC in den Ruhezustand geht"],
-  "Ponašanje": ["Behaviour", "Verhalten"],
-  "Kad Windows ugasi zaslon (neaktivnost)": ["When Windows turns off the display (idle)", "Wenn Windows den Bildschirm abschaltet (Inaktivität)"],
-  "Ne radi ništa": ["Do nothing", "Nichts tun"],
-  "Isključi samo ekran TV-a": ["Turn off the TV screen only", "Nur den TV-Bildschirm abschalten"],
-  "Ugasi TV": ["Turn off the TV", "TV ausschalten"],
-  "Gasi TV samo ako je na ulazu računala": ["Turn off only if the TV is on the PC input", "Nur ausschalten, wenn der TV auf dem PC-Eingang ist"],
-  "Da se TV ne ugasi dok netko gleda Netflix ili PS5.": ["So the TV doesn't turn off while someone watches Netflix or plays PS5.", "Damit der TV nicht ausgeht, während jemand Netflix schaut oder PS5 spielt."],
-  "Bilo koji ulaz (uvijek gasi)": ["Any input (always turn off)", "Beliebiger Eingang (immer aus)"],
-  "Uključi ekran TV-a mišem ili tipkom": ["Turn the TV screen on with mouse or keyboard", "TV-Bildschirm mit Maus oder Taste einschalten"],
-  "Nakon „Ekran isključi”.": ["After “Screen off”.", "Nach „Bildschirm aus“."],
-  "Pokreni program s Windowsima": ["Start with Windows", "Mit Windows starten"],
-  "Skriven u traci pokraj sata.": ["Hidden in the tray next to the clock.", "Versteckt im Infobereich neben der Uhr."],
-  "Servis": ["Service", "Dienst"],
-  "Radi i na zaslonu za prijavu, prije prijave korisnika": ["Works on the sign-in screen too, before anyone signs in", "Funktioniert auch auf dem Anmeldebildschirm, vor der Anmeldung"],
-  "Pali i gasi TV pri pokretanju, gašenju, restartu i spavanju i kad nitko nije prijavljen. Za instalaciju treba administrator.": ["Turns the TV on and off at startup, shutdown, restart and sleep, even when nobody is signed in. Installing requires an administrator.", "Schaltet den TV beim Start, Herunterfahren, Neustart und Ruhezustand ein und aus, auch ohne angemeldeten Benutzer. Installation erfordert Administrator."],
-  "Instaliraj": ["Install", "Installieren"],
-  "Ukloni": ["Remove", "Entfernen"],
-  "Nije instaliran": ["Not installed", "Nicht installiert"],
-  "Za paljenje mora na TV-u biti uključeno „Uključi putem Wi-Fi-ja / LAN-a” (Općenito → Uređaji → Vanjski uređaji).": ["To turn the TV on, “Turn on via Wi-Fi / LAN” must be enabled on the TV (General → Devices → External devices).", "Zum Einschalten muss am TV „Über WLAN / LAN einschalten“ aktiviert sein (Allgemein → Geräte → Externe Geräte)."],
-  "Spremi": ["Save", "Speichern"],
-  "Odustani": ["Cancel", "Abbrechen"],
-  "Spremljeno": ["Saved", "Gespeichert"],
-  "Promjene nisu spremljene": ["Changes not saved", "Änderungen nicht gespeichert"],
-  "Spremljeno, ali automatsko pokretanje nije postavljeno": ["Saved, but autostart could not be set", "Gespeichert, Autostart konnte aber nicht gesetzt werden"],
-  "Pronađeno više TV-a": ["Several TVs found", "Mehrere TVs gefunden"],
-  "Program nastavlja raditi u pozadini (ikona pokraj sata)": ["Keeps running in the background (icon next to the clock)", "Läuft im Hintergrund weiter (Symbol neben der Uhr)"],
-  "Potpuno zatvori program": ["Close the program completely", "Programm vollständig beenden"],
-  "IP adresa TV-a": ["TV IP address", "IP-Adresse des TV"],
-  "Pronađi TV na mreži": ["Find the TV on the network", "TV im Netzwerk suchen"],
-  "Premotaj": ["Rewind", "Zurückspulen"], "Pauza": ["Pause", "Pause"], "Naprijed": ["Forward", "Vorspulen"],
-  "Tiše": ["Quieter", "Leiser"], "Glasnije": ["Louder", "Lauter"], "Utišaj": ["Mute", "Stumm"], "Uključi zvuk": ["Unmute", "Ton an"],
-  "Za Windows desktop: OLED svjetlina 40 (manje trošenja panela kod statične slike), kontrast 85, Topla 40, gama 2.2, oštrina 0":
-    ["For the Windows desktop: OLED brightness 40 (less panel wear with static images), contrast 85, Warm 40, gamma 2.2, sharpness 0", "Für den Windows-Desktop: OLED-Helligkeit 40 (weniger Panelverschleiß bei Standbildern), Kontrast 85, Warm 40, Gamma 2.2, Schärfe 0"],
-  "SDR: OLED svjetlina 60, kontrast 85.  HDR: svjetlina i kontrast 100, mapiranje tonova isključeno (AVPasión)":
-    ["SDR: OLED brightness 60, contrast 85. HDR: brightness and contrast 100, tone mapping off (AVPasión)", "SDR: OLED-Helligkeit 60, Kontrast 85. HDR: Helligkeit und Kontrast 100, Tone Mapping aus (AVPasión)"],
-  "Filmmaker, OLED svjetlina 100, kontrast 100, Topla 40, mapiranje tonova isključeno, oštrina 0 (RTINGS)":
-    ["Filmmaker, OLED brightness 100, contrast 100, Warm 40, tone mapping off, sharpness 0 (RTINGS)", "Filmmaker, OLED-Helligkeit 100, Kontrast 100, Warm 40, Tone Mapping aus, Schärfe 0 (RTINGS)"],
-  "OLED svjetlina 25 (≈200 nita prema RTINGS), kontrast 85, gama 2.2, Topla 40 – za tamnu sobu":
-    ["OLED brightness 25 (≈200 nits per RTINGS), contrast 85, gamma 2.2, Warm 40 – for a dark room", "OLED-Helligkeit 25 (≈200 Nits laut RTINGS), Kontrast 85, Gamma 2.2, Warm 40 – für dunkle Räume"],
-  "Vraća tvoje spremljene postavke slike.": ["Restores your saved picture settings.", "Stellt deine gespeicherten Bildeinstellungen wieder her."],
-  "Još nije spremljen – namjesti sliku pa klikni „Spremi kao moj”.": ["Not saved yet – adjust the picture, then click “Save as mine”.", "Noch nicht gespeichert – Bild einstellen, dann „Als meins speichern“ klicken."],
-  "Pročita trenutne postavke s TV-a i spremi ih kao Moj profil.": ["Reads the current settings from the TV and saves them as My profile.", "Liest die aktuellen Einstellungen vom TV und speichert sie als Mein Profil."],
-  "Spajam se…": ["Connecting…", "Verbinde…"],
-  "Palim TV…": ["Turning the TV on…", "Schalte TV ein…"],
-  "Tražim LG TV na mreži…": ["Searching for LG TV on the network…", "Suche LG TV im Netzwerk…"],
-  "Tražim LG TV na mreži (do 20 s)…": ["Searching for LG TV on the network (up to 20 s)…", "Suche LG TV im Netzwerk (bis 20 s)…"],
-  "Veza prekinuta (TV ugašen?)": ["Connection lost (TV off?)", "Verbindung getrennt (TV aus?)"],
-  "Na TV-u prihvati zahtjev za povezivanje (Da / Yes)…": ["Accept the connection request on the TV (Yes)…", "Verbindungsanfrage am TV bestätigen (Ja)…"],
-  "TV se nije upalio. Uključi „Uključi putem Wi-Fi-ja/LAN-a” na TV-u.": ["The TV didn't turn on. Enable “Turn on via Wi-Fi/LAN” on the TV.", "Der TV ging nicht an. „Über WLAN/LAN einschalten“ am TV aktivieren."],
-  "TV nije pronađen. Upiši IP ručno (TV: Postavke → Općenito → Mreža).": ["TV not found. Enter the IP manually (TV: Settings → General → Network).", "TV nicht gefunden. IP manuell eingeben (TV: Einstellungen → Allgemein → Netzwerk)."],
-  "Upiši IP adresu ili klikni Pronađi": ["Enter the IP address or click Find", "IP-Adresse eingeben oder Suchen klicken"],
-  "Nisi spojen na TV.": ["Not connected to the TV.", "Nicht mit dem TV verbunden."],
-  "TV nije vratio postavke.": ["The TV returned no settings.", "Der TV hat keine Einstellungen geliefert."],
-  "Moj profil još nije spremljen. Namjesti sliku pa klikni „Spremi kao moj profil”.": ["My profile isn't saved yet. Adjust the picture, then click “Save as mine”.", "Mein Profil ist noch nicht gespeichert. Bild einstellen, dann „Als meins speichern“ klicken."],
-  "Poruka poslana na TV.": ["Message sent to the TV.", "Nachricht an den TV gesendet."],
-  "radi": ["running", "läuft"], "zaustavljen": ["stopped", "gestoppt"],
-  "Jezik": ["Language", "Sprache"],
-  "Informacije": ["Information", "Informationen"], "Osvježi": ["Refresh", "Aktualisieren"],
-  "Računalo → TV": ["PC → TV", "PC → TV"], "Televizor": ["Television", "Fernseher"],
-  "Učitavam…": ["Loading…", "Lade…"], "Nema podataka.": ["No data.", "Keine Daten."], "Nisi spojen na TV.": ["Not connected to the TV.", "Nicht mit dem TV verbunden."],
-  "Ovo je signal koji računalo šalje na TV (prema Windowsima).": ["This is the signal the PC sends to the TV (as reported by Windows).", "Das ist das Signal, das der PC an den TV sendet (laut Windows)."],
-  "Zaslon": ["Display", "Anzeige"], "Grafička kartica": ["Graphics card", "Grafikkarte"], "Veza": ["Connection", "Verbindung"],
-  "Rezolucija signala": ["Signal resolution", "Signalauflösung"], "Rezolucija radne površine": ["Desktop resolution", "Desktop-Auflösung"],
-  "Osvježavanje": ["Refresh rate", "Bildwiederholrate"], "HDR (Windows)": ["HDR (Windows)", "HDR (Windows)"], "HDR podrška": ["HDR support", "HDR-Unterstützung"],
-  "Nije dostupna": ["Not available", "Nicht verfügbar"], "Dubina boje": ["Color depth", "Farbtiefe"], "Format boje": ["Color format", "Farbformat"],
-  "Svjetlina SDR sadržaja": ["SDR content brightness", "SDR-Inhaltshelligkeit"], "G-Sync / VRR (NVIDIA)": ["G-Sync / VRR (NVIDIA)", "G-Sync / VRR (NVIDIA)"],
-  "Aktivno": ["Active", "Aktiv"], "Moguće, nije aktivno": ["Possible, not active", "Möglich, nicht aktiv"], "Nije dostupno": ["Not available", "Nicht verfügbar"],
-  "Nije NVIDIA kartica ili nema podatka": ["Not an NVIDIA card or no data", "Keine NVIDIA-Karte oder keine Daten"], "VRR u Windowsima": ["VRR in Windows", "VRR in Windows"],
-  "Uključeno": ["On", "Ein"], "Isključeno": ["Off", "Aus"], "Automatski": ["Auto", "Automatisch"], "Nisko": ["Low", "Niedrig"], "Srednje": ["Medium", "Mittel"], "Visoko": ["High", "Hoch"],
-  "Model": ["Model", "Modell"], "Ime na mreži": ["Network name", "Netzwerkname"], "Sustav": ["System", "System"], "Firmware": ["Firmware", "Firmware"], "Stanje": ["State", "Zustand"],
-  "Upaljen": ["On", "Ein"], "Ekran isključen": ["Screen off", "Bildschirm aus"], "Pripravnost": ["Standby", "Standby"],
-  "Trenutni ulaz": ["Current input", "Aktueller Eingang"], "Signal (prema načinu slike)": ["Signal (from picture mode)", "Signal (laut Bildmodus)"],
-  "Način slike": ["Picture mode", "Bildmodus"], "HDMI Deep Color (ovaj ulaz)": ["HDMI Deep Color (this input)", "HDMI Deep Colour (dieser Eingang)"],
-  "Dinamičko mapiranje tonova": ["Dynamic tone mapping", "Dynamisches Tone Mapping"], "Vršna svjetlina": ["Peak brightness", "Spitzenhelligkeit"],
-  "Dinamički kontrast": ["Dynamic contrast", "Dynamischer Kontrast"], "Gamut boja": ["Color gamut", "Farbraum"], "TruMotion": ["TruMotion", "TruMotion"],
-  "Ušteda energije": ["Energy saving", "Energiesparen"], "Zaštita očiju": ["Eye comfort", "Augenkomfort"], "Izlaz zvuka": ["Sound output", "Tonausgabe"],
-  "Način zvuka": ["Sound mode", "Klangmodus"], "Glasnoća": ["Volume", "Lautstärke"], "Zvučnici TV-a": ["TV speakers", "TV-Lautsprecher"],
-  "Optički izlaz": ["Optical output", "Optischer Ausgang"], "Slušalice": ["Headphones", "Kopfhörer"], "TV + vanjski zvučnik": ["TV + external speaker", "TV + externer Lautsprecher"],
-  "Napredno": ["Advanced", "Erweitert"], "Obrada slike": ["Picture processing", "Bildverarbeitung"], "Igre i HDMI": ["Gaming and HDMI", "Gaming und HDMI"],
-  "Vrijedi za trenutni način slike. U načinu Igre TV neke od ovih opcija zaključa.": ["Applies to the current picture mode. In Game mode the TV locks some of these.", "Gilt für den aktuellen Bildmodus. Im Spielmodus sperrt der TV einige davon."],
-  "TV ne javlja trenutno stanje ovih opcija (osim Deep Colora), zato su gumbi umjesto prekidača. Vrijede za HDMI ulaz na kojem je računalo.": ["The TV doesn't report the current state of these options (except Deep Color), so they are buttons instead of switches. They apply to the HDMI input the PC is on.", "Der TV meldet den aktuellen Zustand dieser Optionen nicht (außer Deep Colour), daher Tasten statt Schalter. Sie gelten für den HDMI-Eingang des PCs."],
-  "Super rezolucija": ["Super resolution", "Super Resolution"], "Smanjenje šuma": ["Noise reduction", "Rauschunterdrückung"], "Smanjenje MPEG šuma": ["MPEG noise reduction", "MPEG-Rauschunterdrückung"],
-  "Glatka gradacija": ["Smooth gradation", "Weiche Abstufung"], "Ublažava pruge u prijelazima": ["Reduces banding", "Reduziert Banding"], "Interpolacija pokreta": ["Motion interpolation", "Bewegungsinterpolation"],
-  "Prirodno": ["Natural", "Natürlich"], "Glatko": ["Smooth", "Glatt"], "Jasno": ["Clear", "Klar"], "Korisnik": ["User", "Benutzer"], "Izvorni": ["Native", "Nativ"], "Široki": ["Wide", "Breit"], "Dinamički": ["Dynamic", "Dynamisch"],
-  "Dinamička boja": ["Dynamic color", "Dynamische Farbe"], "Razina crne (HDMI)": ["Black level (HDMI)", "Schwarzwert (HDMI)"], "Nisko (ograničeno)": ["Low (limited)", "Niedrig (begrenzt)"], "Visoko (puno)": ["High (full)", "Hoch (voll)"],
-  "24p bez trzanja": ["Judder-free 24p", "24p ohne Ruckeln"], "Toplije boje": ["Warmer colors", "Wärmere Farben"],
-  "Potrebno za 4K 120/144 Hz i HDR": ["Needed for 4K 120/144 Hz and HDR", "Nötig für 4K 120/144 Hz und HDR"], "Niska latencija i VRR opcije": ["Low latency and VRR options", "Niedrige Latenz und VRR-Optionen"],
-  "Automatski način niske latencije": ["Auto Low Latency Mode", "Auto Low Latency Mode"], "Samo za AMD grafičke": ["AMD graphics only", "Nur für AMD-Grafik"],
-  "Brža promjena frekvencije bez crnog ekrana": ["Refresh-rate changes without a black screen", "Frequenzwechsel ohne schwarzes Bild"], "Uključi": ["On", "Ein"], "Isključi": ["Off", "Aus"],
-  "ostalo": ["other", "andere"], "Standardno": ["Standard", "Standard"], "Prošireno": ["Extended", "Erweitert"], "AI zvuk": ["AI Sound", "AI-Sound"],
-  "Kino": ["Cinema", "Kino"], "Igre": ["Game", "Spiel"], "Glazba": ["Music", "Musik"], "Jasan glas": ["Clear Voice", "Klare Stimme"], "Sport": ["Sports", "Sport"], "Greška": ["Error", "Fehler"]
+  "LG TV Remote": ["LG TV daljinski", "LG TV Fernbedienung"],
+  "Remote": ["Daljinski", "Fernbedienung"],
+  "Picture": ["Slika", "Bild"],
+  "Power on / off": ["Paljenje / gašenje", "Ein / Aus"],
+  "Power on and off": ["Paljenje i gašenje", "Ein- und Ausschalten"],
+  "Minimize to tray": ["Spusti u traku", "In Infobereich"],
+  "Exit": ["Izlaz", "Beenden"],
+  "Connected": ["Spojeno", "Verbunden"],
+  "Not connected": ["Nije spojen", "Nicht verbunden"],
+  "Connect": ["Spoji", "Verbinden"],
+  "Back": ["Natrag", "Zurück"],
+  "Home": ["Početna", "Home"],
+  "Settings": ["Postavke", "Einstellungen"],
+  "Keyboard works too (arrows, Enter, Backspace, Esc, H, +/−)": ["Radi i tipkovnica (strelice, Enter, Backspace, Esc, H, +/−)", "Tastatur geht auch (Pfeile, Enter, Rücktaste, Esc, H, +/−)"],
+  "Arrows, Enter, Backspace = back, Esc = exit, H = home, space = pause, + / − = volume": ["Strelice, Enter, Backspace = natrag, Esc = izlaz, H = početna, razmak = pauza, + / − = glasnoća", "Pfeile, Enter, Rücktaste = zurück, Esc = beenden, H = Home, Leertaste = Pause, + / − = Lautstärke"],
+  "Power": ["Napajanje", "Strom"],
+  "Turn on": ["Upali", "Einschalten"],
+  "Turn off": ["Ugasi", "Ausschalten"],
+  "Screen off": ["Isključi ekran", "Bildschirm aus"],
+  "Screen on": ["Ekran uključi", "Bildschirm an"],
+  "Inputs": ["Ulazi", "Eingänge"],
+  "Quick profiles": ["Brzi profili", "Schnellprofile"],
+  "PC – work": ["PC – rad", "PC – Arbeit"],
+  "Game": ["Igre", "Spiel"],
+  "Movie / HDR": ["Film / HDR", "Film / HDR"],
+  "Night (200 nits)": ["Noć (200 nita)", "Nacht (200 Nits)"],
+  "My profile": ["Moj profil", "Mein Profil"],
+  "Save as mine": ["Spremi kao moj", "Als meins speichern"],
+  "Manual": ["Ručno", "Manuell"],
+  "Picture mode": ["Način slike", "Bildmodus"],
+  "OLED brightness": ["OLED svjetlina", "OLED-Helligkeit"],
+  "Contrast": ["Kontrast", "Kontrast"],
+  "Brightness (black)": ["Svjetlina (crna)", "Helligkeit (Schwarz)"],
+  "Color": ["Boja", "Farbe"],
+  "Sharpness": ["Oštrina", "Schärfe"],
+  "Color temperature": ["Temperatura boje", "Farbtemperatur"],
+  "Neutral": ["Neutralno", "Neutral"],
+  "Gamma": ["Gama", "Gamma"],
+  "Energy saving": ["Ušteda energije", "Energiesparen"],
+  "Off": ["Isključeno", "Aus"],
+  "Auto": ["Automatski", "Automatisch"],
+  "Minimum": ["Minimalno", "Minimum"],
+  "Medium": ["Srednje", "Mittel"],
+  "Maximum": ["Maksimalno", "Maximum"],
+  "2.2 (with level)": ["2.2 (s razinom)", "2.2 (mit Stufe)"],
+  "Load from TV": ["Učitaj s TV-a", "Vom TV laden"],
+  "Changes apply to the picture mode and input currently active on the TV. SDR and HDR have separate settings.": ["Promjene vrijede za način slike i ulaz koji su trenutno aktivni na TV-u. SDR i HDR imaju zasebne postavke.", "Änderungen gelten für den Bildmodus und Eingang, die gerade am TV aktiv sind. SDR und HDR haben getrennte Einstellungen."],
+  "Vivid": ["Živo", "Lebhaft"],
+  "Standard": ["Standardno", "Standard"],
+  "Eco / Auto power save": ["Eco / Auto ušteda", "Eco / Auto-Energiesparen"],
+  "Cinema": ["Kino", "Kino"],
+  "Cinema Home": ["Kino dom", "Kino Home"],
+  "Sports": ["Sport", "Sport"],
+  "Game (Game Optimizer)": ["Igre (Game Optimizer)", "Spiel (Game Optimizer)"],
+  "ISF Expert (bright room)": ["ISF Expert (svijetla soba)", "ISF Expert (heller Raum)"],
+  "ISF Expert (dark room)": ["ISF Expert (tamna soba)", "ISF Expert (dunkler Raum)"],
+  "Personal": ["Osobno", "Persönlich"],
+  "Turning the TV on": ["Paljenje TV-a", "TV einschalten"],
+  "When the PC starts": ["Kad se računalo pokrene", "Wenn der PC startet"],
+  "When the PC wakes from sleep": ["Kad se računalo probudi iz spavanja", "Wenn der PC aus dem Ruhezustand aufwacht"],
+  "Turning the TV off": ["Gašenje TV-a", "TV ausschalten"],
+  "When the PC shuts down": ["Kad se računalo gasi", "Wenn der PC herunterfährt"],
+  "When the PC restarts": ["Kad se računalo restarta", "Wenn der PC neu startet"],
+  "When the PC goes to sleep": ["Kad računalo ide spavati", "Wenn der PC in den Ruhezustand geht"],
+  "Behaviour": ["Ponašanje", "Verhalten"],
+  "When Windows turns off the display (idle)": ["Kad Windows ugasi zaslon (neaktivnost)", "Wenn Windows den Bildschirm abschaltet (Inaktivität)"],
+  "Do nothing": ["Ne radi ništa", "Nichts tun"],
+  "Turn off the TV screen only": ["Isključi samo ekran TV-a", "Nur den TV-Bildschirm abschalten"],
+  "Turn off the TV": ["Ugasi TV", "TV ausschalten"],
+  "Turn off only if the TV is on the PC input": ["Gasi TV samo ako je na ulazu računala", "Nur ausschalten, wenn der TV auf dem PC-Eingang ist"],
+  "So the TV doesn't turn off while someone watches Netflix or plays PS5.": ["Da se TV ne ugasi dok netko gleda Netflix ili PS5.", "Damit der TV nicht ausgeht, während jemand Netflix schaut oder PS5 spielt."],
+  "Any input (always turn off)": ["Bilo koji ulaz (uvijek gasi)", "Beliebiger Eingang (immer aus)"],
+  "Turn the TV screen on with mouse or keyboard": ["Uključi ekran TV-a mišem ili tipkom", "TV-Bildschirm mit Maus oder Taste einschalten"],
+  "After “Screen off”.": ["Nakon „Ekran isključi”.", "Nach „Bildschirm aus“."],
+  "Start with Windows": ["Pokreni program s Windowsima", "Mit Windows starten"],
+  "Hidden in the tray next to the clock.": ["Skriven u traci pokraj sata.", "Versteckt im Infobereich neben der Uhr."],
+  "Service": ["Servis", "Dienst"],
+  "Works on the sign-in screen too, before anyone signs in": ["Radi i na zaslonu za prijavu, prije prijave korisnika", "Funktioniert auch auf dem Anmeldebildschirm, vor der Anmeldung"],
+  "Turns the TV on and off at startup, shutdown, restart and sleep, even when nobody is signed in. Installing requires an administrator.": ["Pali i gasi TV pri pokretanju, gašenju, restartu i spavanju i kad nitko nije prijavljen. Za instalaciju treba administrator.", "Schaltet den TV beim Start, Herunterfahren, Neustart und Ruhezustand ein und aus, auch ohne angemeldeten Benutzer. Installation erfordert Administrator."],
+  "Install": ["Instaliraj", "Installieren"],
+  "Remove": ["Ukloni", "Entfernen"],
+  "Not installed": ["Nije instaliran", "Nicht installiert"],
+  "To turn the TV on, “Turn on via Wi-Fi / LAN” must be enabled on the TV (General → Devices → External devices).": ["Za paljenje mora na TV-u biti uključeno „Uključi putem Wi-Fi-ja / LAN-a” (Općenito → Uređaji → Vanjski uređaji).", "Zum Einschalten muss am TV „Über WLAN / LAN einschalten“ aktiviert sein (Allgemein → Geräte → Externe Geräte)."],
+  "Save": ["Spremi", "Speichern"],
+  "Cancel": ["Odustani", "Abbrechen"],
+  "Saved": ["Spremljeno", "Gespeichert"],
+  "Changes not saved": ["Promjene nisu spremljene", "Änderungen nicht gespeichert"],
+  "Saved, but autostart could not be set": ["Spremljeno, ali automatsko pokretanje nije postavljeno", "Gespeichert, Autostart konnte aber nicht gesetzt werden"],
+  "Several TVs found": ["Pronađeno više TV-a", "Mehrere TVs gefunden"],
+  "Keeps running in the background (icon next to the clock)": ["Program nastavlja raditi u pozadini (ikona pokraj sata)", "Läuft im Hintergrund weiter (Symbol neben der Uhr)"],
+  "Close the program completely": ["Potpuno zatvori program", "Programm vollständig beenden"],
+  "TV IP address": ["IP adresa TV-a", "IP-Adresse des TV"],
+  "Find the TV on the network": ["Pronađi TV na mreži", "TV im Netzwerk suchen"],
+  "Rewind": ["Premotaj", "Zurückspulen"],
+  "Pause": ["Pauza", "Pause"],
+  "Forward": ["Naprijed", "Vorspulen"],
+  "Quieter": ["Tiše", "Leiser"],
+  "Louder": ["Glasnije", "Lauter"],
+  "Mute": ["Utišaj", "Stumm"],
+  "Unmute": ["Uključi zvuk", "Ton an"],
+  "For the Windows desktop: OLED brightness 40 (less panel wear with static images), contrast 85, Warm 40, gamma 2.2, sharpness 0": ["Za Windows desktop: OLED svjetlina 40 (manje trošenja panela kod statične slike), kontrast 85, Topla 40, gama 2.2, oštrina 0", "Für den Windows-Desktop: OLED-Helligkeit 40 (weniger Panelverschleiß bei Standbildern), Kontrast 85, Warm 40, Gamma 2.2, Schärfe 0"],
+  "SDR: OLED brightness 60, contrast 85. HDR: brightness and contrast 100, tone mapping off (AVPasión)": ["SDR: OLED svjetlina 60, kontrast 85.  HDR: svjetlina i kontrast 100, mapiranje tonova isključeno (AVPasión)", "SDR: OLED-Helligkeit 60, Kontrast 85. HDR: Helligkeit und Kontrast 100, Tone Mapping aus (AVPasión)"],
+  "Filmmaker, OLED brightness 100, contrast 100, Warm 40, tone mapping off, sharpness 0 (RTINGS)": ["Filmmaker, OLED svjetlina 100, kontrast 100, Topla 40, mapiranje tonova isključeno, oštrina 0 (RTINGS)", "Filmmaker, OLED-Helligkeit 100, Kontrast 100, Warm 40, Tone Mapping aus, Schärfe 0 (RTINGS)"],
+  "OLED brightness 25 (≈200 nits per RTINGS), contrast 85, gamma 2.2, Warm 40 – for a dark room": ["OLED svjetlina 25 (≈200 nita prema RTINGS), kontrast 85, gama 2.2, Topla 40 – za tamnu sobu", "OLED-Helligkeit 25 (≈200 Nits laut RTINGS), Kontrast 85, Gamma 2.2, Warm 40 – für dunkle Räume"],
+  "Restores your saved picture settings.": ["Vraća tvoje spremljene postavke slike.", "Stellt deine gespeicherten Bildeinstellungen wieder her."],
+  "Not saved yet – adjust the picture, then click “Save as mine”.": ["Još nije spremljen – namjesti sliku pa klikni „Spremi kao moj”.", "Noch nicht gespeichert – Bild einstellen, dann „Als meins speichern“ klicken."],
+  "Reads the current settings from the TV and saves them as My profile.": ["Pročita trenutne postavke s TV-a i spremi ih kao Moj profil.", "Liest die aktuellen Einstellungen vom TV und speichert sie als Mein Profil."],
+  "Connecting…": ["Spajam se…", "Verbinde…"],
+  "Turning the TV on…": ["Palim TV…", "Schalte TV ein…"],
+  "Searching for LG TV on the network…": ["Tražim LG TV na mreži…", "Suche LG TV im Netzwerk…"],
+  "Searching for LG TV on the network (up to 20 s)…": ["Tražim LG TV na mreži (do 20 s)…", "Suche LG TV im Netzwerk (bis 20 s)…"],
+  "Connection lost (TV off?)": ["Veza prekinuta (TV ugašen?)", "Verbindung getrennt (TV aus?)"],
+  "Accept the connection request on the TV (Yes)…": ["Na TV-u prihvati zahtjev za povezivanje (Da / Yes)…", "Verbindungsanfrage am TV bestätigen (Ja)…"],
+  "The TV didn't turn on. Enable “Turn on via Wi-Fi/LAN” on the TV.": ["TV se nije upalio. Uključi „Uključi putem Wi-Fi-ja/LAN-a” na TV-u.", "Der TV ging nicht an. „Über WLAN/LAN einschalten“ am TV aktivieren."],
+  "TV not found. Enter the IP manually (TV: Settings → General → Network).": ["TV nije pronađen. Upiši IP ručno (TV: Postavke → Općenito → Mreža).", "TV nicht gefunden. IP manuell eingeben (TV: Einstellungen → Allgemein → Netzwerk)."],
+  "Enter the IP address or click Find": ["Upiši IP adresu ili klikni Pronađi", "IP-Adresse eingeben oder Suchen klicken"],
+  "Not connected to the TV.": ["Nisi spojen na TV.", "Nicht mit dem TV verbunden."],
+  "The TV returned no settings.": ["TV nije vratio postavke.", "Der TV hat keine Einstellungen geliefert."],
+  "My profile isn't saved yet. Adjust the picture, then click “Save as mine”.": ["Moj profil još nije spremljen. Namjesti sliku pa klikni „Spremi kao moj profil”.", "Mein Profil ist noch nicht gespeichert. Bild einstellen, dann „Als meins speichern“ klicken."],
+  "Message sent to the TV.": ["Poruka poslana na TV.", "Nachricht an den TV gesendet."],
+  "running": ["radi", "läuft"],
+  "stopped": ["zaustavljen", "gestoppt"],
+  "Language": ["Jezik", "Sprache"],
+  "Information": ["Informacije", "Informationen"],
+  "Refresh": ["Osvježi", "Aktualisieren"],
+  "PC → TV": ["Računalo → TV", "PC → TV"],
+  "Television": ["Televizor", "Fernseher"],
+  "Loading…": ["Učitavam…", "Lade…"],
+  "No data.": ["Nema podataka.", "Keine Daten."],
+  "This is the signal the PC sends to the TV (as reported by Windows).": ["Ovo je signal koji računalo šalje na TV (prema Windowsima).", "Das ist das Signal, das der PC an den TV sendet (laut Windows)."],
+  "Display": ["Zaslon", "Anzeige"],
+  "Graphics card": ["Grafička kartica", "Grafikkarte"],
+  "Connection": ["Veza", "Verbindung"],
+  "Signal resolution": ["Rezolucija signala", "Signalauflösung"],
+  "Desktop resolution": ["Rezolucija radne površine", "Desktop-Auflösung"],
+  "Refresh rate": ["Osvježavanje", "Bildwiederholrate"],
+  "HDR support": ["HDR podrška", "HDR-Unterstützung"],
+  "Not available": ["Nije dostupno", "Nicht verfügbar"],
+  "Color depth": ["Dubina boje", "Farbtiefe"],
+  "Color format": ["Format boje", "Farbformat"],
+  "SDR content brightness": ["Svjetlina SDR sadržaja", "SDR-Inhaltshelligkeit"],
+  "Active": ["Aktivno", "Aktiv"],
+  "Possible, not active": ["Moguće, nije aktivno", "Möglich, nicht aktiv"],
+  "Not an NVIDIA card or no data": ["Nije NVIDIA kartica ili nema podatka", "Keine NVIDIA-Karte oder keine Daten"],
+  "VRR in Windows": ["VRR u Windowsima", "VRR in Windows"],
+  "On": ["Uključeno", "Ein"],
+  "Low": ["Nisko", "Niedrig"],
+  "High": ["Visoko", "Hoch"],
+  "Model": ["Model", "Modell"],
+  "Network name": ["Ime na mreži", "Netzwerkname"],
+  "System": ["Sustav", "System"],
+  "State": ["Stanje", "Zustand"],
+  "Standby": ["Pripravnost", "Standby"],
+  "Current input": ["Trenutni ulaz", "Aktueller Eingang"],
+  "Signal (from picture mode)": ["Signal (prema načinu slike)", "Signal (laut Bildmodus)"],
+  "HDMI Deep Color (this input)": ["HDMI Deep Color (ovaj ulaz)", "HDMI Deep Colour (dieser Eingang)"],
+  "Dynamic tone mapping": ["Dinamičko mapiranje tonova", "Dynamisches Tone Mapping"],
+  "Peak brightness": ["Vršna svjetlina", "Spitzenhelligkeit"],
+  "Dynamic contrast": ["Dinamički kontrast", "Dynamischer Kontrast"],
+  "Color gamut": ["Gamut boja", "Farbraum"],
+  "Eye comfort": ["Zaštita očiju", "Augenkomfort"],
+  "Sound output": ["Izlaz zvuka", "Tonausgabe"],
+  "Sound mode": ["Način zvuka", "Klangmodus"],
+  "Volume": ["Glasnoća", "Lautstärke"],
+  "TV speakers": ["Zvučnici TV-a", "TV-Lautsprecher"],
+  "Optical output": ["Optički izlaz", "Optischer Ausgang"],
+  "Headphones": ["Slušalice", "Kopfhörer"],
+  "TV + external speaker": ["TV + vanjski zvučnik", "TV + externer Lautsprecher"],
+  "Advanced": ["Napredno", "Erweitert"],
+  "Picture processing": ["Obrada slike", "Bildverarbeitung"],
+  "Gaming and HDMI": ["Igre i HDMI", "Gaming und HDMI"],
+  "Applies to the current picture mode. In Game mode the TV locks some of these.": ["Vrijedi za trenutni način slike. U načinu Igre TV neke od ovih opcija zaključa.", "Gilt für den aktuellen Bildmodus. Im Spielmodus sperrt der TV einige davon."],
+  "The TV doesn't report the current state of these options (except Deep Color), so they are buttons instead of switches. They apply to the HDMI input the PC is on.": ["TV ne javlja trenutno stanje ovih opcija (osim Deep Colora), zato su gumbi umjesto prekidača. Vrijede za HDMI ulaz na kojem je računalo.", "Der TV meldet den aktuellen Zustand dieser Optionen nicht (außer Deep Colour), daher Tasten statt Schalter. Sie gelten für den HDMI-Eingang des PCs."],
+  "Super resolution": ["Super rezolucija", "Super Resolution"],
+  "Noise reduction": ["Smanjenje šuma", "Rauschunterdrückung"],
+  "MPEG noise reduction": ["Smanjenje MPEG šuma", "MPEG-Rauschunterdrückung"],
+  "Smooth gradation": ["Glatka gradacija", "Weiche Abstufung"],
+  "Reduces banding": ["Ublažava pruge u prijelazima", "Reduziert Banding"],
+  "Motion interpolation": ["Interpolacija pokreta", "Bewegungsinterpolation"],
+  "Natural": ["Prirodno", "Natürlich"],
+  "Smooth": ["Glatko", "Glatt"],
+  "Clear": ["Jasno", "Klar"],
+  "User": ["Korisnik", "Benutzer"],
+  "Native": ["Izvorni", "Nativ"],
+  "Wide": ["Široki", "Breit"],
+  "Dynamic": ["Dinamički", "Dynamisch"],
+  "Dynamic color": ["Dinamička boja", "Dynamische Farbe"],
+  "Black level (HDMI)": ["Razina crne (HDMI)", "Schwarzwert (HDMI)"],
+  "Low (limited)": ["Nisko (ograničeno)", "Niedrig (begrenzt)"],
+  "High (full)": ["Visoko (puno)", "Hoch (voll)"],
+  "Judder-free 24p": ["24p bez trzanja", "24p ohne Ruckeln"],
+  "Warmer colors": ["Toplije boje", "Wärmere Farben"],
+  "Needed for 4K 120/144 Hz and HDR": ["Potrebno za 4K 120/144 Hz i HDR", "Nötig für 4K 120/144 Hz und HDR"],
+  "Low latency and VRR options": ["Niska latencija i VRR opcije", "Niedrige Latenz und VRR-Optionen"],
+  "Auto Low Latency Mode": ["Automatski način niske latencije", "Auto Low Latency Mode"],
+  "AMD graphics only": ["Samo za AMD grafičke", "Nur für AMD-Grafik"],
+  "Refresh-rate changes without a black screen": ["Brža promjena frekvencije bez crnog ekrana", "Frequenzwechsel ohne schwarzes Bild"],
+  "other": ["ostalo", "andere"],
+  "Extended": ["Prošireno", "Erweitert"],
+  "AI Sound": ["AI zvuk", "AI-Sound"],
+  "Music": ["Glazba", "Musik"],
+  "Clear Voice": ["Jasan glas", "Klare Stimme"],
+  "Error": ["Greška", "Fehler"],
+  "Screen is off": ["Ekran isključen", "Bildschirm aus"],
+  "Powered on": ["Upaljen", "Eingeschaltet"],
+  "Enable": ["Uključi", "Aktivieren"],
+  "Disable": ["Isključi", "Deaktivieren"]
 };
 const I18N_RX = [
-  [/^Prebacujem na „(.+)”…$/, ["Switching to “$1”…", "Wechsle zu „$1“…"]],
-  [/^Način slike: (.+)$/, ["Picture mode: $1", "Bildmodus: $1"]],
-  [/^TV nije prebacio na „(.+)” \(ostao: (.*)\)\. U HDR-u su dostupni samo HDR načini\.$/, ["The TV didn't switch to “$1” (still: $2). In HDR only HDR modes are available.", "Der TV hat nicht zu „$1“ gewechselt (noch: $2). In HDR sind nur HDR-Modi verfügbar."]],
-  [/^Primjenjujem „(.+)”…$/, ["Applying “$1”…", "Wende „$1“ an…"]],
-  [/^„(.+)” primijenjen\.$/, ["“$1” applied.", "„$1“ angewendet."]],
-  [/^„(.+)”: (.+?)\s+\(detalji u dnevnik\.txt\)$/, ["“$1”: $2 (details in dnevnik.txt)", "„$1“: $2 (Details in dnevnik.txt)"]],
-  [/^Moj profil spremljen \((\d+) postavki\)\.$/, ["My profile saved ($1 settings).", "Mein Profil gespeichert ($1 Einstellungen)."]],
-  [/^TV je prihvatio: (.+)$/, ["The TV accepted: $1", "Der TV hat übernommen: $1"]],
-  [/^Računalo: HDMI (\d+)$/, ["PC: HDMI $1", "PC: HDMI $1"]],
-  [/^Poslano na TV: (.+)$/, ["Sent to the TV: $1", "An den TV gesendet: $1"]],
-  [/^Osvježeno (.+)$/, ["Updated $1", "Aktualisiert $1"]],
-  [/^Uključeno \((.+)\)$/, ["On ($1)", "Ein ($1)"]],
-  [/^(\d+) \(utišano\)$/, ["$1 (muted)", "$1 (stumm)"]],
-  [/^(\d+) nita$/, ["$1 nits", "$1 Nits"]],
-  [/^Greška: (.+)$/, ["Error: $1", "Fehler: $1"]],
-  [/^Pronađeno: (\d+)$/, ["Found: $1", "Gefunden: $1"]],
-  [/^Toplo (\d+)$/, ["Warm $1", "Warm $1"]],
-  [/^Hladno (\d+)$/, ["Cool $1", "Kalt $1"]],
-  [/^Servis: (.+)$/, ["Service: $1", "Dienst: $1"]],
+  [/^Switching to “(.+)”…$/, ["Prebacujem na „$1”…", "Wechsle zu „$1“…"]],
+  [/^Picture mode: (.+)$/, ["Način slike: $1", "Bildmodus: $1"]],
+  [/^The TV didn't switch to “(.+)” \(still: (.*)\)\. In HDR only HDR modes are available\.$/, ["TV nije prebacio na „$1” (ostao: $2). U HDR-u su dostupni samo HDR načini.", "Der TV hat nicht zu „$1“ gewechselt (noch: $2). In HDR sind nur HDR-Modi verfügbar."]],
+  [/^Applying “(.+)”…$/, ["Primjenjujem „$1”…", "Wende „$1“ an…"]],
+  [/^“(.+)” applied\.$/, ["„$1” primijenjen.", "„$1“ angewendet."]],
+  [/^“(.+)”: (.+?)\s+\(details in log\.txt\)$/, ["„$1”: $2 (detalji u log.txt)", "„$1“: $2 (Details in log.txt)"]],
+  [/^My profile saved \((\d+) settings\)\.$/, ["Moj profil spremljen ($1 postavki).", "Mein Profil gespeichert ($1 Einstellungen)."]],
+  [/^The TV accepted: (.+)$/, ["TV je prihvatio: $1", "Der TV hat übernommen: $1"]],
+  [/^PC: HDMI (\d+)$/, ["Računalo: HDMI $1", "PC: HDMI $1"]],
+  [/^Sent to the TV: (.+?) → (.+)$/, ["Poslano na TV: $1 → $2", "An den TV gesendet: $1 → $2"]],
+  [/^Sent to the TV: (.+)$/, ["Poslano na TV: $1", "An den TV gesendet: $1"]],
+  [/^Updated (.+)$/, ["Osvježeno $1", "Aktualisiert $1"]],
+  [/^On \((.+)\)$/, ["Uključeno ($1)", "Ein ($1)"]],
+  [/^(\d+) \(muted\)$/, ["$1 (utišano)", "$1 (stumm)"]],
+  [/^(\d+) nits$/, ["$1 nita", "$1 Nits"]],
+  [/^Error: (.+)$/, ["Greška: $1", "Fehler: $1"]],
+  [/^Found: (\d+)$/, ["Pronađeno: $1", "Gefunden: $1"]],
+  [/^Warm (\d+)$/, ["Toplo $1", "Warm $1"]],
+  [/^Cool (\d+)$/, ["Hladno $1", "Kalt $1"]],
+  [/^Service: (.+)$/, ["Servis: $1", "Dienst: $1"]],
   [/^(.+) \(HDR\)$/, ["$1 (HDR)", "$1 (HDR)"]],
   [/^(.+) \(Dolby Vision\)$/, ["$1 (Dolby Vision)", "$1 (Dolby Vision)"]]
 ];
-let LANG = 0;   // 0 = hr, 1 = en, 2 = de
+let LANG = 1;   // 0 = hr, 1 = en (source), 2 = de
 
 function trText(s) {
-  if (!LANG || !s) return s;
+  if (LANG === 1 || !s) return s;
   const m = s.match(/^(\s*)([\s\S]*?)(\s*)$/), core = m[2];
   if (!core) return s;
-  let out = I18N[core] ? I18N[core][LANG - 1] : null;
+  const li = LANG === 0 ? 0 : 1;
+  let out = I18N[core] ? I18N[core][li] : null;
   if (out == null)
     for (const [rx, t] of I18N_RX) {
       const g = core.match(rx);
-      if (g) { out = t[LANG - 1].replace(/\$(\d)/g, (_, i) => trText(g[+i])); break; }
+      if (g) { out = t[li].replace(/\$(\d)/g, (_, i) => trText(g[+i])); break; }
     }
   return out == null ? s : m[1] + out + m[3];
 }
@@ -567,17 +626,17 @@ function trNode(n, force) {
   if (n.nodeType === 3) {
     const p = n.parentElement;
     if (!p || p.closest('script,style,.ico')) return;
-    if (force && n._hr != null) { n.nodeValue = n._hr; n._tr = null; }
+    if (force && n._src != null) { n.nodeValue = n._src; n._tr = null; }
     const v = n.nodeValue;
     if (n._tr === v) return;
-    n._hr = v;
+    n._src = v;
     const t = trText(v);
     n._tr = t;
     if (t !== v) n.nodeValue = t;
   } else if (n.nodeType === 1) {
     for (const a of TR_ATTRS) {
       if (!n.hasAttribute(a)) continue;
-      const k = '_hr_' + a, kt = '_tr_' + a;
+      const k = '_src_' + a, kt = '_tr_' + a;
       if (force && n[k] != null) { n.setAttribute(a, n[k]); n[kt] = null; }
       const v = n.getAttribute(a);
       if (n[kt] === v) continue;
@@ -595,18 +654,18 @@ function trAll(root, force) {
 }
 let trBusy = false;
 new MutationObserver(ms => {
-  if (trBusy || !LANG) return;
+  if (trBusy || LANG === 1) return;
   trBusy = true;
   try { for (const m of ms) { if (m.type === 'characterData') trNode(m.target); else if (m.type === 'attributes') trNode(m.target); else m.addedNodes.forEach(n => trAll(n)); } }
   finally { trBusy = false; }
 }).observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: TR_ATTRS });
 
 function setLang(l, save) {
-  LANG = Math.max(0, ['hr', 'en', 'de'].indexOf(l));
+  LANG = ['hr', 'en', 'de'].indexOf(l); if (LANG < 0) LANG = 1;
   document.documentElement.lang = ['hr', 'en', 'de'][LANG];
   trBusy = true; try { trAll(document.body, true); } finally { trBusy = false; }
   document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('sel', b.dataset.l === ['hr', 'en', 'de'][LANG]));
-  if (save) { send('lang', { lang: ['hr', 'en', 'de'][LANG] }); setTimeout(() => typeof ensureFit === 'function' && ensureFit(), 150); }   // samo poveća ako treba, ne smanjuje i ne skače
+  if (save) { send('lang', { lang: ['hr', 'en', 'de'][LANG] }); setTimeout(() => typeof ensureFit === 'function' && ensureFit(), 150); }   // only grows if needed; never shrinks or jumps
 }
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -618,14 +677,14 @@ function toast(text, color) {
   t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
 }
 function setRange(el, v) { el.value = v; el.style.setProperty('--p', ((v - el.min) / (el.max - el.min) * 100) + '%'); }
-const tempLabel = v => v < 0 ? `Toplo ${-v}` : v > 0 ? `Hladno ${v}` : 'Neutralno';
+const tempLabel = v => v < 0 ? `Warm ${-v}` : v > 0 ? `Cool ${v}` : 'Neutral';
 function fillSelect(sel, items, value) {
   const html = items.map(i => `<option value="${i.id}">${i.label}</option>`).join('');
   if (sel.dataset.h !== html) { sel.innerHTML = html; sel.dataset.h = html; }
   if (value != null) sel.value = value;
 }
 
-// ---- navigacija ----
+// ---- navigation ----
 $$('.navbtn.act').forEach(n => n.onclick = () => send(n.dataset.act));
 $$('.lang button').forEach(b => b.onclick = () => setLang(b.dataset.l, true));
 $$('.navbtn:not(.act)').forEach(n => n.onclick = () => {
@@ -638,34 +697,34 @@ $$('.navbtn:not(.act)').forEach(n => n.onclick = () => {
   if (n.dataset.page === 'info') { send('info'); infoTimer = setInterval(() => { if (!document.hidden) send('info'); }, 3000); }
 });
 let infoTimer = null;
-const LV = [['off', 'Isključeno'], ['low', 'Nisko'], ['medium', 'Srednje'], ['high', 'Visoko']];
-const ONOFF = [['off', 'Isključeno'], ['on', 'Uključeno']];
+const LV = [['off', 'Off'], ['low', 'Low'], ['medium', 'Medium'], ['high', 'High']];
+const ONOFF = [['off', 'Off'], ['on', 'On']];
 const ADV_PIC = [
-  ['hdrDynamicToneMapping', 'Dinamičko mapiranje tonova', 'HDR', [['on', 'Uključeno'], ['off', 'Isključeno'], ['HGIG', 'HGIG']]],
-  ['peakBrightness', 'Vršna svjetlina', '', LV],
-  ['dynamicContrast', 'Dinamički kontrast', '', LV],
-  ['superResolution', 'Super rezolucija', '', LV],
-  ['noiseReduction', 'Smanjenje šuma', '', [...LV, ['auto', 'Automatski']]],
-  ['mpegNoiseReduction', 'Smanjenje MPEG šuma', '', [...LV, ['auto', 'Automatski']]],
-  ['smoothGradation', 'Glatka gradacija', 'Ublažava pruge u prijelazima', LV],
-  ['truMotionMode', 'TruMotion', 'Interpolacija pokreta', [['off', 'Isključeno'], ['cinemaClear', 'Cinema Clear'], ['natural', 'Prirodno'], ['smooth', 'Glatko'], ['clear', 'Jasno'], ['user', 'Korisnik']]],
-  ['colorGamut', 'Gamut boja', '', [['auto', 'Automatski'], ['native', 'Izvorni'], ['wide', 'Široki'], ['extended', 'Prošireno'], ['dynamic', 'Dinamički']]],
-  ['dynamicColor', 'Dinamička boja', '', LV],
-  ['realCinema', 'Real Cinema', '24p bez trzanja', ONOFF],
-  ['eyeComfortMode', 'Zaštita očiju', 'Toplije boje', ONOFF],
+  ['hdrDynamicToneMapping', 'Dynamic tone mapping', 'HDR', [['on', 'On'], ['off', 'Off'], ['HGIG', 'HGIG']]],
+  ['peakBrightness', 'Peak brightness', '', LV],
+  ['dynamicContrast', 'Dynamic contrast', '', LV],
+  ['superResolution', 'Super resolution', '', LV],
+  ['noiseReduction', 'Noise reduction', '', [...LV, ['auto', 'Auto']]],
+  ['mpegNoiseReduction', 'MPEG noise reduction', '', [...LV, ['auto', 'Auto']]],
+  ['smoothGradation', 'Smooth gradation', 'Reduces banding', LV],
+  ['truMotionMode', 'TruMotion', 'Motion interpolation', [['off', 'Off'], ['cinemaClear', 'Cinema Clear'], ['natural', 'Natural'], ['smooth', 'Smooth'], ['clear', 'Clear'], ['user', 'User']]],
+  ['colorGamut', 'Color gamut', '', [['auto', 'Auto'], ['native', 'Native'], ['wide', 'Wide'], ['extended', 'Extended'], ['dynamic', 'Dynamic']]],
+  ['dynamicColor', 'Dynamic color', '', LV],
+  ['realCinema', 'Real Cinema', 'Judder-free 24p', ONOFF],
+  ['eyeComfortMode', 'Eye comfort', 'Warmer colors', ONOFF],
   ['motionEyeCare', 'Motion Eye Care', '', ONOFF]
 ];
 const ADV_GAME = [
-  ['uhdDeepColorHDMI{n}', 'HDMI Deep Color', 'Potrebno za 4K 120/144 Hz i HDR', [['off', 'Isključeno'], ['4k', 'Uključeno (4K)']], true],
-  ['gameOptimizationHDMI{n}', 'Game Optimizer', 'Niska latencija i VRR opcije', null],
-  ['enableALLM', 'ALLM', 'Automatski način niske latencije', null],
-  ['freesyncOLEDHDMI{n}', 'AMD FreeSync Premium', 'Samo za AMD grafičke', null],
-  ['qmsVrr', 'QMS-VRR', 'Brža promjena frekvencije bez crnog ekrana', null]
+  ['uhdDeepColorHDMI{n}', 'HDMI Deep Color', 'Needed for 4K 120/144 Hz and HDR', [['off', 'Off'], ['4k', 'On (4K)']], true],
+  ['gameOptimizationHDMI{n}', 'Game Optimizer', 'Low latency and VRR options', null],
+  ['enableALLM', 'ALLM', 'Auto Low Latency Mode', null],
+  ['freesyncOLEDHDMI{n}', 'AMD FreeSync Premium', 'AMD graphics only', null],
+  ['qmsVrr', 'QMS-VRR', 'Refresh-rate changes without a black screen', null]
 ];
 function advRow(cat, [key, label, hint, opts]) {
   const ctl = opts
     ? `<select data-cat="${cat}" data-key="${key}"><option value="">–</option>${opts.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select>`
-    : `<div class="wo"><button data-cat="${cat}" data-key="${key}" data-v="on">Uključi</button><button data-cat="${cat}" data-key="${key}" data-v="off">Isključi</button></div>`;
+    : `<div class="wo"><button data-cat="${cat}" data-key="${key}" data-v="on">Enable</button><button data-cat="${cat}" data-key="${key}" data-v="off">Disable</button></div>`;
   return `<div class="adv"><span>${label}${hint ? `<small>${hint}</small>` : ''}</span>${ctl}</div>`;
 }
 $('#advPic').innerHTML = ADV_PIC.map(r => advRow('picture', r)).join('');
@@ -679,18 +738,18 @@ function applyAdv(m) {
     if (v != null && ![...s.options].some(o => o.value === v)) s.add(new Option(v, v));
     s.value = v != null ? v : '';
   });
-  $('#advPort').textContent = 'Računalo: HDMI ' + m.port;
+  $('#advPort').textContent = 'PC: HDMI ' + m.port;
 }
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 function rows(list) { return list.map(([l, v, t]) => `<div class="kv"><span>${esc(l)}</span><b class="${t || ''}">${esc(v)}</b></div>`).join(''); }
 function applyInfo(m) {
-  $('#infoPc').innerHTML = m.pc.length ? rows(m.pc) : '<div class="sub">Nema podataka.</div>';
-  $('#infoTv').innerHTML = m.connected ? rows(m.tv) : '<div class="sub">Nisi spojen na TV.</div>';
-  const d = new Date(); $('#infoTime').textContent = 'Osvježeno ' + d.toLocaleTimeString(['hr-HR', 'en-GB', 'de-DE'][LANG]);
+  $('#infoPc').innerHTML = m.pc.length ? rows(m.pc) : '<div class="sub">No data.</div>';
+  $('#infoTv').innerHTML = m.connected ? rows(m.tv) : '<div class="sub">Not connected to the TV.</div>';
+  const d = new Date(); $('#infoTime').textContent = 'Updated ' + d.toLocaleTimeString(['hr-HR', 'en-GB', 'de-DE'][LANG]);
   setTimeout(ensureFit, 30);
 }
 
-// ---- gumbi ----
+// ---- buttons ----
 $$('[data-cmd]').forEach(b => b.onclick = () => send(b.dataset.cmd));
 $$('[data-key]').forEach(b => b.onclick = () => send('button', { name: b.dataset.key }));
 $('#btnConnect').onclick = () => send('connect', { ip: $('#ip').value.trim() });
@@ -699,8 +758,8 @@ $('#btnFind').onclick = () => send('discover');
 $('#vol').oninput = e => { setRange(e.target, e.target.value); $('#volNum').textContent = e.target.value;
   clearTimeout(volTimer); volTimer = setTimeout(() => send('setVol', { value: +e.target.value }), 150); };
 
-// ---- slika ----
-const SL = [['backlight', 'OLED svjetlina', 100], ['contrast', 'Kontrast', 100], ['brightness', 'Svjetlina (crna)', 100], ['color', 'Boja', 100], ['sharpness', 'Oštrina', 50]];
+// ---- picture ----
+const SL = [['backlight', 'OLED brightness', 100], ['contrast', 'Contrast', 100], ['brightness', 'Brightness (black)', 100], ['color', 'Color', 100], ['sharpness', 'Sharpness', 50]];
 $('#sliders').innerHTML = SL.map(([k, l, m]) =>
   `<div class="slider"><span>${l}</span><input type="range" min="0" max="${m}" data-k="${k}"><span class="val" id="v_${k}">–</span></div>`).join('');
 $$('#sliders input').forEach(r => {
@@ -713,8 +772,8 @@ $('#mode').onchange = e => send('picMode', { id: e.target.value });
 $('#gamma').onchange = e => send('picSet', { key: 'gamma', value: e.target.value });
 $('#energy').onchange = e => send('picSet', { key: 'energySaving', value: e.target.value });
 
-// ---- paljenje / gašenje ----
-$$('[data-c]').forEach(el => el.onchange = () => { dirty = true; $('#saveMsg').textContent = 'Promjene nisu spremljene'; $('#saveMsg').style.color = '#d97706'; });
+// ---- power on / off ----
+$$('[data-c]').forEach(el => el.onchange = () => { dirty = true; $('#saveMsg').textContent = 'Changes not saved'; $('#saveMsg').style.color = '#d97706'; });
 $('#btnSave').onclick = () => {
   const o = {};
   $$('[data-c]').forEach(el => o[el.dataset.c] = el.type === 'checkbox' ? el.checked : el.value);
@@ -724,7 +783,7 @@ $('#btnCancel').onclick = () => { dirty = false; applyComp(comp); $('#saveMsg').
 $('#btnSvc').onclick = () => send('toggleService');
 function applyComp(c) { $$('[data-c]').forEach(el => { const v = c[el.dataset.c]; if (el.type === 'checkbox') el.checked = !!v; else el.value = v ?? ''; }); }
 
-// ---- tipkovnica ----
+// ---- keyboard ----
 document.addEventListener('keydown', e => {
   if (['INPUT', 'SELECT'].includes(e.target.tagName) && e.target.type !== 'range') return;
   const map = { ArrowUp: 'UP', ArrowDown: 'DOWN', ArrowLeft: 'LEFT', ArrowRight: 'RIGHT', Enter: 'ENTER', Backspace: 'BACK', Escape: 'EXIT', h: 'HOME', H: 'HOME', ' ': 'PAUSE' };
@@ -733,7 +792,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === '+') send('volUp'); else if (e.key === '-') send('volDown');
 });
 
-// ---- poruke iz programa ----
+// ---- messages from the app ----
 window.chrome?.webview?.addEventListener('message', ev => {
   const m = ev.data;
   if (m.type === 'theme') applyTheme(m);
@@ -769,37 +828,37 @@ function applyState(s) {
   applyTheme(s.theme);
   if (document.activeElement !== $('#ip')) $('#ip').value = s.ip || '';
   setStatus(s.status);
-  // zvuk
+  // volume
   if (s.volume >= 0) { setRange($('#vol'), s.volume); $('#volNum').textContent = s.muted ? '×' : s.volume; }
-  $('#btnMute').title = s.muted ? 'Uključi zvuk' : 'Utišaj';
+  $('#btnMute').title = s.muted ? 'Unmute' : 'Mute';
   $('#btnMute .ico').innerHTML = s.muted ? '&#xE767;' : '&#xE74F;';
   $('#btnMute').classList.toggle('accent', !!s.muted);
-  // ulazi
+  // inputs
   const ih = s.inputs.map(i => `<button class="accent" data-in="${i.id}"><i class="ico">&#xE7F8;</i>${i.label}</button>`).join('');
   if ($('#inputs').dataset.h !== ih) { $('#inputs').innerHTML = ih; $('#inputs').dataset.h = ih; $$('#inputs button').forEach(b => b.onclick = () => send('input', { id: b.dataset.in })); }
-  // profili
+  // presets
   const esc = t => t.replace(/"/g, '&quot;');
   const ph = s.presets.map((p, i) => `<div class="preset" data-i="${i}" data-tip="${esc(p.hint)}"><i class="ico">&#xE91B;</i>${p.name}</div>`).join('')
-    + `<div class="preset mine" data-i="mine" data-tip="${s.hasMine ? 'Vraća tvoje spremljene postavke slike.' : 'Još nije spremljen – namjesti sliku pa klikni „Spremi kao moj”.'}"><i class="ico">&#xE734;</i>Moj profil</div>`
-    + `<div class="preset save" data-i="save" data-tip="Pročita trenutne postavke s TV-a i spremi ih kao Moj profil."><i class="ico">&#xE74E;</i>Spremi kao moj</div>`;
+    + `<div class="preset mine" data-i="mine" data-tip="${s.hasMine ? 'Restores your saved picture settings.' : 'Not saved yet – adjust the picture, then click “Save as mine”.'}"><i class="ico">&#xE734;</i>My profile</div>`
+    + `<div class="preset save" data-i="save" data-tip="Reads the current settings from the TV and saves them as My profile."><i class="ico">&#xE74E;</i>Save as mine</div>`;
   if ($('#presets').dataset.h !== ph) {
     $('#presets').innerHTML = ph; $('#presets').dataset.h = ph;
     $$('.preset').forEach(p => p.onclick = () => p.dataset.i === 'mine' ? send('myProfile') : p.dataset.i === 'save' ? send('saveMyProfile') : send('preset', { index: +p.dataset.i }));
   }
-  // slika
+  // picture
   const p = s.pic;
   fillSelect($('#mode'), p.modes, p.mode);
   for (const [k] of SL) if (p.values[k] != null) { const r = $(`#sliders [data-k=${k}]`); setRange(r, p.values[k]); $('#v_' + k).textContent = p.values[k]; }
   if (p.temp != null) { $('#temp').value = p.temp; $('#tempVal').textContent = tempLabel(p.temp); }
   fillSelect($('#gamma'), p.gammas, p.gamma); fillSelect($('#energy'), p.energies, p.energy);
-  // paljenje
+  // power
   comp = s.comp; if (!dirty) applyComp(comp);
   if (!window._measured) { window._measured = true; window._autoFit = true; setTimeout(measure, 150); setTimeout(() => window._autoFit = false, 3000); }
-  $('#svcState').textContent = s.service ? 'Servis: ' + s.service : 'Nije instaliran';
-  $('#svcState').classList.toggle('ok', s.service === 'radi');
-  $('#btnSvc').textContent = s.service ? 'Ukloni' : 'Instaliraj';
+  $('#svcState').textContent = s.service ? 'Service: ' + s.service : 'Not installed';
+  $('#svcState').classList.toggle('ok', s.service === 'running');
+  $('#btnSvc').textContent = s.service ? 'Remove' : 'Install';
 }
-// ako font ikona ne postoji, sakrij ikone (inače ostaje prazan prostor)
+// if the icon font is missing, hide icons (otherwise empty gaps remain)
 (function () {
   const a = document.createElement('span'), b = document.createElement('span');
   a.textContent = b.textContent = '\uE721\uE7E8\uE71B';
@@ -809,15 +868,15 @@ function applyState(s) {
   if (a.offsetWidth === b.offsetWidth) document.body.classList.add('noicons');
   a.remove(); b.remove();
 })();
-// koliko mjesta treba najveća stranica – program prema tome namjesti veličinu prozora
-// visina najviše stranice – mjeri se na skrivenoj kopiji izvan ekrana, pa ništa ne titra
+// how much room the tallest page needs – the app sizes the window from this
+// height of the tallest page – measured on a hidden off-screen copy, so nothing flickers
 function pagesHeight() {
   const main = document.querySelector('main');
   const cs = getComputedStyle(main);
   const w = main.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   const box = document.createElement('div');
   box.style.cssText = 'position:fixed;left:-20000px;top:0;visibility:hidden;pointer-events:none;width:' + w + 'px';
-  main.appendChild(box);   // unutar <main>, da vrijede isti CSS stilovi
+  main.appendChild(box);   // inside <main>, so the same CSS rules apply
   let h = 0;
   for (const p of $$('main .page')) {
     const c = p.cloneNode(true);
@@ -829,9 +888,9 @@ function pagesHeight() {
   box.remove();
   return h + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
 }
-// ako ipak nešto ne stane (fontovi se učitaju kasnije), traži povećanje za razliku
+// if something still doesn't fit (fonts load later), ask to grow by the difference
 let lastSent = 0;
-// stvarna provjera: ako trenutna stranica ili izbornik ipak imaju skrolanje, povećaj za razliku
+// real check: if the current page or the nav still scrolls, grow by the difference
 function ensureFit() {
   const main = document.querySelector('main'), nav = document.querySelector('nav');
   const extra = Math.max(main.scrollHeight - main.clientHeight, nav.scrollHeight - nav.clientHeight,

@@ -7,7 +7,7 @@ using Microsoft.Win32;
 
 namespace LgRemote
 {
-    /// <summary>Podaci o signalu koji računalo šalje TV-u (Windows DisplayConfig + NVIDIA NVAPI).</summary>
+    /// <summary>Info about the signal the PC sends to the TV (Windows DisplayConfig + NVIDIA NVAPI).</summary>
     static class PcDisplay
     {
         [DllImport("user32.dll")] static extern int GetDisplayConfigBufferSizes(uint flags, out uint numPath, out uint numMode);
@@ -64,11 +64,11 @@ namespace LgRemote
                     r.Connection = Tech(tech);
                     r.Gdi = SourceName(bp);
 
-                    // izvor (radna površina)
+                    // source (desktop)
                     int sIdx = Marshal.ReadInt32(bp, 12);
                     if (sIdx >= 0 && sIdx < nm && Marshal.ReadInt32(modes + sIdx * MODE) == 1)
                     { r.DeskW = Marshal.ReadInt32(modes + sIdx * MODE, 16); r.DeskH = Marshal.ReadInt32(modes + sIdx * MODE, 20); }
-                    // cilj (stvarni signal)
+                    // target (actual signal)
                     int tIdx = Marshal.ReadInt32(bp, 32);
                     if (tIdx >= 0 && tIdx < nm && Marshal.ReadInt32(modes + tIdx * MODE) == 2)
                     {
@@ -88,7 +88,7 @@ namespace LgRemote
                 }
                 finally { Marshal.FreeHGlobal(paths); Marshal.FreeHGlobal(modes); }
 
-                // grafička kartica
+                // graphics card
                 var dd = new DISPLAY_DEVICE { cb = Marshal.SizeOf(typeof(DISPLAY_DEVICE)) };
                 for (uint i = 0; EnumDisplayDevices(null, i, ref dd, 0); i++)
                 {
@@ -108,7 +108,7 @@ namespace LgRemote
             for (int i = 0; i < size; i++) Marshal.WriteByte(b, i, 0);
             Marshal.WriteInt32(b, 0, type);
             Marshal.WriteInt32(b, 4, size);
-            int o = target ? 20 : 0;                       // LUID + id izvora ili cilja
+            int o = target ? 20 : 0;                       // LUID + source or target id
             Marshal.WriteInt64(b, 8, Marshal.ReadInt64(path, o));
             Marshal.WriteInt32(b, 16, Marshal.ReadInt32(path, o + 8));
             return b;
@@ -136,7 +136,7 @@ namespace LgRemote
 
         static void ColorInfo(IntPtr path, Info r)
         {
-            // Windows 11 24H2+: GET_ADVANCED_COLOR_INFO_2 (15), inače stari (9)
+            // Windows 11 24H2+: GET_ADVANCED_COLOR_INFO_2 (15), otherwise the old one (9)
             IntPtr b = Packet(path, 15, 36, true);
             try
             {
@@ -160,7 +160,7 @@ namespace LgRemote
                     uint v = (uint)Marshal.ReadInt32(b, 20);
                     r.HdrSupported = (v & 1) != 0;
                     r.AdvColor = (v & 2) != 0;
-                    r.Hdr = (v & 2) != 0 && (v & 4) == 0;   // uključen, a ne samo prisilni široki gamut
+                    r.Hdr = (v & 2) != 0 && (v & 4) == 0;   // enabled, not just forced wide gamut
                     r.Encoding = Enc(Marshal.ReadInt32(b, 24));
                     r.Bits = Marshal.ReadInt32(b, 28);
                 }
@@ -202,11 +202,11 @@ namespace LgRemote
                 case 18: return "USB-C (DisplayPort)";
                 case 4: return "DVI";
                 case 15: return "Miracast";
-                default: return t < 0 ? null : "ostalo";
+                default: return t < 0 ? null : "other";
             }
         }
 
-        /// <summary>NVIDIA G-Sync / VRR preko nvapi64.dll (samo ako je NVIDIA kartica).</summary>
+        /// <summary>NVIDIA G-Sync / VRR via nvapi64.dll (only with an NVIDIA card).</summary>
         static class Nv
         {
             [DllImport("kernel32.dll", CharSet = CharSet.Ansi)] static extern IntPtr LoadLibrary(string n);
@@ -255,7 +255,7 @@ namespace LgRemote
 
     partial class MainForm
     {
-        static string OnOff(bool? b) => b == null ? null : b.Value ? "Uključeno" : "Isključeno";
+        static string OnOff(bool? b) => b == null ? null : b.Value ? "On" : "Off";
         static string T(bool? b) => b == null ? "" : b.Value ? "on" : "off";
 
         static string Fmt(object v)
@@ -264,55 +264,55 @@ namespace LgRemote
             var s = v.ToString();
             switch (s)
             {
-                case "on": return "Uključeno";
-                case "off": return "Isključeno";
-                case "auto": return "Automatski";
-                case "low": return "Nisko";
-                case "medium": return "Srednje";
-                case "high": return "Visoko";
+                case "on": return "On";
+                case "off": return "Off";
+                case "auto": return "Auto";
+                case "low": return "Low";
+                case "medium": return "Medium";
+                case "high": return "High";
                 case "HGIG": return "HGIG";
-                case "standard": return "Standardno";
-                case "extended": return "Prošireno";
-                case "aiSoundPlus": case "aiSound": return "AI zvuk";
-                case "cinema": return "Kino";
-                case "game": return "Igre";
-                case "music": return "Glazba";
-                case "clearVoice": return "Jasan glas";
-                case "sports": return "Sport";
-                case "tv_speaker": return "Zvučnici TV-a";
+                case "standard": return "Standard";
+                case "extended": return "Extended";
+                case "aiSoundPlus": case "aiSound": return "AI Sound";
+                case "cinema": return "Cinema";
+                case "game": return "Game";
+                case "music": return "Music";
+                case "clearVoice": return "Clear Voice";
+                case "sports": return "Sports";
+                case "tv_speaker": return "TV speakers";
                 case "external_arc": return "HDMI ARC";
-                case "external_optical": return "Optički izlaz";
+                case "external_optical": return "Optical output";
                 case "bt_soundbar": return "Bluetooth";
-                case "headphone": return "Slušalice";
-                case "tv_external_speaker": return "TV + vanjski zvučnik";
-                case "Active": return "Upaljen";
-                case "Screen Off": return "Ekran isključen";
-                case "Active Standby": return "Pripravnost";
+                case "headphone": return "Headphones";
+                case "tv_external_speaker": return "TV + external speaker";
+                case "Active": return "Powered on";
+                case "Screen Off": return "Screen is off";
+                case "Active Standby": return "Standby";
                 default: return s;
             }
         }
 
         async Task PushInfo()
         {
-            // --- računalo ---
+            // --- PC ---
             var pc = await Task.Run(() => PcDisplay.Read());
             var pcRows = new List<object[]>();
             void P(string l, string v, string tone = "") { if (!string.IsNullOrEmpty(v)) pcRows.Add(new object[] { l, v, tone }); }
-            if (pc.Error != null && pc.W == 0) P("Greška", pc.Error);
-            P("Zaslon", pc.Monitor);
-            P("Grafička kartica", pc.Gpu);
-            P("Veza", pc.Connection);
-            if (pc.W > 0) P("Rezolucija signala", pc.W + " × " + pc.H);
-            if (pc.DeskW > 0 && (pc.DeskW != pc.W || pc.DeskH != pc.H)) P("Rezolucija radne površine", pc.DeskW + " × " + pc.DeskH);
-            if (pc.Hz > 0) P("Osvježavanje", pc.Hz.ToString(Math.Abs(pc.Hz - Math.Round(pc.Hz)) < 0.005 ? "0" : "0.00", System.Globalization.CultureInfo.InvariantCulture) + " Hz");
+            if (pc.Error != null && pc.W == 0) P("Error", pc.Error);
+            P("Display", pc.Monitor);
+            P("Graphics card", pc.Gpu);
+            P("Connection", pc.Connection);
+            if (pc.W > 0) P("Signal resolution", pc.W + " × " + pc.H);
+            if (pc.DeskW > 0 && (pc.DeskW != pc.W || pc.DeskH != pc.H)) P("Desktop resolution", pc.DeskW + " × " + pc.DeskH);
+            if (pc.Hz > 0) P("Refresh rate", pc.Hz.ToString(Math.Abs(pc.Hz - Math.Round(pc.Hz)) < 0.005 ? "0" : "0.00", System.Globalization.CultureInfo.InvariantCulture) + " Hz");
             P("HDR (Windows)", OnOff(pc.Hdr), T(pc.Hdr));
-            if (pc.HdrSupported == false) P("HDR podrška", "Nije dostupna");
-            if (pc.Bits > 0) P("Dubina boje", pc.Bits + "-bit");
-            P("Format boje", pc.Encoding);
-            if (pc.Hdr == true && pc.SdrNits > 0) P("Svjetlina SDR sadržaja", Math.Round(pc.SdrNits) + " nita");
-            if (pc.Vrr != null) P("G-Sync / VRR (NVIDIA)", pc.Vrr == true ? "Aktivno" : pc.VrrPossible == true ? "Moguće, nije aktivno" : "Nije dostupno", T(pc.Vrr));
-            else P("G-Sync / VRR (NVIDIA)", "Nije NVIDIA kartica ili nema podatka");
-            P("VRR u Windowsima", OnOff(pc.WinVrr), T(pc.WinVrr));
+            if (pc.HdrSupported == false) P("HDR support", "Not available");
+            if (pc.Bits > 0) P("Color depth", pc.Bits + "-bit");
+            P("Color format", pc.Encoding);
+            if (pc.Hdr == true && pc.SdrNits > 0) P("SDR content brightness", Math.Round(pc.SdrNits) + " nits");
+            if (pc.Vrr != null) P("G-Sync / VRR (NVIDIA)", pc.Vrr == true ? "Active" : pc.VrrPossible == true ? "Possible, not active" : "Not available", T(pc.Vrr));
+            else P("G-Sync / VRR (NVIDIA)", "Not an NVIDIA card or no data");
+            P("VRR in Windows", OnOff(pc.WinVrr), T(pc.WinVrr));
 
             // --- TV ---
             var tvRows = new List<object[]>();
@@ -330,37 +330,37 @@ namespace LgRemote
                 var net = await Try(() => tv.GetSettings("network", "deviceName"));
 
                 V("Model", TvClient.Str(sys, "modelName"));
-                V("Ime na mreži", TvClient.Str(net, "deviceName"));
+                V("Network name", TvClient.Str(net, "deviceName"));
                 var webos = TvClient.Str(sw, "product_name");
                 var ver = TvClient.Str(sw, "major_ver") != null ? TvClient.Str(sw, "major_ver") + "." + TvClient.Str(sw, "minor_ver") : null;
-                V("Sustav", webos);
+                V("System", webos);
                 V("Firmware", ver);
-                V("Stanje", Fmt(power), power == "Active" ? "on" : power != null ? "off" : "");
+                V("State", Fmt(power), power == "Active" ? "on" : power != null ? "off" : "");
 
                 string port = null;
                 if (app != null && app.StartsWith("com.webos.app.hdmi")) port = app.Substring("com.webos.app.hdmi".Length);
                 var inName = port != null ? inputsList.FirstOrDefault(i => i.id == "HDMI_" + port).label : null;
-                V("Trenutni ulaz", port != null ? "HDMI " + port + (string.IsNullOrEmpty(inName) || inName == "HDMI " + port ? "" : " (" + inName + ")") : (app ?? null));
+                V("Current input", port != null ? "HDMI " + port + (string.IsNullOrEmpty(inName) || inName == "HDMI " + port ? "" : " (" + inName + ")") : (app ?? null));
 
                 var mode = TvClient.Str(pic, "pictureMode");
                 if (mode != null)
                 {
                     string sig = mode.StartsWith("dolbyHdr") ? "Dolby Vision" : mode.StartsWith("hdr") || mode.StartsWith("technicolor") ? "HDR10 / HLG" : "SDR";
-                    V("Signal (prema načinu slike)", sig, sig == "SDR" ? "off" : "on");
+                    V("Signal (from picture mode)", sig, sig == "SDR" ? "off" : "on");
                     var lbl = PictureModes.Concat(HdrModes).Concat(DolbyModes).FirstOrDefault(x => x.id == mode).label;
-                    V("Način slike", lbl ?? mode);
+                    V("Picture mode", lbl ?? mode);
                 }
-                if (port != null) { var dc = TvClient.Str(oth, "uhdDeepColorHDMI" + port); V("HDMI Deep Color (ovaj ulaz)", dc == "4k" || dc == "8k" ? "Uključeno (" + dc.ToUpper() + ")" : Fmt(dc), dc == null ? "" : dc == "off" ? "off" : "on"); }
-                V("Dinamičko mapiranje tonova", Fmt(TvClient.Str(pic, "hdrDynamicToneMapping")));
-                V("Vršna svjetlina", Fmt(TvClient.Str(pic, "peakBrightness")));
-                V("Dinamički kontrast", Fmt(TvClient.Str(pic, "dynamicContrast")));
-                V("Gamut boja", Fmt(TvClient.Str(pic, "colorGamut")));
+                if (port != null) { var dc = TvClient.Str(oth, "uhdDeepColorHDMI" + port); V("HDMI Deep Color (this input)", dc == "4k" || dc == "8k" ? "On (" + dc.ToUpper() + ")" : Fmt(dc), dc == null ? "" : dc == "off" ? "off" : "on"); }
+                V("Dynamic tone mapping", Fmt(TvClient.Str(pic, "hdrDynamicToneMapping")));
+                V("Peak brightness", Fmt(TvClient.Str(pic, "peakBrightness")));
+                V("Dynamic contrast", Fmt(TvClient.Str(pic, "dynamicContrast")));
+                V("Color gamut", Fmt(TvClient.Str(pic, "colorGamut")));
                 V("TruMotion", Fmt(TvClient.Str(pic, "truMotionMode")));
-                V("Ušteda energije", Fmt(TvClient.Str(pic, "energySaving")));
-                V("Zaštita očiju", Fmt(TvClient.Str(pic, "eyeComfortMode")));
-                V("Izlaz zvuka", Fmt(TvClient.Str(snd, "soundOutput")));
-                V("Način zvuka", Fmt(TvClient.Str(snd, "soundMode")));
-                try { var (vol, mute) = await tv.GetVolume(); if (vol >= 0) V("Glasnoća", vol + (mute ? " (utišano)" : "")); } catch { }
+                V("Energy saving", Fmt(TvClient.Str(pic, "energySaving")));
+                V("Eye comfort", Fmt(TvClient.Str(pic, "eyeComfortMode")));
+                V("Sound output", Fmt(TvClient.Str(snd, "soundOutput")));
+                V("Sound mode", Fmt(TvClient.Str(snd, "soundMode")));
+                try { var (vol, mute) = await tv.GetVolume(); if (vol >= 0) V("Volume", vol + (mute ? " (muted)" : "")); } catch { }
             }
             Post(new { type = "info", pc = pcRows, tv = tvRows, connected = tv != null && tv.Connected });
         }
