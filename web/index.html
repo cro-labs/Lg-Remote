@@ -37,6 +37,10 @@ nav{width:178px;flex:none;padding:12px 8px;display:flex;flex-direction:column;ga
 .navbtn.act{color:var(--muted)}
 .navbtn.act:hover{color:var(--fg)}
 .navbtn.exit:hover{background:var(--red);color:#fff}
+#ver{opacity:.8}
+.updlink{display:block;text-align:center;font-size:11px;color:var(--muted);cursor:pointer;margin-top:3px;text-decoration:none}
+.updlink:hover{color:var(--accent);text-decoration:underline}
+.updlink.avail{color:#fff;background:var(--accent);border-radius:6px;padding:4px 6px;font-weight:600;text-decoration:none}
 .made{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;font-size:11px;color:var(--muted);letter-spacing:.3px}
 .flag{width:30px;height:15px;border-radius:2px;flex:none;box-shadow:0 0 0 1px var(--border);display:block}
 .lang{display:flex;gap:4px;margin:auto 2px 8px}
@@ -85,7 +89,11 @@ h1{font-size:20px;font-weight:600;margin:2px 0 10px}
 .kv b.off::before{background:var(--muted);opacity:.6}
 .adv{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:10px;align-items:center;padding:3px 0;font-size:12.5px}
 .adv select{width:100%}
-.adv .wo{display:flex;gap:6px}.adv .wo button{flex:1;min-height:28px;padding:2px 6px;font-size:12px}
+.adv .wo{display:flex;gap:6px}
+.adv select.mem,.adv .rng.mem b{font-style:italic;color:var(--muted)}
+.adv .wo.mem button.act{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+.adv .rng{display:flex;align-items:center;gap:8px}.adv .rng b{min-width:26px;text-align:right;font-weight:600}
+.adv .wo button.act{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}.adv .wo button{flex:1;min-height:28px;padding:2px 6px;font-size:12px}
 .adv small{display:block;color:var(--muted);font-size:11px;line-height:1.25}
 .infohead{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 .infohead h1{margin:0;flex:1}
@@ -197,13 +205,15 @@ dialog .tv{display:block;width:100%;text-align:left;margin-top:8px}
   </div>
   <div class="conn">
     <div id="statusText"><span class="dot" id="dot"></span><span id="statusMsg">Not connected</span></div>
+    <div id="tvInfo" class="sub" style="margin:2px 0 0 14px;display:none"></div>
     <div class="iprow">
       <input type="text" id="ip" placeholder="TV IP address">
       <button id="btnFind" class="sq" title="Find the TV on the network"><i class="ico">&#xE721;</i><span class="alt">⌕</span></button>
     </div>
     <button id="btnConnect" class="accent wide"><i class="ico">&#xE71B;</i>Connect</button>
   </div>
-  <div class="made" title="Made in Croatia"><svg class="flag" viewBox="0 0 48 24" aria-hidden="true"><rect width="48" height="8" fill="#FF0000"/><rect y="8" width="48" height="8" fill="#fff"/><rect y="16" width="48" height="8" fill="#171796"/><g transform="translate(18.5 3.2)"><path d="M0 2.6h11v6.6a5.5 5.5 0 0 1-11 0z" fill="#fff" stroke="#c00" stroke-width=".5"/><clipPath id="sh"><path d="M0 2.6h11v6.6a5.5 5.5 0 0 1-11 0z"/></clipPath><g clip-path="url(#sh)" fill="#FF0000"><rect x="0.0" y="2.6" width="2.2" height="2.2"/><rect x="4.4" y="2.6" width="2.2" height="2.2"/><rect x="8.8" y="2.6" width="2.2" height="2.2"/><rect x="2.2" y="4.8" width="2.2" height="2.2"/><rect x="6.6" y="4.8" width="2.2" height="2.2"/><rect x="0.0" y="7.0" width="2.2" height="2.2"/><rect x="4.4" y="7.0" width="2.2" height="2.2"/><rect x="8.8" y="7.0" width="2.2" height="2.2"/><rect x="2.2" y="9.2" width="2.2" height="2.2"/><rect x="6.6" y="9.2" width="2.2" height="2.2"/><rect x="0.0" y="11.4" width="2.2" height="2.2"/><rect x="4.4" y="11.4" width="2.2" height="2.2"/><rect x="8.8" y="11.4" width="2.2" height="2.2"/></g><g stroke="#fff" stroke-width=".3"><path d="M0 2.6l.3-2.2h2l.1 2.2z" fill="#0093dd"/><path d="M2.2 2.6l.2-2.4h2.2v2.4z" fill="#171796"/><path d="M4.4 2.6V0h2.2v2.6z" fill="#0093dd"/><path d="M6.6 2.6V.2h2.2l.2 2.4z" fill="#171796"/><path d="M8.8 2.6l.1-2.2h2l.1 2.2z" fill="#0093dd"/></g></g></svg>Made in Croatia</div>
+  <div class="made" title="Made in Croatia"><svg class="flag" viewBox="0 0 48 24" aria-hidden="true"><rect width="48" height="8" fill="#FF0000"/><rect y="8" width="48" height="8" fill="#fff"/><rect y="16" width="48" height="8" fill="#171796"/><g transform="translate(18.5 3.2)"><path d="M0 2.6h11v6.6a5.5 5.5 0 0 1-11 0z" fill="#fff" stroke="#c00" stroke-width=".5"/><clipPath id="sh"><path d="M0 2.6h11v6.6a5.5 5.5 0 0 1-11 0z"/></clipPath><g clip-path="url(#sh)" fill="#FF0000"><rect x="0.0" y="2.6" width="2.2" height="2.2"/><rect x="4.4" y="2.6" width="2.2" height="2.2"/><rect x="8.8" y="2.6" width="2.2" height="2.2"/><rect x="2.2" y="4.8" width="2.2" height="2.2"/><rect x="6.6" y="4.8" width="2.2" height="2.2"/><rect x="0.0" y="7.0" width="2.2" height="2.2"/><rect x="4.4" y="7.0" width="2.2" height="2.2"/><rect x="8.8" y="7.0" width="2.2" height="2.2"/><rect x="2.2" y="9.2" width="2.2" height="2.2"/><rect x="6.6" y="9.2" width="2.2" height="2.2"/><rect x="0.0" y="11.4" width="2.2" height="2.2"/><rect x="4.4" y="11.4" width="2.2" height="2.2"/><rect x="8.8" y="11.4" width="2.2" height="2.2"/></g><g stroke="#fff" stroke-width=".3"><path d="M0 2.6l.3-2.2h2l.1 2.2z" fill="#0093dd"/><path d="M2.2 2.6l.2-2.4h2.2v2.4z" fill="#171796"/><path d="M4.4 2.6V0h2.2v2.6z" fill="#0093dd"/><path d="M6.6 2.6V.2h2.2l.2 2.4z" fill="#171796"/><path d="M8.8 2.6l.1-2.2h2l.1 2.2z" fill="#0093dd"/></g></g></svg>Made in Croatia<span id="ver"></span></div>
+  <a id="upd" class="updlink">Check for updates</a>
 </nav>
 
 <main>
@@ -305,7 +315,7 @@ dialog .tv{display:block;width:100%;text-align:left;margin-top:8px}
     <div class="card">
       <h2><i class="ico">&#xE7FC;</i>Gaming and HDMI</h2>
       <div id="advGame"></div>
-      <div class="sub">The TV doesn't report the current state of these options (except Deep Color), so they are buttons instead of switches. They apply to the HDMI input the PC is on.</div>
+      <div class="sub">The TV doesn't let apps read these options. Values in italics and outlined buttons show what this app sent last – if you change an option on the TV, the app won't know.</div>
     </div>
   </div>
 </section>
@@ -430,6 +440,8 @@ const I18N = {
   "ISF Expert (bright room)": ["ISF Expert (svijetla soba)", "ISF Expert (heller Raum)"],
   "ISF Expert (dark room)": ["ISF Expert (tamna soba)", "ISF Expert (dunkler Raum)"],
   "Personal": ["Osobno", "Persönlich"],
+  "Personalised Picture": ["Personalizirana slika", "Personalisiertes Bild"], "Auto Power Save": ["Automatska ušteda energije", "Automatisches Energiesparen"],
+  "Game Optimizer": ["Game Optimizer", "Game Optimizer"], "Filmmaker Mode": ["FILMMAKER MODE", "FILMMAKER MODE"],
   "Turning the TV on": ["Paljenje TV-a", "TV einschalten"],
   "When the PC starts": ["Kad se računalo pokrene", "Wenn der PC startet"],
   "When the PC wakes from sleep": ["Kad se računalo probudi iz spavanja", "Wenn der PC aus dem Ruhezustand aufwacht"],
@@ -545,7 +557,7 @@ const I18N = {
   "Picture processing": ["Obrada slike", "Bildverarbeitung"],
   "Gaming and HDMI": ["Igre i HDMI", "Gaming und HDMI"],
   "Applies to the current picture mode. In Game mode the TV locks some of these.": ["Vrijedi za trenutni način slike. U načinu Igre TV neke od ovih opcija zaključa.", "Gilt für den aktuellen Bildmodus. Im Spielmodus sperrt der TV einige davon."],
-  "The TV doesn't report the current state of these options (except Deep Color), so they are buttons instead of switches. They apply to the HDMI input the PC is on.": ["TV ne javlja trenutno stanje ovih opcija (osim Deep Colora), zato su gumbi umjesto prekidača. Vrijede za HDMI ulaz na kojem je računalo.", "Der TV meldet den aktuellen Zustand dieser Optionen nicht (außer Deep Colour), daher Tasten statt Schalter. Sie gelten für den HDMI-Eingang des PCs."],
+  "The TV doesn't let apps read these options. Values in italics and outlined buttons show what this app sent last – if you change an option on the TV, the app won't know.": ["TV ne dopušta aplikacijama čitanje ovih opcija. Vrijednosti u kurzivu i obrubljeni gumbi pokazuju što je program zadnje poslao – ako opciju promijeniš na TV-u, program to neće znati.", "Der TV lässt Apps diese Optionen nicht lesen. Kursive Werte und umrandete Tasten zeigen, was die App zuletzt gesendet hat – änderst du eine Option am TV, weiß die App das nicht."],
   "Super resolution": ["Super rezolucija", "Super Resolution"],
   "Noise reduction": ["Smanjenje šuma", "Rauschunterdrückung"],
   "MPEG noise reduction": ["Smanjenje MPEG šuma", "MPEG-Rauschunterdrückung"],
@@ -578,6 +590,20 @@ const I18N = {
   "Error": ["Greška", "Fehler"],
   "Screen is off": ["Ekran isključen", "Bildschirm aus"],
   "Powered on": ["Upaljen", "Eingeschaltet"],
+  "Variable refresh rate": ["Promjenjivo osvježavanje", "Variable Bildwiederholrate"],
+  "Prevent Input Delay": ["Sprječavanje kašnjenja unosa", "Eingabeverzögerung verhindern"], "Boost": ["Pojačano", "Boost"],
+  "Reduce Blue Light": ["Smanjenje plavog svjetla", "Blaulicht reduzieren"], "Dark Room Mode": ["Način za tamnu sobu", "Dunkelraum-Modus"],
+  "Level 1": ["Razina 1", "Stufe 1"], "Level 2": ["Razina 2", "Stufe 2"],
+  "Game Genre": ["Žanr igre", "Spielgenre"],
+  "Check for updates": ["Provjeri ažuriranja", "Nach Updates suchen"], "Checking…": ["Provjeravam…", "Prüfe…"],
+  "You have the latest version": ["Imaš najnoviju verziju", "Du hast die neueste Version"], "Downloading…": ["Preuzimam…", "Lade herunter…"],
+  "Update check failed": ["Provjera nije uspjela", "Prüfung fehlgeschlagen"],
+  "Lower latency at low frame rates": ["Manja latencija pri niskom broju sličica", "Geringere Latenz bei niedrigen Bildraten"],
+  "Up to 144 Hz instead of 120 Hz": ["Do 144 Hz umjesto 120 Hz", "Bis zu 144 Hz statt 120 Hz"], "144Hz Mode": ["144Hz način", "144-Hz-Modus"],
+  "Menu Colour": ["Boja izbornika", "Menüfarbe"], "Game Optimizer menu": ["Izbornik Game Optimizer", "Game-Optimizer-Menü"],
+  "Violet": ["Ljubičasta", "Violett"], "Orange": ["Narančasta", "Orange"], "Green": ["Zelena", "Grün"], "Black Stabiliser": ["Stabilizator crne", "Schwarzstabilisator"], "White Stabiliser": ["Stabilizator bijele", "Weißstabilisator"],
+  "Game Contrast": ["Kontrast igre", "Spielkontrast"], "Game Sharpness": ["Oštrina igre", "Spielschärfe"], "Game Colour Depth": ["Dubina boje igre", "Spielfarbtiefe"], "Game Black Level": ["Razina crne u igri", "Schwarzwert im Spiel"],
+  "Brightens dark areas": ["Posvjetljuje tamne dijelove", "Hellt dunkle Bereiche auf"], "Darkens bright areas": ["Zatamnjuje svijetle dijelove", "Dunkelt helle Bereiche ab"],
   "Enable": ["Uključi", "Aktivieren"],
   "Disable": ["Isključi", "Deaktivieren"]
 };
@@ -593,6 +619,7 @@ const I18N_RX = [
   [/^PC: HDMI (\d+)$/, ["Računalo: HDMI $1", "PC: HDMI $1"]],
   [/^Sent to the TV: (.+?) → (.+)$/, ["Poslano na TV: $1 → $2", "An den TV gesendet: $1 → $2"]],
   [/^Sent to the TV: (.+)$/, ["Poslano na TV: $1", "An den TV gesendet: $1"]],
+  [/^Update to v(.+)$/, ["Ažuriraj na v$1", "Auf v$1 aktualisieren"]],
   [/^Updated (.+)$/, ["Osvježeno $1", "Aktualisiert $1"]],
   [/^On \((.+)\)$/, ["Uključeno ($1)", "Ein ($1)"]],
   [/^(\d+) \(muted\)$/, ["$1 (utišano)", "$1 (stumm)"]],
@@ -715,28 +742,61 @@ const ADV_PIC = [
   ['motionEyeCare', 'Motion Eye Care', '', ONOFF]
 ];
 const ADV_GAME = [
-  ['uhdDeepColorHDMI{n}', 'HDMI Deep Color', 'Needed for 4K 120/144 Hz and HDR', [['off', 'Off'], ['4k', 'On (4K)']], true],
-  ['gameOptimizationHDMI{n}', 'Game Optimizer', 'Low latency and VRR options', null],
+  ['gameOptimization', 'VRR & G-Sync', 'Variable refresh rate', null],
+  ['enableQFT', 'Quick Frame Transport', 'Lower latency at low frame rates', null],
+  ['enable144HzBooster', '144Hz Mode', 'Up to 144 Hz instead of 120 Hz', null],
   ['enableALLM', 'ALLM', 'Auto Low Latency Mode', null],
-  ['freesyncOLEDHDMI{n}', 'AMD FreeSync Premium', 'AMD graphics only', null],
-  ['qmsVrr', 'QMS-VRR', 'Refresh-rate changes without a black screen', null]
+  ['freesync|freesyncOLEDHDMI{n}', 'AMD FreeSync Premium', 'AMD graphics only', null],
+  ['inputOptimization', 'Prevent Input Delay', '', [['auto', 'Standard'], ['on', 'Boost']]],
+  ['blueLight', 'Reduce Blue Light', '', [['off', 'Off'], ['level1', 'Level 1'], ['level2', 'Level 2']]],
+  ['darkMode', 'Dark Room Mode', '', [['off', 'Off'], ['level1', 'Level 1'], ['level2', 'Level 2']]],
+  ['gameUIColor', 'Menu Colour', 'Game Optimizer menu', [['violet', 'Violet'], ['orange', 'Orange'], ['green', 'Green']]],
+  ['gameGenre', 'Game Genre', '', [['Standard', 'Standard'], ['FPS', 'FPS'], ['RPG', 'RPG'], ['RTS', 'RTS'], ['Sports', 'Sports']]],
+  ['blackStabilizer', 'Black Stabiliser', 'Brightens dark areas', { min: 0, max: 20 }],
+  ['whiteStabilizer', 'White Stabiliser', 'Darkens bright areas', { min: 0, max: 20 }],
+  ['gameAdjustContrast', 'Game Contrast', '', { min: 0, max: 100 }],
+  ['gameBlackLevel', 'Game Black Level', '', { min: 0, max: 100 }],
+  ['gameSharpness', 'Game Sharpness', '', { min: 0, max: 50 }],
+  ['gameColorDepth', 'Game Colour Depth', '', { min: 0, max: 100 }]
 ];
 function advRow(cat, [key, label, hint, opts]) {
-  const ctl = opts
-    ? `<select data-cat="${cat}" data-key="${key}"><option value="">–</option>${opts.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select>`
-    : `<div class="wo"><button data-cat="${cat}" data-key="${key}" data-v="on">Enable</button><button data-cat="${cat}" data-key="${key}" data-v="off">Disable</button></div>`;
+  const ctl = opts && opts.max != null
+    ? `<div class="rng"><input type="range" data-cat="${cat}" data-akey="${key}" min="${opts.min}" max="${opts.max}" value="${Math.round((opts.min + opts.max) / 2)}"><b>–</b></div>`
+    : opts
+    ? `<select data-cat="${cat}" data-akey="${key}"><option value="">–</option>${opts.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select>`
+    : `<div class="wo"><button data-cat="${cat}" data-akey="${key}" data-v="on">Enable</button><button data-cat="${cat}" data-akey="${key}" data-v="off">Disable</button></div>`;
   return `<div class="adv"><span>${label}${hint ? `<small>${hint}</small>` : ''}</span>${ctl}</div>`;
 }
 $('#advPic').innerHTML = ADV_PIC.map(r => advRow('picture', r)).join('');
 $('#advGame').innerHTML = ADV_GAME.map(r => advRow('other', r)).join('');
 const advLabel = el => el.closest('.adv').querySelector('span').firstChild.textContent.trim();
-$$('#adv select').forEach(s => s.onchange = () => { if (s.value) send('advSet', { cat: s.dataset.cat, key: s.dataset.key, value: s.value, label: advLabel(s) + ' → ' + s.selectedOptions[0].textContent }); });
-$$('#adv .wo button').forEach(b => b.onclick = () => send('advSet', { cat: b.dataset.cat, key: b.dataset.key, value: b.dataset.v, label: advLabel(b) + ' → ' + b.textContent.trim() }));
+$$('#adv select').forEach(s => s.onchange = () => { if (s.value) send('advSet', { cat: s.dataset.cat, key: s.dataset.akey, value: s.value, label: advLabel(s) + ' → ' + s.selectedOptions[0].textContent }); });
+$$('#adv .rng input').forEach(r => {
+  const show = () => { r.nextElementSibling.textContent = r.value; r.style.setProperty('--p', (r.value - r.min) / (r.max - r.min) * 100 + '%'); };
+  r.oninput = show;
+  r.onchange = () => { show(); send('advSet', { cat: r.dataset.cat, key: r.dataset.akey, value: r.value, label: advLabel(r) + ' → ' + r.value }); };
+});
+$$('#adv .wo button').forEach(b => b.onclick = () => send('advSet', { cat: b.dataset.cat, key: b.dataset.akey, value: b.dataset.v, label: advLabel(b) + ' → ' + b.textContent.trim() }));
 function applyAdv(m) {
   $$('#adv select').forEach(s => {
-    const v = m.values[s.dataset.cat + '.' + s.dataset.key];
+    const v = m.values[s.dataset.cat + '.' + s.dataset.akey];
     if (v != null && ![...s.options].some(o => o.value === v)) s.add(new Option(v, v));
     s.value = v != null ? v : '';
+  });
+  const mem = new Set(m.remembered || []);
+  $$('#adv select').forEach(s => s.classList.toggle('mem', mem.has(s.dataset.cat + '.' + s.dataset.akey)));
+  // sliders: show the remembered value
+  $$('#adv .rng input').forEach(r => {
+    const id = r.dataset.cat + '.' + r.dataset.akey, v = m.values[id];
+    if (v != null) { r.value = v; r.nextElementSibling.textContent = v; r.style.setProperty('--p', (r.value - r.min) / (r.max - r.min) * 100 + '%'); }
+    r.closest('.rng').classList.toggle('mem', mem.has(id));
+  });
+  // buttons: highlight the current (or last sent) state
+  $$('#adv .wo').forEach(g => {
+    g.classList.toggle('mem', mem.has(g.querySelector('button').dataset.cat + '.' + g.querySelector('button').dataset.akey));
+    const b0 = g.querySelector('button'), raw = m.values[b0.dataset.cat + '.' + b0.dataset.akey];
+    const v = raw == null ? null : /^(on|true|1)$/i.test(raw) ? 'on' : /^(off|false|0)$/i.test(raw) ? 'off' : null;
+    g.querySelectorAll('button').forEach(b => b.classList.toggle('act', b.dataset.v === v));
   });
   $('#advPort').textContent = 'PC: HDMI ' + m.port;
 }
@@ -808,6 +868,7 @@ window.chrome?.webview?.addEventListener('message', ev => {
   else if (m.type === 'state') applyState(m);
   else if (m.type === 'info') applyInfo(m);
   else if (m.type === 'adv') applyAdv(m);
+  else if (m.type === 'update') applyUpdate(m);
   else if (m.type === 'measure') setTimeout(measure, 100);
 });
 
@@ -819,7 +880,24 @@ function setStatus(s) {
   $('#statusMsg').textContent = s.text; $('#statusMsg').style.color = s.color || '';
   $('#dot').classList.toggle('on', !!s.connected);
 }
+let updState = '';
+$('#upd').onclick = () => send(updState === 'available' ? 'installUpdate' : 'checkUpdate');
+function applyUpdate(m) {
+  const a = $('#upd'); updState = m.state;
+  a.classList.toggle('avail', m.state === 'available');
+  a.title = m.state === 'available' ? (m.notes || '') : m.state === 'error' ? (m.text || '') : '';
+  a.textContent = m.state === 'checking' ? 'Checking…' : m.state === 'latest' ? 'You have the latest version'
+    : m.state === 'available' ? 'Update to v' + m.version : m.state === 'installing' ? 'Downloading…'
+    : m.state === 'error' ? 'Update check failed' : 'Check for updates';
+  if (m.state === 'latest' || m.state === 'error') setTimeout(() => { if (updState === m.state) applyUpdate({ state: '' }); }, 5000);
+  if (m.state === 'available') toast('Update to v' + m.version);
+}
+function setTvInfo(s) {
+  const t = [s.tvModel, s.tvFirmware ? 'Firmware ' + s.tvFirmware : null].filter(Boolean).join(' · ');
+  $('#tvInfo').textContent = t; $('#tvInfo').style.display = t ? '' : 'none';
+}
 function applyState(s) {
+  if (s.version) $('#ver').textContent = '· v' + s.version;
   S = s;
   if (s.lang && s.lang !== ['hr', 'en', 'de'][LANG]) setLang(s.lang, false);
   else if (!window._langInit) setLang(s.lang || 'hr', false);
@@ -827,7 +905,7 @@ function applyState(s) {
   requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('ready')));
   applyTheme(s.theme);
   if (document.activeElement !== $('#ip')) $('#ip').value = s.ip || '';
-  setStatus(s.status);
+  setStatus(s.status); setTvInfo(s);
   // volume
   if (s.volume >= 0) { setRange($('#vol'), s.volume); $('#volNum').textContent = s.muted ? '×' : s.volume; }
   $('#btnMute').title = s.muted ? 'Unmute' : 'Mute';

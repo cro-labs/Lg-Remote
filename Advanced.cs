@@ -28,39 +28,78 @@ namespace LgRemote
             return p.StartsWith("HDMI_") ? p.Substring(5) : "1";
         }
 
+        string lastAdvFailed;
+
         async Task LoadAdvanced()
         {
             var port = await PcPort();
             var vals = new Dictionary<string, object>();
-            try
+            // one key at a time: if the TV refuses one key, the whole request fails
+            var failed = new List<string>();
+            foreach (var key in AdvPictureKeys)
             {
-                var s = await tv.GetSettings("picture", AdvPictureKeys);
-                foreach (var kv in s)
-                    vals["picture." + kv.Key] = kv.Value is Dictionary<string, object> d ? d.Values.FirstOrDefault()?.ToString() : kv.Value?.ToString();
+                try
+                {
+                    var s = await tv.GetSettings("picture", key);
+                    if (s.TryGetValue(key, out var v))
+                        vals["picture." + key] = v is Dictionary<string, object> d ? d.Values.FirstOrDefault()?.ToString() : v?.ToString();
+                    else failed.Add(key);
+                }
+                catch (Exception ex) { failed.Add(key + " (" + ex.Message + ")"); }
             }
-            catch (Exception ex) { TvClient.DebugLog?.Invoke("Advanced (picture): " + ex.Message); }
-            try
+            var msg = string.Join(", ", failed);
+            if (failed.Count > 0 && msg != lastAdvFailed) Log("Advanced: TV didn't return " + msg);   // log each change only once
+            lastAdvFailed = msg;
+            // options the TV won't report: show the last value this app sent
+            var remembered = new List<string>();
+            foreach (var kv in LastSent())
+                if (!vals.ContainsKey(kv.Key)) { vals[kv.Key] = kv.Value; remembered.Add(kv.Key); }
+            Post(new { type = "adv", port, values = vals, remembered });
+        }
+
+        Dictionary<string, string> LastSent()
+        {
+            var d = new Dictionary<string, string>();
+            foreach (var part in (cfg.AdvLast ?? "").Split(';'))
             {
-                var o = await tv.GetSettings("other", "uhdDeepColorHDMI" + port);
-                if (o.TryGetValue("uhdDeepColorHDMI" + port, out var v)) vals["other.uhdDeepColorHDMI{n}"] = v?.ToString();
+                int i = part.LastIndexOf(':');
+                if (i > 0) d[part.Substring(0, i)] = part.Substring(i + 1);
             }
-            catch (Exception ex) { TvClient.DebugLog?.Invoke("Advanced (HDMI): " + ex.Message); }
-            Post(new { type = "adv", port, values = vals });
+            return d;
+        }
+
+        void RememberSent(string id, string value)
+        {
+            var d = LastSent();
+            d[id] = value;
+            cfg.AdvLast = string.Join(";", d.Select(kv => kv.Key + ":" + kv.Value));
+            cfg.Save();
         }
 
         async Task SetAdvanced(string cat, string key, string value, string label)
         {
             if (cat != "picture" && cat != "other") return;
             var port = await PcPort();
-            var realKey = key.Replace("{n}", port);
             object val = value;
             if (int.TryParse(value, out int n)) val = n;
             else if (value == "true" || value == "false") val = value == "true";
-            await tv.SetSettings(cat, TvClient.Obj(realKey, val));
-            Log("Advanced: " + cat + "." + realKey + " = " + value);
+            // "a|b" = send several keys one after another (the TV ignores keys it doesn't use)
+            foreach (var k in key.Split('|'))
+            {
+                var realKey = k.Replace("{n}", port);
+                try { await tv.SetSettings(cat, TvClient.Obj(realKey, val)); Log("Advanced: " + cat + "." + realKey + " = " + value); }
+                catch (Exception ex) { Log("Advanced: " + cat + "." + realKey + " failed: " + ex.Message); }
+            }
+            if (cat == "other") RememberSent(cat + "." + key, value);
             Post(new { type = "toast", text = "Sent to the TV: " + label });
             await Task.Delay(900);          // the TV applies workaround commands with a delay
             await LoadAdvanced();
+            if (cat == "other")
+            {
+                // game options (ALLM etc.) make the TV switch picture processing for a moment – read again once it has settled
+                await Task.Delay(3000);
+                await LoadAdvanced();
+            }
         }
     }
 }

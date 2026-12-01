@@ -20,6 +20,8 @@ namespace LgRemote
         public int DisplayOffAction;      // 0 nothing, 1 turn off the TV screen, 2 turn off the TV
         public string PcInput = "";       // "" = any input
         public string MyProfile = "";
+        public long UpdateCheck;          // ticks of the last update check
+        public string AdvLast = "";       // last values sent for options the TV won't report: "key:value;key:value"
         public string Lang = DefaultLang();
 
         // first start: follow the Windows display language
@@ -61,6 +63,8 @@ namespace LgRemote
                         case "offrestart": c.OffRestartRaw = v == "1"; break;
                         case "myprofile": c.MyProfile = v; break;
                         case "lang": c.Lang = v; break;
+                        case "advlast": c.AdvLast = v; break;
+                        case "updatecheck": long.TryParse(v, out c.UpdateCheck); break;
                     }
                 }
             }
@@ -78,7 +82,7 @@ namespace LgRemote
                 File.WriteAllLines(FilePath, new[] { "ip=" + Ip, "key=" + Key, "mac=" + Mac,
                     "autostart=" + B(AutoStart), "onstartup=" + B(OnStartup), "onwake=" + B(OnWake),
                     "offshutdown=" + B(OffShutdown), "offsleep=" + B(OffSleep),
-                    "displayoff=" + DisplayOffAction, "pcinput=" + PcInput, "wakeoninput=" + B(WakeOnInput), "offrestart=" + B(OffRestart), "myprofile=" + MyProfile, "lang=" + Lang });
+                    "displayoff=" + DisplayOffAction, "pcinput=" + PcInput, "wakeoninput=" + B(WakeOnInput), "offrestart=" + B(OffRestart), "myprofile=" + MyProfile, "lang=" + Lang, "advlast=" + AdvLast, "updatecheck=" + UpdateCheck });
             }
             catch { }
         }
@@ -317,8 +321,21 @@ namespace LgRemote
             finally { connecting = false; SchedulePush(); }
         }
 
+        string tvModel, tvFirmware;
+
         async Task LoadTvData()
         {
+            // model and firmware, shown under the connection status
+            try
+            {
+                var sys = await tv.Request("system/getSystemInfo", null, 3000);
+                var sw = await tv.Request("com.webos.service.update/getCurrentSWInformation", null, 3000);
+                tvModel = TvClient.Str(sys, "modelName");
+                var maj = TvClient.Str(sw, "major_ver"); var min = TvClient.Str(sw, "minor_ver");
+                tvFirmware = maj != null ? maj + (min != null ? "." + min : "") : null;
+                Log("TV: " + tvModel + ", firmware " + tvFirmware + ", " + TvClient.Str(sw, "product_name"));
+            }
+            catch (Exception ex) { Log("TV info: " + ex.Message); }
             try { var inp = await tv.GetInputs(); if (inp.Count > 0) SetInputs(inp); } catch { }
             try
             {
@@ -430,7 +447,11 @@ namespace LgRemote
             if (args.Length > 0 && args[0] == "--uninstall-service") { Environment.Exit(TvService.Uninstall() ? 0 : 1); }
             bool created;
             var mutex = new System.Threading.Mutex(true, "LgDaljinski_jedna_instanca", out created);   // name kept from older versions so old and new can't run at the same time
+            // after an update the old instance may still be closing – wait for it
+            if (!created && args.Contains("--updated"))
+                try { created = mutex.WaitOne(15000); } catch (System.Threading.AbandonedMutexException) { created = true; }
             if (!created) return;
+            Updater.CleanUp();
             MainForm.StartInTray = args.Contains("--tray");
             var ti = Array.IndexOf(args, "--tab");
             if (ti >= 0 && ti + 1 < args.Length) int.TryParse(args[ti + 1], out MainForm.StartTab);

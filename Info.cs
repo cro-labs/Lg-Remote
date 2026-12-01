@@ -326,7 +326,6 @@ namespace LgRemote
                 var app = await Try(() => tv.ForegroundApp());
                 var pic = await Try(() => tv.GetSettings("picture", "pictureMode", "energySaving", "hdrDynamicToneMapping", "truMotionMode", "peakBrightness", "dynamicContrast", "colorGamut", "eyeComfortMode"));
                 var snd = await Try(() => tv.GetSettings("sound", "soundOutput", "soundMode"));
-                var oth = await Try(() => tv.GetSettings("other", "uhdDeepColorHDMI1", "uhdDeepColorHDMI2", "uhdDeepColorHDMI3", "uhdDeepColorHDMI4"));
                 var net = await Try(() => tv.GetSettings("network", "deviceName"));
 
                 V("Model", TvClient.Str(sys, "modelName"));
@@ -350,7 +349,7 @@ namespace LgRemote
                     var lbl = PictureModes.Concat(HdrModes).Concat(DolbyModes).FirstOrDefault(x => x.id == mode).label;
                     V("Picture mode", lbl ?? mode);
                 }
-                if (port != null) { var dc = TvClient.Str(oth, "uhdDeepColorHDMI" + port); V("HDMI Deep Color (this input)", dc == "4k" || dc == "8k" ? "On (" + dc.ToUpper() + ")" : Fmt(dc), dc == null ? "" : dc == "off" ? "off" : "on"); }
+                // HDMI Deep Color isn't shown: on 2024/2025 models the readable key always says "off"
                 V("Dynamic tone mapping", Fmt(TvClient.Str(pic, "hdrDynamicToneMapping")));
                 V("Peak brightness", Fmt(TvClient.Str(pic, "peakBrightness")));
                 V("Dynamic contrast", Fmt(TvClient.Str(pic, "dynamicContrast")));

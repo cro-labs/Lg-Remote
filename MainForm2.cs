@@ -120,7 +120,7 @@ namespace LgRemote
             if (WindowState == FormWindowState.Minimized) return;
             if (webMode)
             {
-                float sc = DeviceDpi / 96f;
+                float sc = UiScale();
                 var waW = Screen.FromControl(this).WorkingArea;
                 var bd = Size - ClientSize;
                 MinimumSize = Size.Empty;
@@ -157,21 +157,22 @@ namespace LgRemote
 
         // ---------------- picture ----------------
 
+        // same names and order as the TV's “Select Mode” menu (webOS 25)
         static readonly (string id, string label)[] PictureModes =
         {
-            ("vivid", "Vivid"), ("normal", "Standard"), ("eco", "Eco / Auto power save"), ("cinema", "Cinema"),
-            ("sports", "Sports"), ("game", "Game (Game Optimizer)"), ("filmMaker", "Filmmaker"),
-            ("expert1", "ISF Expert (bright room)"), ("expert2", "ISF Expert (dark room)"), ("personalized", "Personal")
+            ("personalized", "Personalised Picture"), ("vivid", "Vivid"), ("normal", "Standard"), ("eco", "Auto Power Save"),
+            ("cinema", "Cinema"), ("sports", "Sports"), ("game", "Game Optimizer"), ("filmMaker", "Filmmaker Mode"),
+            ("expert1", "ISF Expert (bright room)"), ("expert2", "ISF Expert (dark room)")
         };
         static readonly (string id, string label)[] HdrModes =
         {
-            ("hdrVivid", "Vivid (HDR)"), ("hdrStandard", "Standard (HDR)"), ("hdrCinemaBright", "Cinema Home (HDR)"), ("hdrCinema", "Cinema (HDR)"),
-            ("hdrFilmMaker", "Filmmaker (HDR)"), ("hdrGame", "Game (HDR)"), ("hdrPersonalized", "Personal (HDR)")
+            ("hdrPersonalized", "Personalised Picture (HDR)"), ("hdrVivid", "Vivid (HDR)"), ("hdrStandard", "Standard (HDR)"), ("hdrEco", "Auto Power Save (HDR)"),
+            ("hdrCinemaBright", "Cinema Home (HDR)"), ("hdrCinema", "Cinema (HDR)"), ("hdrGame", "Game Optimizer (HDR)"), ("hdrFilmMaker", "Filmmaker Mode (HDR)")
         };
         static readonly (string id, string label)[] DolbyModes =
         {
-            ("dolbyHdrVivid", "Vivid (Dolby Vision)"), ("dolbyHdrStandard", "Standard (Dolby Vision)"), ("dolbyHdrCinemaBright", "Cinema Home (Dolby Vision)"),
-            ("dolbyHdrCinema", "Cinema (Dolby Vision)"), ("dolbyHdrGame", "Game (Dolby Vision)"), ("dolbyHdrPersonalized", "Personal (Dolby Vision)")
+            ("dolbyHdrPersonalized", "Personalised Picture (Dolby Vision)"), ("dolbyHdrVivid", "Vivid (Dolby Vision)"), ("dolbyHdrStandard", "Standard (Dolby Vision)"),
+            ("dolbyHdrCinemaBright", "Cinema Home (Dolby Vision)"), ("dolbyHdrCinema", "Cinema (Dolby Vision)"), ("dolbyHdrGame", "Game Optimizer (Dolby Vision)")
         };
         (string id, string label)[] currentModes = PictureModes;
 
@@ -781,7 +782,7 @@ namespace LgRemote
                 L("Izlaz", "Exit", "Beenden")
             };
             for (int i = 0; i < t.Length && i < menu.Items.Count; i++) if (t[i] != null) menu.Items[i].Text = t[i];
-            if (tray != null) tray.Text = L("LG TV daljinski", "LG TV Remote", "LG TV Fernbedienung");
+            if (tray != null) tray.Text = L("LG TV daljinski", "LG TV Remote", "LG TV Fernbedienung") + " " + AppInfo.Version;
         }
 
         void ShowWindow()
@@ -845,13 +846,23 @@ namespace LgRemote
             };
         }
 
+        const int WM_DPICHANGED = 0x02E0;
+        [DllImport("user32.dll")] static extern uint GetDpiForWindow(IntPtr hwnd);
+
+        /// <summary>Scale of the monitor the window is on (DeviceDpi only reports the primary monitor's DPI on .NET Framework).</summary>
+        float UiScale()
+        {
+            try { uint d = GetDpiForWindow(Handle); if (d > 0) return d / 96f; } catch { }
+            return DeviceDpi / 96f;
+        }
+
         protected override void WndProc(ref Message m)
         {
             if (m.Msg == WM_QUERYENDSESSION && (cfg.OffShutdown || cfg.OffRestart) && ((long)m.LParam & ENDSESSION_LOGOFF) == 0
                 && !TvService.IsInstalled()
                 && (IsRestart() ? cfg.OffRestart : cfg.OffShutdown))
             {
-                try { ShutdownBlockReasonCreate(Handle, "Gasim TV…"); } catch { }
+                try { ShutdownBlockReasonCreate(Handle, "Turning off the TV…"); } catch { }
                 BackgroundOff(false);
                 try { ShutdownBlockReasonDestroy(Handle); } catch { }
                 reallyExit = true;
@@ -868,6 +879,8 @@ namespace LgRemote
                 }
             }
             base.WndProc(ref m);
+            // moved to a monitor with a different scale: size the window again (keeps its position)
+            if (m.Msg == WM_DPICHANGED && webMode && sized) BeginInvoke((Action)(() => { ApplySize(); Post(new { type = "measure" }); }));
         }
 
         /// <summary>Restart or shutdown? Windows writes it to the event log (ID 1074) before it closes apps.</summary>

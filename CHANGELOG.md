@@ -1,0 +1,25 @@
+# Changelog
+
+## v1.02 – 2026-12-01
+
+### New
+- **Check for updates** – link under the version number; checks GitHub Releases once a day and updates with one click (downloads, replaces the exe, restarts).
+- **Version number** shown in the window, the tray tooltip and the exe properties.
+- **TV model and firmware** shown under the connection status.
+- **Gaming and HDMI** (Advanced tab) – all Game Optimizer options that can be changed over the network: VRR & G-Sync, Quick Frame Transport, 144Hz Mode, ALLM, AMD FreeSync Premium, Prevent Input Delay, Reduce Blue Light, Dark Room Mode, Menu Colour, Game Genre, Black / White Stabiliser, Game Contrast, Game Black Level, Game Sharpness, Game Colour Depth.
+- The TV doesn't let apps read these options, so the app **remembers the last value it sent** and shows it in italics / as an outlined button.
+- Picture modes now use the **same names and order as the TV menu** (Personalised Picture, Vivid, Standard, Auto Power Save, Cinema Home, Cinema, Game Optimizer, FILMMAKER MODE); added Auto Power Save (HDR).
+
+### Fixed
+- Window too narrow (cards stacked) when the TV and the main monitor use different Windows scaling; the window also re-sizes when moved to another monitor.
+- Advanced tab showed “–” for every picture setting – settings are now read one by one, so one unsupported key doesn't block the rest.
+- Game option buttons sent a remote-control key instead of the setting.
+- AMD FreeSync Premium didn't switch.
+- After changing ALLM the picture settings showed values of another mode – they are read again once the TV has settled.
+
+### Removed
+- HDMI Deep Color – on 2024/2025 models the setting has no effect (Game Optimizer turns Deep Colour on automatically).
+- QMS-VRR – not in the TV menu.
+
+## v1.0 – 2026-12-01
+- First public release.

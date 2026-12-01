@@ -16,7 +16,7 @@ namespace LgRemote
         object webUi;                 // WebUi (object on purpose: WebView2 types are loaded only when needed)
         bool webMode;
         List<(string id, string label)> inputsList = new List<(string, string)>();
-        bool infoBusy;
+        bool infoBusy, updateChecked;
 
         void StartWebUi()
         {
@@ -85,6 +85,9 @@ namespace LgRemote
             {
                 type = "state",
                 lang = cfg.Lang,
+                version = AppInfo.Version,
+                tvModel = tv != null && tv.Connected ? tvModel : null,
+                tvFirmware = tv != null && tv.Connected ? tvFirmware : null,
                 theme = new { dark = Theme.IsDark, accent = Hex(Theme.Accent) },
                 ip = txtIp.Text,
                 status = new { text = lblStatus.Text, color = Hex(lblStatus.ForeColor), connected = tv != null && tv.Connected },
@@ -129,7 +132,9 @@ namespace LgRemote
             {
                 switch (S("cmd"))
                 {
-                    case "ready": PushTheme(); PushState(); return;
+                    case "ready": PushTheme(); PushState(); if (!updateChecked) { updateChecked = true; _ = AutoCheckUpdate(); } return;
+                    case "checkUpdate": await CheckUpdate(false); return;
+                    case "installUpdate": await InstallUpdate(); return;
                     case "toTray":
                         Hide();
                         tray?.ShowBalloonTip(2000, "LG TV Remote", L("Program radi u pozadini. Dvoklik na ikonu ga otvara.", "Still running in the background. Double-click the icon to open.", "Läuft im Hintergrund weiter. Doppelklick auf das Symbol öffnet es."), ToolTipIcon.Info);
@@ -154,7 +159,7 @@ namespace LgRemote
                         {
                             var by = I("by");
                             if (by <= 0 || WindowState != FormWindowState.Normal) return;
-                            float sc = DeviceDpi / 96f;
+                            float sc = UiScale();
                             var wa = Screen.FromControl(this).WorkingArea;
                             int newH = Math.Min(Height + (int)Math.Ceiling(by * sc), wa.Height);
                             if (newH > Height)
