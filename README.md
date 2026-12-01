@@ -1,65 +1,68 @@
-# LG TV daljinski
+# LG TV Remote
 
-Windows program za upravljanje LG OLED televizorima (webOS) preko mreže – daljinski upravljač, postavke slike i zamjena za *LG TV Companion* (paljenje/gašenje TV-a zajedno s računalom).
+A Windows app for controlling LG OLED TVs (webOS) over the network: remote control, picture settings, and a replacement for *LG TV Companion* (turns the TV on and off together with the PC).
 
-Testirano na **LG OLED42C5**; trebalo bi raditi i na ostalim webOS modelima iz 2024./2025. (C4, G4, C5, G5).
+Tested on the **LG OLED42C5**. It should also work on other 2024/2025 webOS models (C4, G4, C5, G5).
 
-## Izgled
+## Screenshots
 
-![Daljinski](screenshots/remote.jpg)
+![Remote](screenshots/remote.jpg)
 
-| Slika | Napredno |
+| Picture | Advanced |
 |---|---|
-| ![Slika](screenshots/picture.jpg) | ![Napredno](screenshots/advanced.jpg) |
+| ![Picture](screenshots/picture.jpg) | ![Advanced](screenshots/advanced.jpg) |
 
-| Paljenje / gašenje | Informacije |
+| Power on / off | Information |
 |---|---|
-| ![Paljenje / gašenje](screenshots/power.jpg) | ![Informacije](screenshots/information.jpg) |
+| ![Power on / off](screenshots/power.jpg) | ![Information](screenshots/information.jpg) |
 
-## Mogućnosti
-- **Daljinski** – strelice, OK, Natrag, Početna, glasnoća, ulazi, paljenje/gašenje (Wake-on-LAN)
-- **Slika** – način slike, svjetlina, kontrast, temperatura boje, gama, gotovi profili (PC rad, Igre, Film/HDR, Noć) i vlastiti profil; automatski bira HDR/Dolby inačicu načina
-- **Napredno** – mapiranje tonova (HGIG), vršna svjetlina, TruMotion, gamut, smanjenje šuma…; HDMI Deep Color, Game Optimizer, ALLM, FreeSync, QMS-VRR
-- **Paljenje / gašenje** – upali TV pri pokretanju i buđenju računala, ugasi pri gašenju / restartu / spavanju (odvojeno), gašenje kad Windows ugasi zaslon, samo ako je TV na ulazu računala
-- **Servis** – radi i na zaslonu za prijavu, prije prijave korisnika
-- **Informacije** – rezolucija, Hz, HDR, dubina i format boje, G-Sync/VRR (NVIDIA) te stanje TV-a
-- Hrvatski / English / Deutsch, svijetla/tamna tema prema Windowsima
+## Features
+- **Remote** – arrows, OK, Back, Home, volume, inputs, power on/off (Wake-on-LAN)
+- **Picture** – picture mode, brightness, contrast, color temperature, gamma, quick profiles (PC work, Game, Movie/HDR, Night) and your own profile; automatically picks the HDR/Dolby variant of a mode
+- **Advanced** – dynamic tone mapping (HGIG), peak brightness, TruMotion, color gamut, noise reduction…; HDMI Deep Color, Game Optimizer, ALLM, FreeSync, QMS-VRR
+- **Power on / off** – turn the TV on when the PC starts or wakes, off when it shuts down / restarts / sleeps (separate options), off when Windows turns off the display, only if the TV is on the PC input
+- **Service** – also works on the sign-in screen, before anyone signs in
+- **Information** – resolution, refresh rate, HDR, color depth and format, G-Sync/VRR (NVIDIA) and TV status
+- Croatian / English / German, light/dark theme following Windows
 
-## Zahtjevi
-- Windows 10/11, .NET Framework 4.8 (već je u Windowsima)
-- Microsoft Edge WebView2 Runtime (već je u Windows 11; ako nedostaje, program se otvara u jednostavnom izgledu)
-- Na TV-u: **Općenito → Uređaji → Vanjski uređaji → Uključi putem Wi-Fi-ja / LAN-a**
+## Requirements
+- Windows 10/11 with .NET Framework 4.8 (already included in Windows)
+- Microsoft Edge WebView2 Runtime (included in Windows 11; without it the app falls back to a simple layout)
+- On the TV: **General → Devices → External Devices → Turn on via Wi-Fi / LAN**
 
-## Izrada (build)
-Potreban je [.NET SDK](https://dotnet.microsoft.com/download) (8 ili noviji) ili Visual Studio 2022.
+## Download
+Grab `LG_Daljinski.exe` from [Releases](../../releases) – a single file, no installer.
+
+## Building
+Requires the [.NET SDK](https://dotnet.microsoft.com/download) (8 or newer) or Visual Studio 2022.
 
 ```
 dotnet build -c Release
 ```
 
-Rezultat je jedna datoteka: `bin\Release\net48\LG_Daljinski.exe` (WebView2 DLL-ovi su ugrađeni u exe).
+The output is a single file: `bin\Release\net48\LG_Daljinski.exe` (the WebView2 DLLs are embedded in the exe).
 
-## Datoteke
-| Datoteka | Sadržaj |
+## Files
+| File | Contents |
 |---|---|
-| `TvClient.cs` | webOS SSAP klijent (WebSocket, upari, naredbe, Wake-on-LAN, traženje TV-a) |
-| `Manifest.cs` | manifest za uparivanje s TV-om |
-| `MainForm*.cs` | prozor, bridge prema HTML sučelju, postavke slike, paljenje/gašenje |
-| `TvService.cs` | Windows servis |
-| `Info.cs`, `Advanced.cs` | kartice Informacije i Napredno |
-| `WebUi.cs`, `web/index.html` | HTML/CSS sučelje u WebView2 |
-| `Theme.cs`, `UiKit.cs` | tema i rezervno WinForms sučelje |
+| `TvClient.cs` | webOS SSAP client (WebSocket, pairing, commands, Wake-on-LAN, TV discovery) |
+| `Manifest.cs` | pairing manifest |
+| `MainForm*.cs` | main window, bridge to the HTML UI, picture settings, power handling |
+| `TvService.cs` | Windows service |
+| `Info.cs`, `Advanced.cs` | Information and Advanced tabs |
+| `WebUi.cs`, `web/index.html` | HTML/CSS UI hosted in WebView2 |
+| `Theme.cs`, `UiKit.cs` | theme and fallback WinForms UI |
 
-Postavke se spremaju u `%APPDATA%\LG Daljinski\postavke.ini`, dnevnik u `dnevnik.txt` u istoj mapi.
+Settings are stored in `%APPDATA%\LG Daljinski\postavke.ini`, the log in `dnevnik.txt` in the same folder.
 
-## Napomene
-- Program nije digitalno potpisan pa ga Windows Defender ponekad označi kao sumnjiv (zbog autostarta, servisa i pretraživanja mreže). Rješenje: dodaj mapu programa u izuzeća.
-- Nije službeni LG program.
+## Notes
+- The app is not code-signed, so Windows Defender sometimes flags it as suspicious (because of autostart, the service and network scanning). Fix: add the app's folder to Defender exclusions.
+- This is not an official LG app.
 
-## Zahvale
-- [aiowebostv](https://github.com/home-assistant-libs/aiowebostv) – manifest za uparivanje
-- [bscpylgtv](https://github.com/chros73/bscpylgtv) – popis postavki i luna naredbi
-- [NVIDIA NVAPI](https://github.com/NVIDIA/nvapi) – G-Sync/VRR podaci
+## Credits
+- [aiowebostv](https://github.com/home-assistant-libs/aiowebostv) – pairing manifest
+- [bscpylgtv](https://github.com/chros73/bscpylgtv) – list of settings and luna commands
+- [NVIDIA NVAPI](https://github.com/NVIDIA/nvapi) – G-Sync/VRR info
 
 ---
 Made in Croatia 🇭🇷
