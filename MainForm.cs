@@ -8,17 +8,42 @@ using System.Windows.Forms;
 
 namespace LgRemote
 {
+    /// <summary>One TV the app knows about.</summary>
+    class TvEntry
+    {
+        public string Name = "", Ip = "", Key = "", Mac = "";
+        public string PcInput = "";       // "" = any input
+        public string Display = "";       // Windows display (device path) this TV is; "" = automatic
+        public bool Active = true;        // last known: enabled as a display in Windows (used by the service)
+        public string Label => !string.IsNullOrEmpty(Name) ? Name : !string.IsNullOrEmpty(Ip) ? Ip : "New TV";
+    }
+
     class Config
     {
         public static string Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "LG TV Remote");
         public static string FilePath = Path.Combine(Dir, "settings.ini");
         static readonly string OldFile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "LG Daljinski", "postavke.ini");
-        public string Ip = "", Key = "", Mac = "";
+        public List<TvEntry> Tvs = new List<TvEntry>();
+        public int CurrentTv;
+        public bool FollowDisplays;       // turn TVs on/off when they are enabled/disabled as a display in Windows
+        /// <summary>The TV selected in the app (remote, picture, …). Power on/off with the PC applies to all TVs.</summary>
+        public TvEntry Cur
+        {
+            get
+            {
+                if (Tvs.Count == 0) Tvs.Add(new TvEntry());
+                if (CurrentTv < 0 || CurrentTv >= Tvs.Count) CurrentTv = 0;
+                return Tvs[CurrentTv];
+            }
+        }
+        public string Ip { get => Cur.Ip; set => Cur.Ip = value; }
+        public string Key { get => Cur.Key; set => Cur.Key = value; }
+        public string Mac { get => Cur.Mac; set => Cur.Mac = value; }
+        public string PcInput { get => Cur.PcInput; set => Cur.PcInput = value; }
         public bool AutoStart, OnStartup, OnWake, OffShutdown, OffSleep, WakeOnInput = true;
         public bool? OffRestartRaw;
         public bool OffRestart { get => OffRestartRaw ?? OffShutdown; set => OffRestartRaw = value; }
         public int DisplayOffAction;      // 0 nothing, 1 turn off the TV screen, 2 turn off the TV
-        public string PcInput = "";       // "" = any input
         public string MyProfile = "";     // old single profile (taken over as “My profile”)
         public List<(string name, string data)> Profiles = new List<(string, string)>();   // user picture profiles: "key:value;key:value"
         public long UpdateCheck;          // ticks of the last update check
@@ -35,6 +60,7 @@ namespace LgRemote
         public static Config Load()
         {
             var c = new Config();
+            var legacy = new TvEntry();
             try
             {
                 // settings from older versions (%APPDATA%\LG Daljinski\postavke.ini) are taken over once
@@ -50,16 +76,26 @@ namespace LgRemote
                     var k = line.Substring(0, i).Trim(); var v = line.Substring(i + 1).Trim();
                     switch (k)
                     {
-                        case "ip": c.Ip = v; break;
-                        case "key": c.Key = v; break;
-                        case "mac": c.Mac = v; break;
+                        // single-TV settings from older versions
+                        case "ip": legacy.Ip = v; break;
+                        case "key": legacy.Key = v; break;
+                        case "mac": legacy.Mac = v; break;
+                        case "tv":
+                            {
+                                var f = v.Split('|');
+                                string F(int i) => i < f.Length ? f[i] : "";
+                                c.Tvs.Add(new TvEntry { Name = F(0), Ip = F(1), Key = F(2), Mac = F(3), PcInput = F(4), Display = F(5), Active = F(6) != "0" });
+                                break;
+                            }
+                        case "currenttv": int.TryParse(v, out c.CurrentTv); break;
+                        case "followdisplays": c.FollowDisplays = v == "1"; break;
                         case "autostart": c.AutoStart = v == "1"; break;
                         case "onstartup": c.OnStartup = v == "1"; break;
                         case "onwake": c.OnWake = v == "1"; break;
                         case "offshutdown": c.OffShutdown = v == "1"; break;
                         case "offsleep": c.OffSleep = v == "1"; break;
                         case "displayoff": int.TryParse(v, out c.DisplayOffAction); break;
-                        case "pcinput": c.PcInput = v; break;
+                        case "pcinput": legacy.PcInput = v; break;
                         case "wakeoninput": c.WakeOnInput = v != "0"; break;
                         case "offrestart": c.OffRestartRaw = v == "1"; break;
                         case "myprofile": c.MyProfile = v; break;
@@ -76,6 +112,7 @@ namespace LgRemote
                 }
             }
             catch { }
+            if (c.Tvs.Count == 0 && (legacy.Ip != "" || legacy.PcInput != "")) c.Tvs.Add(legacy);
             if (c.Profiles.Count == 0 && !string.IsNullOrEmpty(c.MyProfile)) c.Profiles.Add(("My profile", c.MyProfile));
             c.MyProfile = "";
             return c;
@@ -88,10 +125,13 @@ namespace LgRemote
             try
             {
                 Directory.CreateDirectory(Dir);
-                var lines = new List<string> { "ip=" + Ip, "key=" + Key, "mac=" + Mac,
+                var lines = new List<string> { "currenttv=" + CurrentTv, "followdisplays=" + B(FollowDisplays),
                     "autostart=" + B(AutoStart), "onstartup=" + B(OnStartup), "onwake=" + B(OnWake),
                     "offshutdown=" + B(OffShutdown), "offsleep=" + B(OffSleep),
-                    "displayoff=" + DisplayOffAction, "pcinput=" + PcInput, "wakeoninput=" + B(WakeOnInput), "offrestart=" + B(OffRestart), "lang=" + Lang, "advlast=" + AdvLast, "updatecheck=" + UpdateCheck };
+                    "displayoff=" + DisplayOffAction, "wakeoninput=" + B(WakeOnInput), "offrestart=" + B(OffRestart), "lang=" + Lang, "advlast=" + AdvLast, "updatecheck=" + UpdateCheck };
+                string Clean(string x) => (x ?? "").Replace("|", "/").Replace("\r", "").Replace("\n", "");
+                foreach (var t in Tvs)
+                    if (t.Ip != "" || Tvs.Count == 1) lines.Add("tv=" + string.Join("|", Clean(t.Name), Clean(t.Ip), Clean(t.Key), Clean(t.Mac), Clean(t.PcInput), Clean(t.Display), t.Active ? "1" : "0"));
                 foreach (var p in Profiles) lines.Add("profile=" + p.name.Replace("|", "/") + "|" + p.data);
                 File.WriteAllLines(FilePath, lines);
             }
@@ -230,9 +270,11 @@ namespace LgRemote
             {
                 ActiveControl = null;
                 if (StartInTray) Hide();
-                if (!string.IsNullOrEmpty(cfg.Ip))
+                await CheckTopology(false);   // remember which TVs are enabled as displays (no action)
+                if (!string.IsNullOrEmpty(cfg.Ip) || KnownTvs.Any())
                 {
-                    if (StartInTray && cfg.OnStartup) await PowerOn(); else await Connect(false);
+                    if (StartInTray && cfg.OnStartup) await PowerOnAll();
+                    if ((tv == null || !tv.Connected) && !string.IsNullOrEmpty(cfg.Ip)) await Connect(false);
                 }
             };
             KeyDown += OnKey;
@@ -307,7 +349,15 @@ namespace LgRemote
             SetStatus("Connecting…", Theme.Muted);
             try
             {
-                if (ip != cfg.Ip) cfg.Key = "";   // different TV, pair again
+                // an IP of another known TV: switch to it instead of overwriting the selected one
+                int known = cfg.Tvs.FindIndex(t => t.Ip == ip);
+                if (known >= 0 && known != cfg.CurrentTv)
+                {
+                    var leaving = cfg.Cur; var target = cfg.Tvs[known];
+                    if (string.IsNullOrEmpty(leaving.Ip)) cfg.Tvs.Remove(leaving);
+                    cfg.CurrentTv = cfg.Tvs.IndexOf(target);
+                }
+                if (ip != cfg.Ip) { cfg.Key = ""; cfg.Cur.Name = ""; }   // different TV, pair again
                 tv?.Dispose();
                 tv = new TvClient();
                 tv.Disconnected += () => BeginInvoke((Action)(() => SetStatus("Connection lost (TV off?)", Theme.Muted)));
@@ -377,6 +427,13 @@ namespace LgRemote
                     }
                 }
                 catch (Exception ex) { errors.Add("http getSystemInfo: " + ex.Message); }
+            }
+            // name the TV after its model (with the IP if two have the same model)
+            if (string.IsNullOrEmpty(cfg.Cur.Name) && tvModel != null)
+            {
+                var name = tvModel.Split('.')[0];
+                if (cfg.Tvs.Any(t => t != cfg.Cur && t.Name == name)) name += " (" + cfg.Ip + ")";
+                cfg.Cur.Name = name; cfg.Save(); SchedulePush();
             }
             Log("TV: " + (tvModel ?? "?") + ", firmware " + (tvFirmware ?? "?") + ", " + (tvWebOs ?? "?")
                 + (tvFirmware == null || tvModel == null ? "  (" + string.Join("; ", errors) + ")" : ""));

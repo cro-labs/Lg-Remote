@@ -158,6 +158,7 @@ input[type=range].temp::-webkit-slider-runnable-track{background:linear-gradient
 .preset.save{font-weight:400;color:var(--muted)}
 .preset .del{margin-left:4px;font-size:10px;color:var(--muted);opacity:0;padding:0 2px;border-radius:4px}
 .preset:hover .del{opacity:1}.preset .del:hover{color:#fff;background:#c42b1c}
+.tvrow{display:flex;gap:6px;margin-bottom:8px}.tvrow select{flex:1;min-width:0}
 .newprof{display:flex;gap:6px;margin-top:8px}.newprof input{flex:1;min-width:0}
 .preset.save .ico{color:var(--muted)}
 /* description as a tooltip on hover */
@@ -207,6 +208,10 @@ dialog .tv{display:block;width:100%;text-align:left;margin-top:8px}
     <button data-l="hr">HR</button><button data-l="en">EN</button><button data-l="de">DE</button>
   </div>
   <div class="conn">
+    <div class="tvrow" id="tvRow" style="display:none">
+      <select id="tvSel" title="Selected TV (remote, picture, advanced, information)"></select>
+      <button id="tvDel" class="sq" title="Remove this TV">✕</button>
+    </div>
     <div id="statusText"><span class="dot" id="dot"></span><span id="statusMsg">Not connected</span></div>
     <div id="tvInfo" class="sub" style="margin:2px 0 0 14px;display:none"></div>
     <div class="iprow">
@@ -367,6 +372,8 @@ dialog .tv{display:block;width:100%;text-align:left;margin-top:8px}
         <select data-c="pcInput"><option value="">Any input (always turn off)</option><option value="HDMI_1">HDMI 1</option><option value="HDMI_2">HDMI 2</option><option value="HDMI_3">HDMI 3</option><option value="HDMI_4">HDMI 4</option></select></div>
       <div class="opt"><div class="t">Turn the TV screen on with mouse or keyboard<small>After “Screen off”.</small></div><label class="switch"><input type="checkbox" data-c="wakeOnInput"><span></span></label></div>
       <div class="opt"><div class="t">Start with Windows<small>Hidden in the tray next to the clock.</small></div><label class="switch"><input type="checkbox" data-c="autoStart"><span></span></label></div>
+      <div class="opt"><div class="t">Follow Windows display settings<small>A TV disabled as a display (Win+P, Display settings) isn't turned on with the PC; enabling or disabling it turns the TV on or off.</small></div><label class="switch"><input type="checkbox" data-c="followDisplays"><span></span></label></div>
+      <div id="tvDispBox"></div>
     </div>
     <div class="card wide">
       <h2><i class="ico">&#xE912;</i>Service</h2>
@@ -604,6 +611,13 @@ const I18N = {
   "Game Genre": ["Žanr igre", "Spielgenre"],
   "New profile": ["Novi profil", "Neues Profil"], "Profile name": ["Naziv profila", "Profilname"], "Delete": ["Obriši", "Löschen"],
   "Reads the current picture settings from the TV and saves them as a new profile (same name = overwrite).": ["Pročita trenutne postavke slike s TV-a i spremi ih kao novi profil (isto ime = zamjena).", "Liest die aktuellen Bildeinstellungen vom TV und speichert sie als neues Profil (gleicher Name = überschreiben)."],
+  "+ Add TV": ["+ Dodaj TV", "+ TV hinzufügen"], "Remove this TV": ["Ukloni ovaj TV", "Diesen TV entfernen"], "New TV": ["Novi TV", "Neuer TV"],
+  "Selected TV (remote, picture, advanced, information)": ["Odabrani TV (daljinski, slika, napredno, informacije)", "Ausgewählter TV (Fernbedienung, Bild, Erweitert, Informationen)"],
+  "Follow Windows display settings": ["Prati postavke zaslona u Windowsima", "Windows-Anzeigeeinstellungen folgen"],
+  "A TV disabled as a display (Win+P, Display settings) isn't turned on with the PC; enabling or disabling it turns the TV on or off.": ["TV koji je isključen kao zaslon (Win+P, Postavke zaslona) ne pali se s računalom; uključivanje ili isključivanje zaslona pali ili gasi TV.", "Ein als Anzeige deaktivierter TV (Win+P, Anzeigeeinstellungen) wird nicht mit dem PC eingeschaltet; Aktivieren oder Deaktivieren schaltet den TV ein oder aus."],
+  "Windows display": ["Zaslon u Windowsima", "Windows-Anzeige"], "Automatic (LG TV)": ["Automatski (LG TV)", "Automatisch (LG TV)"],
+  "Enter the new TV's IP address or click Find": ["Upiši IP adresu novog TV-a ili klikni Pronađi", "IP-Adresse des neuen TVs eingeben oder Suchen klicken"],
+  "Turning the TVs on…": ["Palim TV-e…", "Schalte die TVs ein…"],
   "Check for updates": ["Provjeri ažuriranja", "Nach Updates suchen"], "Checking…": ["Provjeravam…", "Prüfe…"],
   "You have the latest version": ["Imaš najnoviju verziju", "Du hast die neueste Version"], "Downloading…": ["Preuzimam…", "Lade herunter…"],
   "Update check failed": ["Provjera nije uspjela", "Prüfung fehlgeschlagen"],
@@ -632,6 +646,8 @@ const I18N_RX = [
   [/^Delete profile “(.+)”\?$/, ["Obrisati profil „$1”?", "Profil „$1“ löschen?"]],
   [/^Profile “(.+)” saved \((\d+) settings\)\.$/, ["Profil „$1” spremljen ($2 postavki).", "Profil „$1“ gespeichert ($2 Einstellungen)."]],
   [/^Profile “(.+)” deleted\.$/, ["Profil „$1” obrisan.", "Profil „$1“ gelöscht."]],
+  [/^Remove “(.+)” from the app\?$/, ["Ukloniti „$1” iz programa?", "„$1“ aus der App entfernen?"]],
+  [/^(.+) \(disabled\)$/, ["$1 (isključen)", "$1 (deaktiviert)"]],
   [/^Update to v(.+)$/, ["Ažuriraj na v$1", "Auf v$1 aktualisieren"]],
   [/^Updated (.+)$/, ["Osvježeno $1", "Aktualisiert $1"]],
   [/^On \((.+)\)$/, ["Uključeno ($1)", "Ein ($1)"]],
@@ -850,9 +866,34 @@ $$('[data-c]').forEach(el => el.onchange = () => { dirty = true; $('#saveMsg').t
 $('#btnSave').onclick = () => {
   const o = {};
   $$('[data-c]').forEach(el => o[el.dataset.c] = el.type === 'checkbox' ? el.checked : el.value);
+  o.tvDisplays = (S.tvs || []).map((t, i) => { const el = $('#tvDispBox [data-tvdisp="' + i + '"]'); return el ? el.value : t.display; });
   dirty = false; send('saveComp', { cfg: o });
 };
-$('#btnCancel').onclick = () => { dirty = false; applyComp(comp); $('#saveMsg').textContent = ''; };
+$('#btnCancel').onclick = () => { dirty = false; applyComp(comp); renderTvDisplays(S, true); $('#saveMsg').textContent = ''; };
+$('#tvSel').onchange = e => { const v = e.target.value; if (v === 'add') send('addTv'); else send('selectTv', { index: +v }); };
+$('#tvDel').onclick = () => { const t = (S.tvs || [])[S.currentTv]; if (t && confirm(trText('Remove “' + t.name + '” from the app?'))) send('removeTv'); };
+// TV selector in the connection box
+function renderTvs(s) {
+  const tvs = s.tvs || [];
+  const known = tvs.filter(t => t.ip).length;
+  $('#tvRow').style.display = known >= 1 ? 'flex' : 'none';
+  const h = tvs.map((t, i) => `<option value="${i}">${esc(t.name)}</option>`).join('') + `<option value="add">+ Add TV</option>`;
+  if ($('#tvSel').dataset.h !== h) { $('#tvSel').innerHTML = h; $('#tvSel').dataset.h = h; }
+  $('#tvSel').value = String(s.currentTv);
+  $('#tvDel').style.display = known >= 2 || (tvs[s.currentTv] && !tvs[s.currentTv].ip) ? '' : 'none';
+}
+// which Windows display is which TV (only needed with several displays / TVs)
+function renderTvDisplays(s, force) {
+  const tvs = (s.tvs || []).filter(t => t.ip), ds = s.displays || [];
+  if (tvs.length === 0 || (tvs.length < 2 && ds.length < 2)) { $('#tvDispBox').innerHTML = ''; return; }
+  const opts = `<option value="">Automatic (LG TV)</option>` + ds.map(d => `<option value="${esc(d.path)}">${esc(d.name)}${d.active ? '' : ' (disabled)'}</option>`).join('');
+  const h = (s.tvs || []).map((t, i) => t.ip ? `<div class="opt"><div class="t">${esc(t.name)}<small>Windows display</small></div><select data-tvdisp="${i}">${opts}</select></div>` : '').join('');
+  if (force || $('#tvDispBox').dataset.h !== h) {
+    if (dirty && !force) return;
+    $('#tvDispBox').innerHTML = h; $('#tvDispBox').dataset.h = h;
+    (s.tvs || []).forEach((t, i) => { const el = $('#tvDispBox [data-tvdisp="' + i + '"]'); if (el) { el.value = t.display || ''; el.onchange = () => { dirty = true; $('#saveMsg').textContent = 'Changes not saved'; $('#saveMsg').style.color = '#d97706'; }; } });
+  }
+}
 $('#btnSvc').onclick = () => send('toggleService');
 function applyComp(c) { $$('[data-c]').forEach(el => { const v = c[el.dataset.c]; if (el.type === 'checkbox') el.checked = !!v; else el.value = v ?? ''; }); }
 
@@ -961,6 +1002,7 @@ function applyState(s) {
   fillSelect($('#gamma'), p.gammas, p.gamma); fillSelect($('#energy'), p.energies, p.energy);
   // power
   comp = s.comp; if (!dirty) applyComp(comp);
+  renderTvs(s); renderTvDisplays(s);
   if (!window._measured) { window._measured = true; window._autoFit = true; setTimeout(measure, 150); setTimeout(() => window._autoFit = false, 3000); }
   $('#svcState').textContent = s.service ? 'Service: ' + s.service : 'Not installed';
   $('#svcState').classList.toggle('ok', s.service === 'running');

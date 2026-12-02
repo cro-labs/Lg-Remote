@@ -112,8 +112,11 @@ namespace LgRemote
                 {
                     autoStart = cfg.AutoStart, wakeOnInput = cfg.WakeOnInput, onStartup = cfg.OnStartup, onWake = cfg.OnWake,
                     offShutdown = cfg.OffShutdown, offRestart = cfg.OffRestart, offSleep = cfg.OffSleep,
-                    displayOff = cfg.DisplayOffAction.ToString(), pcInput = cfg.PcInput
+                    displayOff = cfg.DisplayOffAction.ToString(), pcInput = cfg.PcInput, followDisplays = cfg.FollowDisplays
                 },
+                tvs = cfg.Tvs.Select(t => new { name = t.Label, ip = t.Ip, display = t.Display }).ToList(),
+                currentTv = cfg.CurrentTv,
+                displays = PcDisplay.ListDisplays().Select(d => new { path = d.Path, name = d.Name, active = d.Active }).ToList(),
                 service = TvService.Status()
             });
         }
@@ -231,11 +234,17 @@ namespace LgRemote
                                 chkOffShut.Checked = B("offShutdown"); chkOffRestart.Checked = B("offRestart"); chkOffSleep.Checked = B("offSleep");
                                 cmbDisp.SelectedIndex = int.TryParse(T("displayOff"), out int d) ? Math.Max(0, Math.Min(2, d)) : 0;
                                 cmbIn.SelectedIndex = Math.Max(0, Array.IndexOf(InputIds, T("pcInput")));
+                                cfg.FollowDisplays = B("followDisplays");
+                                if (c.TryGetValue("tvDisplays", out var td) && td is System.Collections.ArrayList al)
+                                    for (int i = 0; i < al.Count && i < cfg.Tvs.Count; i++) cfg.Tvs[i].Display = al[i]?.ToString() ?? "";
                                 SaveCompanion();
                             }
                             break;
                         }
                     case "toggleService": await ToggleService(); break;
+                    case "selectTv": await SelectTv(Convert.ToInt32(m["index"])); break;
+                    case "addTv": AddTv(); break;
+                    case "removeTv": RemoveTv(); break;
                 }
             }
             catch (Exception ex) { SetStatus("Error: " + ex.Message, Red); }

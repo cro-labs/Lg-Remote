@@ -769,9 +769,9 @@ namespace LgRemote
         void BuildTray()
         {
             var menu = new ContextMenuStrip();
-            menu.Items.Add("Otvori", null, (s, e) => ShowWindow());
+            menu.Items.Add("Open", null, (s, e) => ShowWindow());
             menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add("Upali TV", null, async (s, e) => await PowerOn());
+            menu.Items.Add("Turn on the TV", null, async (s, e) => await PowerOn());
             menu.Items.Add("Turn off the TV", null, async (s, e) => await Do(() => tv.Request("system/turnOff")));
             menu.Items.Add("Turn off the TV screen", null, async (s, e) => await Do(ScreenOffManual));
             menu.Items.Add("Turn on the TV screen", null, async (s, e) => await Do(() => tv.SetScreen(true)));
@@ -806,7 +806,7 @@ namespace LgRemote
             var t = new[]
             {
                 L("Otvori", "Open", "Öffnen"), null, L("Upali TV", "Turn TV on", "TV einschalten"), L("Ugasi TV", "Turn TV off", "TV ausschalten"),
-                L("Turn off the TV screen", "TV screen off", "TV-Bildschirm aus"), L("Turn on the TV screen", "TV screen on", "TV-Bildschirm an"), null,
+                L("Isključi ekran TV-a", "TV screen off", "TV-Bildschirm aus"), L("Uključi ekran TV-a", "TV screen on", "TV-Bildschirm an"), null,
                 L("Izlaz", "Exit", "Beenden")
             };
             for (int i = 0; i < t.Length && i < menu.Items.Count; i++) if (t[i] != null) menu.Items[i].Text = t[i];
@@ -870,7 +870,7 @@ namespace LgRemote
             {
                 if (e.Mode == PowerModes.Suspend && cfg.OffSleep && !TvService.IsInstalled()) BackgroundOff(false);   // otherwise the service does it
                 else if (e.Mode == PowerModes.Resume && cfg.OnWake)
-                    BeginInvoke((Action)(async () => { await Task.Delay(4000); await PowerOn(); }));
+                    BeginInvoke((Action)(async () => { await Task.Delay(4000); await PowerOnAll(); }));
             };
         }
 
@@ -906,6 +906,7 @@ namespace LgRemote
                     else OnDisplayState(state);
                 }
             }
+            else if (m.Msg == WM_DISPLAYCHANGE) TopologyChanged();
             base.WndProc(ref m);
             // moved to a monitor with a different scale: size the window again (keeps its position)
             if (m.Msg == WM_DPICHANGED && webMode && sized) BeginInvoke((Action)(() => { ApplySize(); Post(new { type = "measure" }); }));
@@ -949,17 +950,24 @@ namespace LgRemote
                 if (cfg.DisplayOffAction == 0) return;
                 if (state == 0)
                 {
-                    if (cfg.DisplayOffAction == 1) await Do(async () => { if (await OnPcInput()) await tv.SetScreen(false); });
-                    else await Do(async () => { if (await OnPcInput()) await tv.Request("system/turnOff"); });
+                    if (cfg.DisplayOffAction == 1) await ForAllTvs(c => c.SetScreen(false), true);
+                    else await ForAllTvs(c => c.Request("system/turnOff"), true);
                 }
                 else if (state == 1)
                 {
                     if (cfg.DisplayOffAction == 1)
                     {
-                        if (tv != null && tv.Connected) await Do(() => tv.SetScreen(true));
-                        else await PowerOn();
+                        // screen back on; a TV that has gone to standby in the meantime is turned on
+                        var list = PcDisplay.ListDisplays();
+                        await Task.WhenAll(KnownTvs.Where(t => InUse(t, list)).ToList().Select(t => Task.Run(async () =>
+                        {
+                            bool ok = false;
+                            await OnTv(t, async c => { await c.SetScreen(true); ok = true; }, false);
+                            if (!ok && !string.IsNullOrEmpty(t.Mac)) await TvClient.EnsureOn(t.Ip, t.Key, t.Mac.Split(','), 30, x => Log(t.Label + ": " + x));
+                        })));
+                        if (tv == null || !tv.Connected) await Connect(false);
                     }
-                    else await PowerOn();
+                    else await PowerOnAll();
                 }
             }
             catch { }
@@ -976,28 +984,12 @@ namespace LgRemote
             catch { return true; }
         }
 
-        /// <summary>synchronous turn-off (PC shutdown/sleep) – no UI, at most ~4 s</summary>
+        /// <summary>synchronous turn-off of all TVs in use (PC shutdown/sleep) – no UI, at most ~4 s</summary>
         void BackgroundOff(bool screenOnly)
         {
-            var ip = cfg.Ip; var key = cfg.Key; var pcInput = cfg.PcInput; var current = tv;
             try
             {
-                Task.Run(async () =>
-                {
-                    var c = current;
-                    if (c == null || !c.Connected)
-                    {
-                        c = new TvClient();
-                        await c.ConnectAsync(ip, key, null);
-                    }
-                    if (!string.IsNullOrEmpty(pcInput))
-                    {
-                        var app = "";
-                        try { app = await c.ForegroundApp(); } catch { }
-                        if (app.Length > 0 && !app.EndsWith("." + pcInput.Replace("_", "").ToLowerInvariant(), StringComparison.OrdinalIgnoreCase)) return;
-                    }
-                    if (screenOnly) await c.SetScreen(false); else await c.Request("system/turnOff", null, 3000);
-                }).Wait(4000);
+                Task.Run(() => ForAllTvs(c => screenOnly ? c.SetScreen(false) : (Task)c.Request("system/turnOff", null, 3000), true)).Wait(4000);
             }
             catch { }
         }

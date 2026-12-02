@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -70,17 +71,25 @@ namespace LgRemote
             return true;
         }
 
-        /// <summary>sends Wake-on-LAN until the TV responds (the network comes up slowly at boot)</summary>
+        /// <summary>TVs the service handles: all paired ones; with “follow displays” only those last enabled as a display in Windows.</summary>
+        static List<TvEntry> ServiceTvs(Config cfg) =>
+            cfg.Tvs.Where(t => !string.IsNullOrEmpty(t.Ip) && !string.IsNullOrEmpty(t.Key) && (!cfg.FollowDisplays || t.Active)).ToList();
+
+        /// <summary>sends Wake-on-LAN until the TVs respond (the network comes up slowly at boot)</summary>
         void WakeLoop(Config cfg, int seconds)
         {
-            if (string.IsNullOrEmpty(cfg.Mac)) { MainForm.Log("Service: TV MAC address unknown"); return; }
             startup?.Cancel();
             startup = new CancellationTokenSource();
             var ct = startup.Token;
-            Task.Run(async () =>
+            foreach (var t in ServiceTvs(cfg))
             {
-                await TvClient.EnsureOn(cfg.Ip, cfg.Key, cfg.Mac.Split(','), seconds, t => MainForm.Log("Service: " + t), ct);
-            });
+                if (string.IsNullOrEmpty(t.Mac)) { MainForm.Log($"Service: {t.Label}: MAC address unknown"); continue; }
+                var tvEntry = t;
+                Task.Run(async () =>
+                {
+                    await TvClient.EnsureOn(tvEntry.Ip, tvEntry.Key, tvEntry.Mac.Split(','), seconds, x => MainForm.Log($"Service: {tvEntry.Label}: {x}"), ct);
+                });
+            }
         }
 
         static async Task<bool> PortOpen(string ip)
@@ -100,28 +109,33 @@ namespace LgRemote
 
         static void TurnOff(Config cfg, int timeoutMs)
         {
-            if (string.IsNullOrEmpty(cfg.Ip) || string.IsNullOrEmpty(cfg.Key)) return;
+            var tvs = ServiceTvs(cfg);
+            if (tvs.Count == 0) return;
             try
             {
-                var ok = Task.Run(async () =>
+                var ok = Task.WhenAll(tvs.Select(t => Task.Run(async () =>
                 {
-                    using (var c = new TvClient())
+                    try
                     {
-                        await c.ConnectAsync(cfg.Ip, cfg.Key, null);
-                        if (!string.IsNullOrEmpty(cfg.PcInput))
+                        using (var c = new TvClient())
                         {
-                            var app = "";
-                            try { app = await c.ForegroundApp(); } catch { }
-                            if (app.Length > 0 && !app.EndsWith("." + cfg.PcInput.Replace("_", "").ToLowerInvariant(), StringComparison.OrdinalIgnoreCase))
+                            await c.ConnectAsync(t.Ip, t.Key, null);
+                            if (!string.IsNullOrEmpty(t.PcInput))
                             {
-                                MainForm.Log($"Service: TV is on another input ({app}), not turning it off");
-                                return;
+                                var app = "";
+                                try { app = await c.ForegroundApp(); } catch { }
+                                if (app.Length > 0 && !app.EndsWith("." + t.PcInput.Replace("_", "").ToLowerInvariant(), StringComparison.OrdinalIgnoreCase))
+                                {
+                                    MainForm.Log($"Service: {t.Label} is on another input ({app}), not turning it off");
+                                    return;
+                                }
                             }
+                            await c.Request("system/turnOff", null, 3000);
+                            MainForm.Log($"Service: {t.Label} turned off");
                         }
-                        await c.Request("system/turnOff", null, 3000);
-                        MainForm.Log("Service: TV turned off");
                     }
-                }).Wait(timeoutMs);
+                    catch (Exception ex) { MainForm.Log($"Service: {t.Label}: turn-off failed – " + (ex.InnerException ?? ex).Message); }
+                }))).Wait(timeoutMs);
                 if (!ok) MainForm.Log("Service: TV turn-off didn't finish in time");
             }
             catch (Exception ex) { MainForm.Log("Service: turn-off failed – " + (ex.InnerException ?? ex).Message); }

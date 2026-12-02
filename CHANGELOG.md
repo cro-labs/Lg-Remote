@@ -1,10 +1,17 @@
 # Changelog
 
+## v1.05 – 2026-12-02
+
+### New
+- **Several TVs** – add more TVs in the connection box (“+ Add TV”) and switch between them. The remote, picture, advanced and information tabs work with the selected TV; turning on/off with the PC (and the service) handles all TVs, each with its own “PC input” check.
+- **Follow Windows display settings** (Power on / off tab) – a TV that is disabled as a display in Windows (Win+P, Display settings) isn't turned on with the PC, and enabling or disabling it turns the TV on or off. With several displays you can choose which Windows display each TV is.
+
 ## v1.04 – 2026-12-01
 
 ### Fixed
 - TV model wasn't shown under the connection status on newer firmware (the TV refuses the firmware request with “401 insufficient permissions”, which also blocked the model). Firmware is shown when the TV allows it.
 - Information tab didn't show picture mode, HDR signal and other picture info when the TV refused a single setting (e.g. TruMotion in Game mode) – settings are now read one by one.
+- Sound mode “movie” is now shown as “Cinema”.
 
 ## v1.03 – 2026-12-01
 

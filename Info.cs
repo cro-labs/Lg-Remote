@@ -102,6 +102,52 @@ namespace LgRemote
             return r;
         }
 
+        public class Disp { public string Path, Name; public bool Active; }
+
+        /// <summary>All connected displays (also the ones disabled in Windows), one entry per monitor.</summary>
+        public static List<Disp> ListDisplays()
+        {
+            var res = new List<Disp>();
+            try
+            {
+                // QDC_ALL_PATHS = 1: also paths that aren't in use
+                if (GetDisplayConfigBufferSizes(1, out uint np, out uint nm) != 0) return res;
+                IntPtr paths = Marshal.AllocHGlobal((int)(np * PATH)), modes = Marshal.AllocHGlobal((int)(nm * MODE));
+                try
+                {
+                    if (QueryDisplayConfig(1, ref np, paths, ref nm, modes, IntPtr.Zero) != 0) return res;
+                    for (int i = 0; i < np; i++)
+                    {
+                        IntPtr p = paths + i * PATH;
+                        bool available = Marshal.ReadInt32(p, 60) != 0;      // targetAvailable: a monitor is plugged in
+                        if (!available) continue;
+                        bool active = (Marshal.ReadInt32(p, 68) & 1) != 0;   // DISPLAYCONFIG_PATH_ACTIVE
+                        string name = TargetName(p, out _), devPath = TargetPath(p);
+                        if (string.IsNullOrEmpty(devPath)) continue;
+                        var d = res.FirstOrDefault(x => x.Path == devPath);
+                        if (d == null) res.Add(new Disp { Path = devPath, Name = string.IsNullOrEmpty(name) ? "Display" : name, Active = active });
+                        else d.Active |= active;
+                    }
+                }
+                finally { Marshal.FreeHGlobal(paths); Marshal.FreeHGlobal(modes); }
+            }
+            catch { }
+            // same names (two identical TVs) get a number
+            foreach (var g in res.GroupBy(d => d.Name).Where(g => g.Count() > 1))
+            {
+                int n = 1;
+                foreach (var d in g) d.Name += " #" + n++;
+            }
+            return res;
+        }
+
+        static string TargetPath(IntPtr path)
+        {
+            IntPtr b = Packet(path, 2, 420, true);
+            try { return DisplayConfigGetDeviceInfo(b) == 0 ? Marshal.PtrToStringUni(b + 164) : null; }
+            finally { Marshal.FreeHGlobal(b); }
+        }
+
         static IntPtr Packet(IntPtr path, int type, int size, bool target)
         {
             IntPtr b = Marshal.AllocHGlobal(size);
