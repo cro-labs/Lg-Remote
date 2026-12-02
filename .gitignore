@@ -7,3 +7,5 @@ obj/
 *.zip
 postavke.ini
 dnevnik.txt
+settings.ini
+log.txt
