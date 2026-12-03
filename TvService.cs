@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Reflection;
+using System.Runtime.InteropServices;
 using System.ServiceProcess;
 using System.Threading;
 using System.Threading.Tasks;
@@ -44,6 +46,118 @@ namespace LgRemote
             MainForm.Log("Service started");
             var cfg = Cfg();
             if (cfg.OnStartup) WakeLoop(cfg, 90);
+            WatchDisplay();
+        }
+
+        // ---------- display off/on on the sign-in screen ----------
+        // The app handles “When Windows turns off the display” while someone is signed in. On the sign-in screen
+        // (e.g. after a restart) only the service runs, so it listens for the console display state itself.
+
+        delegate int HandlerEx(int control, int eventType, IntPtr eventData, IntPtr context);
+        [DllImport("advapi32.dll", CharSet = CharSet.Unicode)] static extern IntPtr RegisterServiceCtrlHandlerEx(string name, HandlerEx handler, IntPtr context);
+        [DllImport("user32.dll")] static extern IntPtr RegisterPowerSettingNotification(IntPtr recipient, ref Guid setting, int flags);
+        [DllImport("kernel32.dll")] static extern uint WTSGetActiveConsoleSessionId();
+        [DllImport("wtsapi32.dll", CharSet = CharSet.Unicode)] static extern bool WTSQuerySessionInformation(IntPtr server, uint session, int infoClass, out IntPtr buffer, out int bytes);
+        [DllImport("wtsapi32.dll")] static extern void WTSFreeMemory(IntPtr p);
+        static Guid GUID_CONSOLE_DISPLAY_STATE = new Guid("6FE69556-704A-47A0-8F24-C28D936FDA47");
+        const int SERVICE_CONTROL_POWEREVENT = 0x0D, PBT_POWERSETTINGCHANGE = 0x8013, DEVICE_NOTIFY_SERVICE_HANDLE = 1;
+        HandlerEx handler;          // kept so it isn't garbage-collected
+        MethodInfo baseHandler;     // ServiceBase's own handler – everything else goes there
+        bool displayFirst = true;
+
+        void WatchDisplay()
+        {
+            try
+            {
+                baseHandler = typeof(ServiceBase).GetMethod("ServiceCommandCallbackEx", BindingFlags.NonPublic | BindingFlags.Instance);
+                if (baseHandler == null) { MainForm.Log("Service: display watch not available"); return; }
+                handler = OnControl;
+                var h = RegisterServiceCtrlHandlerEx(ServiceName, handler, IntPtr.Zero);
+                if (h == IntPtr.Zero || RegisterPowerSettingNotification(h, ref GUID_CONSOLE_DISPLAY_STATE, DEVICE_NOTIFY_SERVICE_HANDLE) == IntPtr.Zero)
+                    MainForm.Log("Service: couldn't register for display notifications");
+            }
+            catch (Exception ex) { MainForm.Log("Service: display watch – " + ex.Message); }
+        }
+
+        int OnControl(int control, int eventType, IntPtr eventData, IntPtr context)
+        {
+            if (control == SERVICE_CONTROL_POWEREVENT && eventType == PBT_POWERSETTINGCHANGE && eventData != IntPtr.Zero)
+            {
+                try
+                {
+                    var g = (Guid)Marshal.PtrToStructure(eventData, typeof(Guid));
+                    if (g == GUID_CONSOLE_DISPLAY_STATE)
+                    {
+                        int state = Marshal.ReadInt32(eventData, 20);   // 0 off, 1 on, 2 dimmed
+                        if (displayFirst) displayFirst = false;          // the first one is just the current state
+                        else if (state != 2 && NobodySignedIn()) Task.Run(() => OnDisplay(state == 1));
+                    }
+                }
+                catch { }
+                return 0;
+            }
+            try { return (int)baseHandler.Invoke(this, new object[] { control, eventType, eventData, context }); }
+            catch { return 0; }
+        }
+
+        /// <summary>True on the sign-in screen (no user on the console session) – then the app isn't running.</summary>
+        static bool NobodySignedIn()
+        {
+            try
+            {
+                uint s = WTSGetActiveConsoleSessionId();
+                if (s == 0xFFFFFFFF) return true;
+                if (!WTSQuerySessionInformation(IntPtr.Zero, s, 5 /* WTSUserName */, out var buf, out _)) return false;
+                try { return string.IsNullOrEmpty(Marshal.PtrToStringUni(buf)); }
+                finally { WTSFreeMemory(buf); }
+            }
+            catch { return false; }
+        }
+
+        async Task OnDisplay(bool on)
+        {
+            var cfg = Cfg();
+            if (cfg.DisplayOffAction == 0) return;
+            MainForm.Log("Service: display " + (on ? "on" : "off") + " on the sign-in screen");
+            if (!on)
+            {
+                if (cfg.DisplayOffAction == 2) { TurnOff(cfg, 6000); return; }
+                await Task.WhenAll(ServiceTvs(cfg).Select(t => Task.Run(async () =>
+                {
+                    try
+                    {
+                        using (var c = new TvClient())
+                        {
+                            await c.ConnectAsync(t.Ip, t.Key, null);
+                            if (!OnPcInput(c, t, await SafeApp(c))) return;
+                            await c.SetScreen(false);
+                            MainForm.Log($"Service: {t.Label} screen off");
+                        }
+                    }
+                    catch (Exception ex) { MainForm.Log($"Service: {t.Label}: " + (ex.InnerException ?? ex).Message); }
+                })));
+            }
+            else
+            {
+                foreach (var t in ServiceTvs(cfg))
+                {
+                    bool ok = false;
+                    if (cfg.DisplayOffAction == 1)
+                        try { using (var c = new TvClient()) { await c.ConnectAsync(t.Ip, t.Key, null); await c.SetScreen(true); ok = true; } } catch { }
+                    if (!ok && !string.IsNullOrEmpty(t.Mac))
+                        await TvClient.EnsureOn(t.Ip, t.Key, t.Mac.Split(','), 30, x => MainForm.Log($"Service: {t.Label}: {x}"));
+                }
+            }
+        }
+
+        static async Task<string> SafeApp(TvClient c) { try { return await c.ForegroundApp(); } catch { return ""; } }
+
+        static bool OnPcInput(TvClient c, TvEntry t, string app)
+        {
+            if (string.IsNullOrEmpty(t.PcInput) || app.Length == 0) return true;
+            if (app.EndsWith("." + t.PcInput.Replace("_", "").ToLowerInvariant(), StringComparison.OrdinalIgnoreCase)) return true;
+            MainForm.Log($"Service: {t.Label} is on another input ({app}), leaving it alone");
+            return false;
         }
 
         protected override void OnStop() => startup?.Cancel();

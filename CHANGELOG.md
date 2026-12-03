@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.06 – 2026-12-03
+
+### Fixed
+- On the sign-in screen (e.g. after a restart, before anyone signs in) “When Windows turns off the display” did nothing, so the TV showed “No signal”. The service now handles it there too (the app still handles it once you're signed in).
+
 ## v1.05 – 2026-12-02
 
 ### New
