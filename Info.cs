@@ -13,6 +13,7 @@ namespace LgRemote
         [DllImport("user32.dll")] static extern int GetDisplayConfigBufferSizes(uint flags, out uint numPath, out uint numMode);
         [DllImport("user32.dll")] static extern int QueryDisplayConfig(uint flags, ref uint numPath, IntPtr paths, ref uint numMode, IntPtr modes, IntPtr topology);
         [DllImport("user32.dll")] static extern int DisplayConfigGetDeviceInfo(IntPtr packet);
+        [DllImport("user32.dll")] static extern int DisplayConfigSetDeviceInfo(IntPtr packet);
 
         [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
         struct DISPLAY_DEVICE
@@ -58,7 +59,7 @@ namespace LgRemote
                         if (names[i].IndexOf("TV", StringComparison.OrdinalIgnoreCase) >= 0) s++;
                         if (s > score) { score = s; best = i; }
                     }
-                    if (best < 0) { r.Error = "nema zaslona"; return r; }
+                    if (best < 0) { r.Error = "no display"; return r; }
                     IntPtr bp = paths + best * PATH;
                     r.Monitor = TargetName(bp, out int tech);
                     r.Connection = Tech(tech);
@@ -101,6 +102,65 @@ namespace LgRemote
             catch (Exception ex) { r.Error = ex.Message; }
             return r;
         }
+
+        // ---------- changing Windows HDR / SDR content brightness for the TV's display ----------
+
+        /// <summary>Runs f on the active path of the TV's display (devicePath, or the LG TV if empty).</summary>
+        static bool WithTvPath(string devicePath, Func<IntPtr, bool> f)
+        {
+            if (GetDisplayConfigBufferSizes(2, out uint np, out uint nm) != 0) return false;
+            IntPtr paths = Marshal.AllocHGlobal((int)(np * PATH)), modes = Marshal.AllocHGlobal((int)(nm * MODE));
+            try
+            {
+                if (QueryDisplayConfig(2, ref np, paths, ref nm, modes, IntPtr.Zero) != 0) return false;
+                int best = -1, score = -1;
+                for (int i = 0; i < np; i++)
+                {
+                    IntPtr p = paths + i * PATH;
+                    int sc;
+                    if (!string.IsNullOrEmpty(devicePath)) sc = TargetPath(p) == devicePath ? 10 : 0;
+                    else
+                    {
+                        var n = TargetName(p, out _);
+                        sc = (n.IndexOf("LG", StringComparison.OrdinalIgnoreCase) >= 0 ? 2 : 0) + (n.IndexOf("TV", StringComparison.OrdinalIgnoreCase) >= 0 ? 1 : 0);
+                    }
+                    if (sc > score) { score = sc; best = i; }
+                }
+                return best >= 0 && f(paths + best * PATH);
+            }
+            finally { Marshal.FreeHGlobal(paths); Marshal.FreeHGlobal(modes); }
+        }
+
+        /// <summary>Turns Windows HDR on/off for the TV's display (like Win+Alt+B).</summary>
+        public static bool SetHdr(bool on, string devicePath = null) => WithTvPath(devicePath, p =>
+        {
+            foreach (var type in new[] { 16, 10 })   // SET_HDR_STATE (Windows 11 24H2+), then SET_ADVANCED_COLOR_STATE
+            {
+                IntPtr b = Packet(p, type, 24, true);
+                try
+                {
+                    Marshal.WriteInt32(b, 20, on ? 1 : 0);
+                    if (DisplayConfigSetDeviceInfo(b) == 0) return true;
+                }
+                finally { Marshal.FreeHGlobal(b); }
+            }
+            return false;
+        });
+
+        /// <summary>“SDR content brightness” in nits (80–480), as the Windows HDR settings slider sets it.</summary>
+        public static bool SetSdrNits(int nits, string devicePath = null) => WithTvPath(devicePath, p =>
+        {
+            nits = Math.Max(80, Math.Min(480, nits));
+            // undocumented SET_SDR_WHITE_LEVEL (0xFFFFFFEE): level in 1/1000 of 80 nits + “final value” flag
+            IntPtr b = Packet(p, unchecked((int)0xFFFFFFEE), 28, true);
+            try
+            {
+                Marshal.WriteInt32(b, 20, (int)Math.Round(nits / 80.0 * 1000));
+                Marshal.WriteByte(b, 24, 1);
+                return DisplayConfigSetDeviceInfo(b) == 0;
+            }
+            finally { Marshal.FreeHGlobal(b); }
+        });
 
         public class Disp { public string Path, Name; public bool Active; }
 
@@ -337,6 +397,12 @@ namespace LgRemote
                 case "Active Standby": return "Standby";
                 default: return s;
             }
+        }
+
+        async Task PushWin()
+        {
+            var pc = await Task.Run(() => PcDisplay.Read());
+            Post(new { type = "win", hdr = pc.Hdr == true, supported = pc.HdrSupported, sdr = pc.SdrNits });
         }
 
         async Task PushInfo()

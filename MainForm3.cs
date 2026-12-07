@@ -242,6 +242,25 @@ namespace LgRemote
                             break;
                         }
                     case "toggleService": await ToggleService(); break;
+                    case "winLoad": await PushWin(); return;
+                    case "winHdr":
+                        {
+                            bool on = m["on"] is bool b && b;
+                            bool ok = await Task.Run(() => PcDisplay.SetHdr(on, cfg.Cur.Display));
+                            Log("Windows HDR " + (on ? "on" : "off") + (ok ? "" : " – failed"));
+                            await Task.Delay(1500);   // Windows switches modes, the screen flickers
+                            await PushWin();
+                            return;
+                        }
+                    case "winSdr":
+                        {
+                            int nits = Convert.ToInt32(m["nits"]);
+                            bool ok = await Task.Run(() => PcDisplay.SetSdrNits(nits, cfg.Cur.Display));
+                            if (!ok) Log("SDR content brightness " + nits + " – failed");
+                            await Task.Delay(300);
+                            await PushWin();
+                            return;
+                        }
                     case "selectTv": await SelectTv(Convert.ToInt32(m["index"])); break;
                     case "addTv": AddTv(); break;
                     case "removeTv": RemoveTv(); break;

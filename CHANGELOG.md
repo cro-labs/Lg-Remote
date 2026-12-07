@@ -1,5 +1,19 @@
 # Changelog
 
+## v1.07 – 2026-12-07
+
+### New
+- **Windows HDR and SDR content brightness** (Picture tab, “Windows (this PC)” card) – turn Windows HDR on/off for the TV's display and change “SDR content brightness” without opening Windows settings. Clearly marked as Windows settings, not TV settings.
+- **See what's new before updating** – “Update to v…” now opens a window with the changes in every version since yours; update or leave it for later.
+- The app checks the service when it starts: if a big Windows update removed or stopped it, the app starts it again or tells you to reinstall it.
+
+### Fixed
+- “When Windows turns off the display” is now handled by the service whenever the app isn't running (before only when nobody was signed in), so it also works if Windows signed you in by itself or the app was closed.
+- After a restart, when Windows signs you in by itself and the screen is already off, the app no longer turns the TV screen on at start (which only showed “No signal”); it turns the TV on when the display comes back.
+- A restart was sometimes taken for a shutdown, so with “turn off at shutdown” on and “at restart” off the TV turned off on a restart. When Windows doesn't say which it is, the TV is now left on.
+- Turning the TV off at shutdown didn't work when the service was installed (the network was already down when the service heard about it). The app now does it earlier, while the network still works; the service remains the backup.
+- The log now shows every display off/on, what was done about it and why (for example “setting is Do nothing”), and why a shutdown was or wasn't handled.
+
 ## v1.06 – 2026-12-03
 
 ### Fixed

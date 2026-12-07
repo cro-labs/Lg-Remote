@@ -43,19 +43,20 @@ namespace LgRemote
 
         protected override void OnStart(string[] args)
         {
-            MainForm.Log("Service started");
+            MainForm.Log("Service started (v" + AppInfo.Version + ")");
+            MainForm.ShutdownHandledByApp();   // drop a leftover note from the previous shutdown
             var cfg = Cfg();
             if (cfg.OnStartup) WakeLoop(cfg, 90);
             WatchDisplay();
         }
 
-        // ---------- display off/on on the sign-in screen ----------
-        // The app handles “When Windows turns off the display” while someone is signed in. On the sign-in screen
-        // (e.g. after a restart) only the service runs, so it listens for the console display state itself.
+        // ---------- display off/on when the app isn't running ----------
+        // The app handles “When Windows turns off the display” while it runs. When it doesn't (sign-in screen after
+        // a restart, Windows signed the user in by itself, the app was closed) the service does it instead.
 
         delegate int HandlerEx(int control, int eventType, IntPtr eventData, IntPtr context);
-        [DllImport("advapi32.dll", CharSet = CharSet.Unicode)] static extern IntPtr RegisterServiceCtrlHandlerEx(string name, HandlerEx handler, IntPtr context);
-        [DllImport("user32.dll")] static extern IntPtr RegisterPowerSettingNotification(IntPtr recipient, ref Guid setting, int flags);
+        [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)] static extern IntPtr RegisterServiceCtrlHandlerEx(string name, HandlerEx handler, IntPtr context);
+        [DllImport("user32.dll", SetLastError = true)] static extern IntPtr RegisterPowerSettingNotification(IntPtr recipient, ref Guid setting, int flags);
         [DllImport("kernel32.dll")] static extern uint WTSGetActiveConsoleSessionId();
         [DllImport("wtsapi32.dll", CharSet = CharSet.Unicode)] static extern bool WTSQuerySessionInformation(IntPtr server, uint session, int infoClass, out IntPtr buffer, out int bytes);
         [DllImport("wtsapi32.dll")] static extern void WTSFreeMemory(IntPtr p);
@@ -73,8 +74,9 @@ namespace LgRemote
                 if (baseHandler == null) { MainForm.Log("Service: display watch not available"); return; }
                 handler = OnControl;
                 var h = RegisterServiceCtrlHandlerEx(ServiceName, handler, IntPtr.Zero);
-                if (h == IntPtr.Zero || RegisterPowerSettingNotification(h, ref GUID_CONSOLE_DISPLAY_STATE, DEVICE_NOTIFY_SERVICE_HANDLE) == IntPtr.Zero)
-                    MainForm.Log("Service: couldn't register for display notifications");
+                if (h == IntPtr.Zero) { MainForm.Log("Service: couldn't register the control handler (error " + Marshal.GetLastWin32Error() + ")"); return; }
+                if (RegisterPowerSettingNotification(h, ref GUID_CONSOLE_DISPLAY_STATE, DEVICE_NOTIFY_SERVICE_HANDLE) == IntPtr.Zero)
+                    MainForm.Log("Service: couldn't register for display notifications (error " + Marshal.GetLastWin32Error() + ")");
             }
             catch (Exception ex) { MainForm.Log("Service: display watch – " + ex.Message); }
         }
@@ -89,8 +91,12 @@ namespace LgRemote
                     if (g == GUID_CONSOLE_DISPLAY_STATE)
                     {
                         int state = Marshal.ReadInt32(eventData, 20);   // 0 off, 1 on, 2 dimmed
-                        if (displayFirst) displayFirst = false;          // the first one is just the current state
-                        else if (state != 2 && NobodySignedIn()) Task.Run(() => OnDisplay(state == 1));
+                        if (displayFirst)
+                        {
+                            displayFirst = false;                        // the first one is just the current state
+                            MainForm.Log("Service: watching the display (now " + StateName(state) + ")");
+                        }
+                        else if (state != 2) Task.Run(() => OnDisplayEvent(state == 1));
                     }
                 }
                 catch { }
@@ -100,25 +106,61 @@ namespace LgRemote
             catch { return 0; }
         }
 
-        /// <summary>True on the sign-in screen (no user on the console session) – then the app isn't running.</summary>
-        static bool NobodySignedIn()
+        static string StateName(int state) => state == 0 ? "off" : state == 1 ? "on" : state == 2 ? "dimmed" : state.ToString();
+
+        /// <summary>Console session and its user ("" on the sign-in screen).</summary>
+        static (uint session, string user) ConsoleUser()
+        {
+            uint s = 0xFFFFFFFF;
+            try
+            {
+                s = WTSGetActiveConsoleSessionId();
+                if (s == 0xFFFFFFFF) return (s, "");
+                if (!WTSQuerySessionInformation(IntPtr.Zero, s, 5 /* WTSUserName */, out var buf, out _)) return (s, "?");
+                try { return (s, Marshal.PtrToStringUni(buf) ?? ""); }
+                finally { WTSFreeMemory(buf); }
+            }
+            catch { return (s, "?"); }
+        }
+
+        /// <summary>Is the app (same exe, not this service) running in that session?</summary>
+        static bool AppRunningIn(uint session)
         {
             try
             {
-                uint s = WTSGetActiveConsoleSessionId();
-                if (s == 0xFFFFFFFF) return true;
-                if (!WTSQuerySessionInformation(IntPtr.Zero, s, 5 /* WTSUserName */, out var buf, out _)) return false;
-                try { return string.IsNullOrEmpty(Marshal.PtrToStringUni(buf)); }
-                finally { WTSFreeMemory(buf); }
+                using (var me = Process.GetCurrentProcess())
+                    return Process.GetProcessesByName(me.ProcessName).Any(p =>
+                    {
+                        try { return p.Id != me.Id && (uint)p.SessionId == session; }
+                        catch { return false; }
+                        finally { p.Dispose(); }
+                    });
             }
             catch { return false; }
         }
 
-        async Task OnDisplay(bool on)
+        async Task OnDisplayEvent(bool on)
         {
+            var (session, user) = ConsoleUser();
+            bool app = session != 0xFFFFFFFF && AppRunningIn(session);
+            var who = user.Length == 0 ? "sign-in screen" : "user " + user;
+            if (app)
+            {
+                MainForm.Log($"Service: display {(on ? "on" : "off")} ({who}) – the app handles it");
+                return;
+            }
             var cfg = Cfg();
-            if (cfg.DisplayOffAction == 0) return;
-            MainForm.Log("Service: display " + (on ? "on" : "off") + " on the sign-in screen");
+            if (cfg.DisplayOffAction == 0)
+            {
+                MainForm.Log($"Service: display {(on ? "on" : "off")} ({who}, app not running) – setting is “Do nothing”");
+                return;
+            }
+            MainForm.Log($"Service: display {(on ? "on" : "off")} ({who}, app not running)");
+            await OnDisplay(cfg, on);
+        }
+
+        async Task OnDisplay(Config cfg, bool on)
+        {
             if (!on)
             {
                 if (cfg.DisplayOffAction == 2) { TurnOff(cfg, 6000); return; }
@@ -143,7 +185,12 @@ namespace LgRemote
                 {
                     bool ok = false;
                     if (cfg.DisplayOffAction == 1)
-                        try { using (var c = new TvClient()) { await c.ConnectAsync(t.Ip, t.Key, null); await c.SetScreen(true); ok = true; } } catch { }
+                        try
+                        {
+                            using (var c = new TvClient()) { await c.ConnectAsync(t.Ip, t.Key, null); await c.SetScreen(true); ok = true; }
+                            MainForm.Log($"Service: {t.Label} screen on");
+                        }
+                        catch (Exception ex) { MainForm.Log($"Service: {t.Label}: screen on failed – " + (ex.InnerException ?? ex).Message); }
                     if (!ok && !string.IsNullOrEmpty(t.Mac))
                         await TvClient.EnsureOn(t.Ip, t.Key, t.Mac.Split(','), 30, x => MainForm.Log($"Service: {t.Label}: {x}"));
                 }
@@ -165,8 +212,9 @@ namespace LgRemote
         protected override void OnShutdown()
         {
             var cfg = Cfg();
-            bool restart = MainForm.IsRestart();
-            if (restart ? cfg.OffRestart : cfg.OffShutdown) TurnOff(cfg, 4000);
+            if (!cfg.OffShutdown && !cfg.OffRestart) return;
+            if (MainForm.ShutdownHandledByApp()) { MainForm.Log("Service: shutdown already handled by the app"); return; }
+            if (MainForm.TurnOffOnShutdown(cfg, 1000)) TurnOff(cfg, 3500);
         }
 
         protected override bool OnPowerEvent(PowerBroadcastStatus s)
@@ -276,6 +324,8 @@ namespace LgRemote
             {
                 Sc($"description {Name} \"Turns the LG TV on and off together with the PC (also on the sign-in screen).\"");
                 Sc($"failure {Name} reset= 86400 actions= restart/60000");
+                // default rights + “start” for signed-in users, so the app can start it again without asking for admin
+                Sc($"sdset {Name} D:(A;;CCLCSWRPWPDTLOCRRC;;;SY)(A;;CCDCLCSWRPWPDTLOCRSDRCWDWO;;;BA)(A;;CCLCSWRPLOCRRC;;;IU)(A;;CCLCSWLOCRRC;;;SU)");
                 Sc($"start {Name}");
                 MainForm.Log("Service installed");
             }
@@ -303,6 +353,21 @@ namespace LgRemote
         }
 
         public static bool IsInstalled() => Status() != null;
+
+        /// <summary>Starts the stopped service (works without admin if it was installed by v1.07 or later).</summary>
+        public static bool TryStart()
+        {
+            try
+            {
+                using (var s = new ServiceController(Name))
+                {
+                    if (s.Status == ServiceControllerStatus.Stopped) s.Start();
+                    s.WaitForStatus(ServiceControllerStatus.Running, TimeSpan.FromSeconds(15));
+                    return s.Status == ServiceControllerStatus.Running;
+                }
+            }
+            catch { return false; }
+        }
 
         public static string Status()
         {

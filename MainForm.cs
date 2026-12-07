@@ -47,6 +47,7 @@ namespace LgRemote
         public string MyProfile = "";     // old single profile (taken over as “My profile”)
         public List<(string name, string data)> Profiles = new List<(string, string)>();   // user picture profiles: "key:value;key:value"
         public long UpdateCheck;          // ticks of the last update check
+        public bool ServiceWanted;        // the user installed the service (so the app can notice when Windows removes or stops it)
         public string AdvLast = "";       // last values sent for options the TV won't report: "key:value;key:value"
         public string Lang = DefaultLang();
 
@@ -108,6 +109,7 @@ namespace LgRemote
                         case "lang": c.Lang = v; break;
                         case "advlast": c.AdvLast = v; break;
                         case "updatecheck": long.TryParse(v, out c.UpdateCheck); break;
+                        case "service": c.ServiceWanted = v == "1"; break;
                     }
                 }
             }
@@ -128,7 +130,7 @@ namespace LgRemote
                 var lines = new List<string> { "currenttv=" + CurrentTv, "followdisplays=" + B(FollowDisplays),
                     "autostart=" + B(AutoStart), "onstartup=" + B(OnStartup), "onwake=" + B(OnWake),
                     "offshutdown=" + B(OffShutdown), "offsleep=" + B(OffSleep),
-                    "displayoff=" + DisplayOffAction, "wakeoninput=" + B(WakeOnInput), "offrestart=" + B(OffRestart), "lang=" + Lang, "advlast=" + AdvLast, "updatecheck=" + UpdateCheck };
+                    "displayoff=" + DisplayOffAction, "wakeoninput=" + B(WakeOnInput), "offrestart=" + B(OffRestart), "lang=" + Lang, "advlast=" + AdvLast, "updatecheck=" + UpdateCheck, "service=" + B(ServiceWanted) };
                 string Clean(string x) => (x ?? "").Replace("|", "/").Replace("\r", "").Replace("\n", "");
                 foreach (var t in Tvs)
                     if (t.Ip != "" || Tvs.Count == 1) lines.Add("tv=" + string.Join("|", Clean(t.Name), Clean(t.Ip), Clean(t.Key), Clean(t.Mac), Clean(t.PcInput), Clean(t.Display), t.Active ? "1" : "0"));
@@ -273,7 +275,18 @@ namespace LgRemote
                 await CheckTopology(false);   // remember which TVs are enabled as displays (no action)
                 if (!string.IsNullOrEmpty(cfg.Ip) || KnownTvs.Any())
                 {
-                    if (StartInTray && cfg.OnStartup) await PowerOnAll();
+                    if (StartInTray && cfg.OnStartup)
+                    {
+                        for (int i = 0; i < 10 && displayState < 0; i++) await Task.Delay(100);   // Windows reports the state right away
+                        if (displayState == 0)
+                        {
+                            // Windows signed in by itself after a restart and the screen is already off: turning the TV
+                            // on now would only show “No signal”. It's turned on when the display comes back.
+                            startupOnPending = true;
+                            Log("Started while the display is off – the TV is turned on when the display comes back");
+                        }
+                        else await PowerOnAll();
+                    }
                     if ((tv == null || !tv.Connected) && !string.IsNullOrEmpty(cfg.Ip)) await Connect(false);
                 }
             };

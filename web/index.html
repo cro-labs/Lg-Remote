@@ -191,6 +191,11 @@ input[type=range].temp::-webkit-slider-runnable-track{background:linear-gradient
 dialog{border:1px solid var(--border);border-radius:var(--radius);background:var(--card);color:var(--fg);padding:18px;min-width:340px}
 dialog::backdrop{background:rgba(0,0,0,.35)}
 dialog .tv{display:block;width:100%;text-align:left;margin-top:8px}
+#updDlg{width:min(560px,90vw)}
+#updNotes{max-height:55vh;overflow:auto;margin:10px 0 4px;font-size:13px;line-height:1.45}
+#updNotes h3{font-size:13px;margin:12px 0 4px;color:var(--accent)}
+#updNotes h4{font-size:12px;margin:8px 0 2px;opacity:.8;text-transform:uppercase;letter-spacing:.03em}
+#updNotes ul{margin:2px 0 6px;padding-left:18px}#updNotes li{margin:2px 0}
 </style>
 </head>
 <body>
@@ -289,6 +294,7 @@ dialog .tv{display:block;width:100%;text-align:left;margin-top:8px}
 <section class="page" id="picture">
   <h1>Picture</h1>
   <div class="grid two">
+  <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
   <div class="card">
     <h2><i class="ico">&#xE734;</i>Quick profiles</h2>
     <div class="presets" id="presets"></div>
@@ -296,6 +302,13 @@ dialog .tv{display:block;width:100%;text-align:left;margin-top:8px}
       <input id="profName" maxlength="40" placeholder="Profile name">
       <button class="accent" id="profSave">Save</button><button id="profCancel">Cancel</button>
     </div>
+  </div>
+  <div class="card" id="winCard">
+    <h2><i class="ico">&#xE7F8;</i>Windows (this PC)</h2>
+    <div class="sub" style="margin:-4px 0 6px">Windows settings for the TV's display – not settings on the TV.</div>
+    <div class="opt"><div class="t">HDR<small>Same as Win + Alt + B</small></div><label class="switch"><input type="checkbox" id="winHdr"><span></span></label></div>
+    <div class="slider"><span>SDR content brightness</span><input type="range" id="winSdr" min="0" max="100" step="1"><span class="val" id="winSdrVal">–</span></div>
+  </div>
   </div>
   <div class="card">
     <h2><i class="ico">&#xE91B;</i>Manual</h2>
@@ -392,6 +405,8 @@ dialog .tv{display:block;width:100%;text-align:left;margin-top:8px}
 </main>
 
 <div id="toastMsg"></div>
+<dialog id="updDlg"><b id="updTitle"></b><div id="updNotes" class="notr"></div>
+  <div class="btns" style="margin-top:12px;justify-content:flex-end"><button id="updLater">Later</button><button class="accent" id="updGo">Update now</button></div></dialog>
 <dialog id="pick"><b>Several TVs found</b><div id="pickList"></div><div class="btns" style="margin-top:12px;justify-content:flex-end"><button onclick="pick.close()">Cancel</button></div></dialog>
 
 <script>
@@ -484,6 +499,9 @@ const I18N = {
   "To turn the TV on, “Turn on via Wi-Fi / LAN” must be enabled on the TV (General → Devices → External devices).": ["Za paljenje mora na TV-u biti uključeno „Uključi putem Wi-Fi-ja / LAN-a” (Općenito → Uređaji → Vanjski uređaji).", "Zum Einschalten muss am TV „Über WLAN / LAN einschalten“ aktiviert sein (Allgemein → Geräte → Externe Geräte)."],
   "Save": ["Spremi", "Speichern"],
   "Cancel": ["Odustani", "Abbrechen"],
+  "Later": ["Kasnije", "Später"],
+  "Update now": ["Ažuriraj sada", "Jetzt aktualisieren"],
+  "No description for this version.": ["Za ovu verziju nema opisa.", "Keine Beschreibung für diese Version."],
   "Saved": ["Spremljeno", "Gespeichert"],
   "Changes not saved": ["Promjene nisu spremljene", "Änderungen nicht gespeichert"],
   "Saved, but autostart could not be set": ["Spremljeno, ali automatsko pokretanje nije postavljeno", "Gespeichert, Autostart konnte aber nicht gesetzt werden"],
@@ -618,6 +636,10 @@ const I18N = {
   "Windows display": ["Zaslon u Windowsima", "Windows-Anzeige"], "Automatic (LG TV)": ["Automatski (LG TV)", "Automatisch (LG TV)"],
   "Enter the new TV's IP address or click Find": ["Upiši IP adresu novog TV-a ili klikni Pronađi", "IP-Adresse des neuen TVs eingeben oder Suchen klicken"],
   "Turning the TVs on…": ["Palim TV-e…", "Schalte die TVs ein…"],
+  "Windows (this PC)": ["Windows (ovo računalo)", "Windows (dieser PC)"],
+  "Windows settings for the TV's display – not settings on the TV.": ["Postavke Windowsa za zaslon TV-a – ne postavke na TV-u.", "Windows-Einstellungen für die TV-Anzeige – keine Einstellungen am TV."],
+  "Same as Win + Alt + B": ["Isto kao Win + Alt + B", "Wie Win + Alt + B"],
+  "SDR content brightness": ["Svjetlina SDR sadržaja", "SDR-Inhaltshelligkeit"],
   "Check for updates": ["Provjeri ažuriranja", "Nach Updates suchen"], "Checking…": ["Provjeravam…", "Prüfe…"],
   "You have the latest version": ["Imaš najnoviju verziju", "Du hast die neueste Version"], "Downloading…": ["Preuzimam…", "Lade herunter…"],
   "Update check failed": ["Provjera nije uspjela", "Prüfung fehlgeschlagen"],
@@ -649,6 +671,7 @@ const I18N_RX = [
   [/^Remove “(.+)” from the app\?$/, ["Ukloniti „$1” iz programa?", "„$1“ aus der App entfernen?"]],
   [/^(.+) \(disabled\)$/, ["$1 (isključen)", "$1 (deaktiviert)"]],
   [/^Update to v(.+)$/, ["Ažuriraj na v$1", "Auf v$1 aktualisieren"]],
+  [/^What's new in v(.+)$/, ["Što donosi v$1", "Neu in v$1"]],
   [/^Updated (.+)$/, ["Osvježeno $1", "Aktualisiert $1"]],
   [/^On \((.+)\)$/, ["Uključeno ($1)", "Ein ($1)"]],
   [/^(\d+) \(muted\)$/, ["$1 (utišano)", "$1 (stumm)"]],
@@ -681,7 +704,7 @@ const TR_ATTRS = ['title', 'placeholder', 'data-tip'];
 function trNode(n, force) {
   if (n.nodeType === 3) {
     const p = n.parentElement;
-    if (!p || p.closest('script,style,.ico')) return;
+    if (!p || p.closest('script,style,.ico,.notr')) return;
     if (force && n._src != null) { n.nodeValue = n._src; n._tr = null; }
     const v = n.nodeValue;
     if (n._tr === v) return;
@@ -747,7 +770,7 @@ $$('.navbtn:not(.act)').forEach(n => n.onclick = () => {
   $$('.navbtn:not(.act)').forEach(x => x.classList.toggle('sel', x === n));
   $$('.page').forEach(p => p.classList.toggle('sel', p.id === n.dataset.page));
   setTimeout(ensureFit, 60);
-  if (n.dataset.page === 'picture') send('loadPic');
+  if (n.dataset.page === 'picture') { send('loadPic'); send('winLoad'); }
   if (n.dataset.page === 'adv') send('advLoad');
   clearInterval(infoTimer); infoTimer = null;
   if (n.dataset.page === 'info') { send('info'); infoTimer = setInterval(() => { if (!document.hidden) send('info'); }, 3000); }
@@ -923,6 +946,7 @@ window.chrome?.webview?.addEventListener('message', ev => {
   else if (m.type === 'info') applyInfo(m);
   else if (m.type === 'adv') applyAdv(m);
   else if (m.type === 'update') applyUpdate(m);
+  else if (m.type === 'win') applyWin(m);
   else if (m.type === 'measure') setTimeout(measure, 100);
 });
 
@@ -934,12 +958,35 @@ function setStatus(s) {
   $('#statusMsg').textContent = s.text; $('#statusMsg').style.color = s.color || '';
   $('#dot').classList.toggle('on', !!s.connected);
 }
-let updState = '';
-$('#upd').onclick = () => send(updState === 'available' ? 'installUpdate' : 'checkUpdate');
+let updState = '', updInfo = {};
+$('#upd').onclick = () => updState === 'available' ? showUpdate() : send('checkUpdate');
+$('#updLater').onclick = () => $('#updDlg').close();
+$('#updGo').onclick = () => { $('#updDlg').close(); send('installUpdate'); };
+// small Markdown subset used in CHANGELOG.md: ## version, ### group, - item, **bold**, `code`
+function mdToHtml(md) {
+  const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const inline = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`(.+?)`/g, '<code>$1</code>');
+  let html = '', list = false;
+  for (const raw of md.split('\n')) {
+    const l = raw.trimEnd(), item = l.match(/^\s*[-*] (.*)$/);
+    if (list && !item) { html += '</ul>'; list = false; }
+    if (item) { if (!list) { html += '<ul>'; list = true; } html += '<li>' + inline(item[1]) + '</li>'; }
+    else if (l.startsWith('### ')) html += '<h4>' + inline(l.slice(4)) + '</h4>';
+    else if (l.startsWith('## ')) html += '<h3>' + inline(l.slice(3)) + '</h3>';
+    else if (l.trim()) html += '<p>' + inline(l) + '</p>';
+  }
+  return html + (list ? '</ul>' : '');
+}
+function showUpdate() {
+  $('#updTitle').textContent = "What's new in v" + updInfo.version;
+  $('#updNotes').innerHTML = updInfo.notes ? mdToHtml(updInfo.notes) : '<p>' + trText('No description for this version.') + '</p>';
+  $('#updDlg').showModal();
+}
 function applyUpdate(m) {
   const a = $('#upd'); updState = m.state;
+  if (m.state === 'available') updInfo = { version: m.version, notes: m.notes || '' };
   a.classList.toggle('avail', m.state === 'available');
-  a.title = m.state === 'available' ? (m.notes || '') : m.state === 'error' ? (m.text || '') : '';
+  a.title = m.state === 'error' ? (m.text || '') : '';
   a.textContent = m.state === 'checking' ? 'Checking…' : m.state === 'latest' ? 'You have the latest version'
     : m.state === 'available' ? 'Update to v' + m.version : m.state === 'installing' ? 'Downloading…'
     : m.state === 'error' ? 'Update check failed' : 'Check for updates';
@@ -955,6 +1002,17 @@ $('#profSave').onclick = () => {
   send('saveProfile', { name: n }); $('#newProf').style.display = 'none';
 };
 $('#profName').onkeydown = e => { if (e.key === 'Enter') $('#profSave').click(); else if (e.key === 'Escape') $('#profCancel').click(); e.stopPropagation(); };
+// ---- Windows HDR / SDR brightness ----
+$('#winHdr').onchange = e => send('winHdr', { on: e.target.checked });
+$('#winSdr').oninput = e => { setRange(e.target, +e.target.value); $('#winSdrVal').textContent = (80 + 4 * e.target.value) + ' nits'; };
+$('#winSdr').onchange = e => send('winSdr', { nits: 80 + 4 * +e.target.value });
+function applyWin(m) {
+  $('#winCard').style.display = m.supported === false ? 'none' : '';
+  $('#winHdr').checked = !!m.hdr;
+  const r = $('#winSdr'); r.disabled = !m.hdr;
+  if (m.sdr > 0) { const v = Math.round((m.sdr - 80) / 4); setRange(r, v); $('#winSdrVal').textContent = Math.round(m.sdr) + ' nits'; }
+  else $('#winSdrVal').textContent = '–';
+}
 function setTvInfo(s) {
   const t = [s.tvModel, s.tvFirmware ? 'Firmware ' + s.tvFirmware : null].filter(Boolean).join(' · ');
   $('#tvInfo').textContent = t; $('#tvInfo').style.display = t ? '' : 'none';
