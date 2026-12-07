@@ -18,7 +18,7 @@ Tested on the **LG OLED42C5**. It should also work on other 2024/2025 webOS mode
 
 ## Features
 - **Remote** – arrows, OK, Back, Home, volume, inputs, power on/off (Wake-on-LAN)
-- **Picture** – picture mode, brightness, contrast, color temperature, gamma, quick profiles (PC work, Game, Movie/HDR, Night) and any number of your own named profiles; automatically picks the HDR/Dolby variant of a mode
+- **Picture** – picture mode, brightness, contrast, color temperature, gamma, quick profiles (PC work, Game, Movie/HDR, Night) and any number of your own named profiles; Windows HDR on/off and SDR content brightness; automatically picks the HDR/Dolby variant of a mode
 - **Advanced** – dynamic tone mapping (HGIG), peak brightness, TruMotion, color gamut, noise reduction…; VRR & G-Sync, Quick Frame Transport, 144Hz mode, ALLM, FreeSync, game genre, black/white stabiliser, game contrast, black level, sharpness and colour depth, input delay, blue light, dark room mode
 - **Power on / off** – turn the TV on when the PC starts or wakes, off when it shuts down / restarts / sleeps (separate options), off when Windows turns off the display, only if the TV is on the PC input
 - **Several TVs** – switch between TVs; power on/off with the PC handles all of them
@@ -61,7 +61,7 @@ The output is a single file: `bin\Release\net48\LG_TV_Remote.exe` (the WebView2 
 | `Info.cs`, `Advanced.cs` | Information and Advanced tabs |
 | `WebUi.cs`, `web/index.html` | HTML/CSS UI hosted in WebView2 |
 | `Theme.cs`, `UiKit.cs` | theme and fallback WinForms UI |
-| `Version.cs` | app version (currently 1.06) and the GitHub repo used for updates |
+| `Version.cs` | app version (currently 1.07) and the GitHub repo used for updates |
 | `MultiTv.cs` | several TVs and following the Windows display setup |
 | `Updater.cs` | update check and self-update via GitHub Releases |
 

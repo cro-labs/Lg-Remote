@@ -15,6 +15,8 @@ namespace LgRemote
         public static int StartTab;
         NotifyIcon tray;
         bool reallyExit, displayFirst = true;
+        int displayState = -1;          // Windows display: -1 not known yet, 0 off, 1 on, 2 dimmed
+        bool startupOnPending;          // started while the display was off: turn the TV on when it comes back
         IntPtr displayNotify = IntPtr.Zero;
 
         // ---------------- tabs ----------------
@@ -665,7 +667,37 @@ namespace LgRemote
                     MessageBox.Show(this, "Failed. Details are in log.txt.", "Service", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             catch { }   // the user declined UAC
+            cfg.ServiceWanted = TvService.IsInstalled();
+            cfg.Save();
             RefreshServiceUi();
+        }
+
+        /// <summary>Big Windows updates sometimes remove or stop services. If the user had installed it and it isn't
+        /// running, start it (or tell the user to install it again).</summary>
+        async Task CheckServiceHealth()
+        {
+            await Task.Delay(8000);
+            var st = await Task.Run(() => TvService.Status());
+            if (st != null && !cfg.ServiceWanted) { cfg.ServiceWanted = true; cfg.Save(); }   // installed by an older version
+            if (!cfg.ServiceWanted || st == "running") return;
+            if (st == "stopped")
+            {
+                if (await Task.Run(() => TvService.TryStart())) { Log("Service was stopped – started it again"); return; }
+                Log("Service is stopped and couldn't be started");
+            }
+            else if (st == null) Log("Service is missing (removed by a Windows update?)");
+            else return;   // starting or stopping right now
+            var text = st == null
+                ? L("Servis više nije instaliran (vjerojatno ga je uklonilo ažuriranje Windowsa). Instaliraj ga ponovno: Paljenje / gašenje → Servis.",
+                    "The service is no longer installed (probably removed by a Windows update). Install it again: Power on / off → Service.",
+                    "Der Dienst ist nicht mehr installiert (wahrscheinlich durch ein Windows-Update entfernt). Neu installieren: Ein / Aus → Dienst.")
+                : L("Servis ne radi. Ukloni ga i ponovno instaliraj: Paljenje / gašenje → Servis.",
+                    "The service isn't running. Remove and install it again: Power on / off → Service.",
+                    "Der Dienst läuft nicht. Entfernen und neu installieren: Ein / Aus → Dienst.");
+            tray?.ShowBalloonTip(10000, "LG TV Remote", text, ToolTipIcon.Warning);
+            Post(new { type = "toast", text });
+            RefreshServiceUi();
+            PushState();
         }
 
         void MarkDirty()
@@ -781,6 +813,7 @@ namespace LgRemote
             tray = new NotifyIcon { Icon = Icon ?? SystemIcons.Application, Text = "LG TV Remote", ContextMenuStrip = menu, Visible = true };
             tray.DoubleClick += (s, e) => ShowWindow();
             if (cfg.AutoStart) Task.Run(() => SetAutoStart(true));   // check every time that it exists and points to this exe
+            _ = CheckServiceHealth();
             if (StartInTray) { Log("Started with Windows"); tray.ShowBalloonTip(3000, "LG TV Remote", L("Radi u pozadini.", "Running in the background.", "Läuft im Hintergrund."), ToolTipIcon.None); }
 
             FormClosing += (s, e) =>
@@ -886,14 +919,21 @@ namespace LgRemote
 
         protected override void WndProc(ref Message m)
         {
+            // The app turns the TV off here even when the service is installed: at this point the network still works,
+            // by the time the service hears about the shutdown it often doesn't any more. It leaves a note for the service.
             if (m.Msg == WM_QUERYENDSESSION && (cfg.OffShutdown || cfg.OffRestart) && ((long)m.LParam & ENDSESSION_LOGOFF) == 0
-                && !TvService.IsInstalled()
-                && (IsRestart() ? cfg.OffRestart : cfg.OffShutdown))
+                && (DateTime.Now - shutdownHandledAt).TotalMinutes > 1)
             {
-                try { ShutdownBlockReasonCreate(Handle, "Turning off the TV…"); } catch { }
-                BackgroundOff(false);
-                try { ShutdownBlockReasonDestroy(Handle); } catch { }
-                reallyExit = true;
+                shutdownHandledAt = DateTime.Now;   // once per shutdown (Windows may ask again; a cancelled one is retried later)
+                bool off = TurnOffOnShutdown(cfg, 1000);   // Windows waits ~5 s for apps, BackgroundOff takes up to 4
+                MarkShutdownHandled();
+                if (off)
+                {
+                    try { ShutdownBlockReasonCreate(Handle, "Turning off the TV…"); } catch { }
+                    BackgroundOff(false);
+                    try { ShutdownBlockReasonDestroy(Handle); } catch { }
+                    reallyExit = true;
+                }
             }
             else if (m.Msg == WM_POWERBROADCAST && (int)m.WParam == PBT_POWERSETTINGCHANGE && m.LParam != IntPtr.Zero)
             {
@@ -902,6 +942,7 @@ namespace LgRemote
                 if (g == GUID_CONSOLE_DISPLAY_STATE)
                 {
                     int state = Marshal.ReadInt32(m.LParam, 20);   // 0 off, 1 on, 2 dimmed
+                    displayState = state;
                     if (displayFirst) displayFirst = false;         // skip the first one (current state)
                     else OnDisplayState(state);
                 }
@@ -912,24 +953,77 @@ namespace LgRemote
             if (m.Msg == WM_DPICHANGED && webMode && sized) BeginInvoke((Action)(() => { ApplySize(); Post(new { type = "measure" }); }));
         }
 
-        /// <summary>Restart or shutdown? Windows writes it to the event log (ID 1074) before it closes apps.</summary>
-        internal static bool IsRestart()
+        DateTime shutdownHandledAt;
+
+        static readonly string[] RestartWords = { "restart", "reboot", "ponovn", "neustart", "redémarr", "riavvi", "reinici", "uudelleen", "opnieuw" };
+        static readonly string[] ShutdownWords = { "power off", "shutdown", "shut down", "isključ", "iskljuc", "herunterfahren", "ausschalten", "arrêt", "apagar", "spegn", "sammuta", "afsluiten", "uitschakelen" };
+
+        /// <summary>Restart (true), shutdown (false) or unknown (null)? Windows writes it to the event log (ID 1074),
+        /// sometimes a moment after it starts closing apps, so this looks a few times.</summary>
+        internal static bool? ShutdownIsRestart(int waitMs)
         {
-            string type = "";
+            string type = "", detail = "event 1074 not found";
+            var until = DateTime.Now.AddMilliseconds(waitMs);
+            do
+            {
+                try
+                {
+                    var q = new System.Diagnostics.Eventing.Reader.EventLogQuery("System",
+                        System.Diagnostics.Eventing.Reader.PathType.LogName,
+                        "*[System[(EventID=1074) and TimeCreated[timediff(@SystemTime) <= 120000]]]") { ReverseDirection = true };
+                    using (var r = new System.Diagnostics.Eventing.Reader.EventLogReader(q))
+                    using (var ev = r.ReadEvent())
+                        if (ev != null)
+                        {
+                            var props = ev.Properties.Select(p => p.Value?.ToString() ?? "").ToList();
+                            type = props.Count > 4 ? props[4] : "";
+                            detail = $"{ev.ProviderName}, {props.Count} fields: " + string.Join(" | ", props.Take(7));
+                            var t = type.ToLowerInvariant();
+                            if (RestartWords.Any(t.Contains)) { Log($"PC shutdown: type=\"{type}\" → restart"); return true; }
+                            if (ShutdownWords.Any(t.Contains)) { Log($"PC shutdown: type=\"{type}\" → shutdown"); return false; }
+                        }
+                }
+                catch (Exception ex) { detail = "event log: " + ex.Message; }
+                if (DateTime.Now >= until) break;
+                System.Threading.Thread.Sleep(250);
+            } while (true);
+            Log($"PC shutdown: type unknown ({detail})");
+            return null;
+        }
+
+        /// <summary>Should the TV be turned off for this shutdown/restart? When it can't tell which one it is and the two
+        /// settings differ, it leaves the TV on – a TV left on is less annoying than one turned off on a restart.</summary>
+        internal static bool TurnOffOnShutdown(Config cfg, int waitMs)
+        {
+            if (cfg.OffShutdown == cfg.OffRestart)
+            {
+                Log("PC shutdown/restart → " + (cfg.OffShutdown ? "turning the TV off" : "leaving the TV on"));
+                return cfg.OffShutdown;
+            }
+            var restart = ShutdownIsRestart(waitMs);
+            if (restart == null) { Log("PC shutdown: can't tell restart from shutdown – leaving the TV on"); return false; }
+            return restart.Value ? cfg.OffRestart : cfg.OffShutdown;
+        }
+
+        static string ShutdownMarker => System.IO.Path.Combine(Config.Dir, "shutdown-handled.txt");
+
+        static void MarkShutdownHandled()
+        {
+            try { System.IO.File.WriteAllText(ShutdownMarker, DateTime.UtcNow.Ticks.ToString()); } catch { }
+        }
+
+        /// <summary>For the service: did the app already deal with this shutdown (in the last 2 minutes)?</summary>
+        internal static bool ShutdownHandledByApp()
+        {
             try
             {
-                var q = new System.Diagnostics.Eventing.Reader.EventLogQuery("System",
-                    System.Diagnostics.Eventing.Reader.PathType.LogName,
-                    "*[System[(EventID=1074) and TimeCreated[timediff(@SystemTime) <= 180000]]]") { ReverseDirection = true };
-                using (var r = new System.Diagnostics.Eventing.Reader.EventLogReader(q))
-                using (var ev = r.ReadEvent())
-                    if (ev != null && ev.Properties.Count > 4) type = ev.Properties[4].Value?.ToString() ?? "";
+                if (!System.IO.File.Exists(ShutdownMarker)) return false;
+                var ok = long.TryParse(System.IO.File.ReadAllText(ShutdownMarker).Trim(), out long t)
+                         && DateTime.UtcNow.Ticks - t < TimeSpan.FromMinutes(2).Ticks;
+                System.IO.File.Delete(ShutdownMarker);
+                return ok;
             }
-            catch { }
-            var t = type.ToLowerInvariant();
-            bool restart = new[] { "restart", "reboot", "ponovn", "neustart", "redémarr", "riavvi", "reinici", "uudelleen", "opnieuw" }.Any(t.Contains);
-            Log($"PC shutdown: type=\"{type}\" → {(restart ? "restart" : "shutdown")}");
-            return restart;
+            catch { return false; }
         }
 
         internal static void Log(string text)
@@ -947,6 +1041,16 @@ namespace LgRemote
         {
             try
             {
+                if (state == 2) return;
+                if (state == 1 && startupOnPending)
+                {
+                    startupOnPending = false;
+                    Log("Display on – turning the TV on (wasn't done at start because the display was off)");
+                    await PowerOnAll();
+                    return;
+                }
+                Log("Display " + (state == 0 ? "off" : "on") + (cfg.DisplayOffAction == 0 ? " – setting is “Do nothing”"
+                    : cfg.DisplayOffAction == 1 ? " – TV screen " + (state == 0 ? "off" : "on") : " – TV " + (state == 0 ? "off" : "on")));
                 if (cfg.DisplayOffAction == 0) return;
                 if (state == 0)
                 {

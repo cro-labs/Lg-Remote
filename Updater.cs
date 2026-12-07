@@ -57,6 +57,43 @@ namespace LgRemote
             }
         }
 
+        /// <summary>What changed between this version and the new one: the CHANGELOG.md sections from the release's tag
+        /// (so skipped versions are included too). Falls back to the release description.</summary>
+        public static async Task<string> GetChanges(Release r)
+        {
+            try
+            {
+                using (var wc = Client())
+                {
+                    wc.Encoding = System.Text.Encoding.UTF8;
+                    var md = await wc.DownloadStringTaskAsync($"https://raw.githubusercontent.com/{AppInfo.Repo}/v{r.Version}/CHANGELOG.md");
+                    var text = ChangesSince(md, AppInfo.Version);
+                    if (text.Length > 0) return text;
+                }
+            }
+            catch (Exception ex) { MainForm.Log("Changelog: " + ex.Message); }
+            return r.Notes ?? "";
+        }
+
+        /// <summary>The "## vX.YY" sections newer than <paramref name="current"/>, newest first.</summary>
+        public static string ChangesSince(string changelog, string current)
+        {
+            var sb = new System.Text.StringBuilder();
+            bool take = false;
+            foreach (var raw in (changelog ?? "").Replace("\r", "").Split('\n'))
+            {
+                var line = raw.TrimEnd();
+                if (line.StartsWith("## "))
+                {
+                    var v = line.Substring(3).Trim().TrimStart('v', 'V').Split(' ', '\t')[0];   // "## v1.07 – 2026-12-03" → "1.07"
+                    take = IsNewer(v, current);
+                }
+                else if (line.StartsWith("# ")) { take = false; continue; }   // the file's title
+                if (take) sb.AppendLine(line);
+            }
+            return sb.ToString().Trim();
+        }
+
         /// <summary>"1.10" > "1.02" > "1.01" – compares the dot-separated numbers.</summary>
         public static bool IsNewer(string remote, string local)
         {
@@ -126,6 +163,7 @@ namespace LgRemote
                 cfg.UpdateCheck = DateTime.Now.Ticks; cfg.Save();
                 if (Updater.IsNewer(r.Version, AppInfo.Version))
                 {
+                    r.Notes = await Updater.GetChanges(r);
                     pendingUpdate = r;
                     Post(new { type = "update", state = "available", version = r.Version, notes = r.Notes ?? "" });
                     if (silent) Log("Update available: " + r.Version);
