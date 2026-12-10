@@ -207,9 +207,12 @@ namespace LgRemote
         /// <summary>values are sent as strings, the way the TV stores them itself ("50", "-40", "medium")</summary>
         public async Task SetSettings(string category, Dictionary<string, object> settings)
         {
-            var asText = settings.ToDictionary(kv => kv.Key, kv => (object)(kv.Value is bool b ? (b ? "true" : "false") : kv.Value?.ToString()));
+            // objects (settings per input, e.g. hdmiPcMode: { hdmi1: true }) are sent as they are
+            var asText = settings.ToDictionary(kv => kv.Key, kv => kv.Value is Dictionary<string, object> ? kv.Value
+                                                                   : (object)(kv.Value is bool b ? (b ? "true" : "false") : kv.Value?.ToString()));
             var prms = Obj("category", category, "settings", asText);
-            var what = string.Join(", ", asText.Select(kv => kv.Key + "=" + kv.Value));
+            var what = string.Join(", ", asText.Select(kv => kv.Key + "=" + (kv.Value is Dictionary<string, object> d
+                ? "{" + string.Join(",", d.Select(x => x.Key + ":" + (x.Value is bool xb ? (xb ? "true" : "false") : x.Value))) + "}" : kv.Value)));
             if (!ssapSettingsDenied)
             {
                 try

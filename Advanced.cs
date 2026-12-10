@@ -87,7 +87,16 @@ namespace LgRemote
             foreach (var k in key.Split('|'))
             {
                 var realKey = k.Replace("{n}", port);
-                try { await tv.SetSettings(cat, TvClient.Obj(realKey, val)); Log("Advanced: " + cat + "." + realKey + " = " + value); }
+                // "a.b" = a setting that is an object per input, e.g. hdmiPcMode.hdmi1 → { "hdmiPcMode": { "hdmi1": true } }
+                Dictionary<string, object> payload;
+                var dot = realKey.IndexOf('.');
+                if (dot > 0)
+                {
+                    object inner = value == "on" ? true : value == "off" ? false : val;
+                    payload = TvClient.Obj(realKey.Substring(0, dot), new Dictionary<string, object> { [realKey.Substring(dot + 1)] = inner });
+                }
+                else payload = TvClient.Obj(realKey, val);
+                try { await tv.SetSettings(cat, payload); Log("Advanced: " + cat + "." + realKey + " = " + value); }
                 catch (Exception ex) { Log("Advanced: " + cat + "." + realKey + " failed: " + ex.Message); }
             }
             if (cat == "other") RememberSent(cat + "." + key, value);
