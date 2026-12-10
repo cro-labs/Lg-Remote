@@ -12,6 +12,10 @@ Tested on the **LG OLED42C5**. It should also work on other 2024/2025 webOS mode
 |---|---|
 | ![Picture](screenshots/picture.jpg) | ![Advanced](screenshots/advanced.jpg) |
 
+| Gaming and PC | Help |
+|---|---|
+| ![Gaming and PC](screenshots/gaming.jpg) | ![Help](screenshots/help.jpg) |
+
 | Power on / off | Information |
 |---|---|
 | ![Power on / off](screenshots/power.jpg) | ![Information](screenshots/information.jpg) |
@@ -19,7 +23,9 @@ Tested on the **LG OLED42C5**. It should also work on other 2024/2025 webOS mode
 ## Features
 - **Remote** – arrows, OK, Back, Home, volume, inputs, power on/off (Wake-on-LAN)
 - **Picture** – picture mode, brightness, contrast, color temperature, gamma, quick profiles (PC work, Game, Movie/HDR, Night) and any number of your own named profiles; Windows HDR on/off and SDR content brightness; automatically picks the HDR/Dolby variant of a mode
-- **Advanced** – dynamic tone mapping (HGIG), peak brightness, TruMotion, color gamut, noise reduction…; VRR & G-Sync, Quick Frame Transport, 144Hz mode, ALLM, FreeSync, game genre, black/white stabiliser, game contrast, black level, sharpness and colour depth, input delay, blue light, dark room mode
+- **Advanced** – dynamic tone mapping (HGIG), peak brightness, TruMotion, color gamut, noise reduction…; Video Range (HDMI black level), Near Black Detail, Expression Enhancer, Just Scan, OLED care (logo luminance, screen shift), turn on via Wi-Fi / LAN
+- **Gaming and PC** – VRR & G-Sync, Quick Frame Transport, 144Hz mode, ALLM, FreeSync, game genre, black/white stabiliser, game contrast, black level, sharpness and colour depth, input delay, blue light, dark room mode; PC connection: input icon (PC mode), 4:4:4 Pass Through, HDMI Deep Colour, Quick Media Switching, SIMPLINK, Dolby Vision PC
+- **Help** – what every TV setting does, in all three languages
 - **Power on / off** – turn the TV on when the PC starts or wakes, off when it shuts down / restarts / sleeps (separate options), off when Windows turns off the display, only if the TV is on the PC input
 - **Several TVs** – switch between TVs; power on/off with the PC handles all of them
 - **Follow Windows display settings** – a TV disabled as a display (Win+P) isn't turned on; enabling/disabling it turns the TV on/off
