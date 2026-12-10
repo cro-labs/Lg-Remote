@@ -97,6 +97,10 @@ h1{font-size:20px;font-weight:600;margin:2px 0 10px}
 .adv small{display:block;color:var(--muted);font-size:11px;line-height:1.25}
 .infohead{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 .infohead h1{margin:0;flex:1}
+.advbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 14px;margin-bottom:12px}
+.advbar label{display:flex;align-items:center;gap:8px}.advbar select{min-width:240px}
+.advbar .dim{color:var(--muted)}.advbar b.mod{font-weight:600}.advbar .mod-tag{margin-left:6px;font-size:11px;color:var(--muted);font-weight:400}
+h2 .for{font-weight:400;font-size:12px;color:var(--muted);margin-left:6px}
 .sub{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.35}
 
 /* ---- buttons ---- */
@@ -129,6 +133,7 @@ input[type=range]:hover::-webkit-slider-thumb{background-image:radial-gradient(c
 input[type=range].temp::-webkit-slider-runnable-track{background:linear-gradient(to right,#ff9a3c,#ffd9a8 45%,#ffffff 50%,#cfe3ff 55%,#7fb2ff)}
 .slider{display:grid;grid-template-columns:130px 1fr 74px;align-items:center;gap:10px;padding:2px 0}
 .slider .val{font-variant-numeric:tabular-nums;text-align:right;font-weight:600}
+.slider.off{opacity:.45}.slider small{display:block;font-size:11px;opacity:.8;font-weight:400}
 .row2{display:grid;grid-template-columns:130px 1fr;align-items:center;gap:10px;padding:3px 0}
 
 /* ---- volume ---- */
@@ -156,13 +161,18 @@ input[type=range].temp::-webkit-slider-runnable-track{background:linear-gradient
 .preset .ico{color:var(--accent);font-size:14px}
 .preset.mine .ico{color:var(--wine)}
 .preset.save{font-weight:400;color:var(--muted)}
+.preset.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.preset.on.mod{border-style:dashed;box-shadow:none}
+.preset .mod-tag{margin-left:6px;font-size:10px;font-weight:400;color:var(--muted)}
 .preset .del{margin-left:4px;font-size:10px;color:var(--muted);opacity:0;padding:0 2px;border-radius:4px}
 .preset:hover .del{opacity:1}.preset .del:hover{color:#fff;background:#c42b1c}
 .tvrow{display:flex;gap:6px;margin-bottom:8px}.tvrow select{flex:1;min-width:0}
 .newprof{display:flex;gap:6px;margin-top:8px}.newprof input{flex:1;min-width:0}
 .preset.save .ico{color:var(--muted)}
 /* description as a tooltip on hover */
-.preset[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:0;top:calc(100% + 6px);z-index:10;width:260px;
+button[data-tip]{position:relative}
+.infohead button[data-tip]:hover::after{left:auto;right:0}
+.preset[data-tip]:hover::after,button[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:0;top:calc(100% + 6px);z-index:10;width:260px;
   padding:8px 10px;border-radius:8px;background:var(--card);border:1px solid var(--border);box-shadow:0 6px 18px rgba(0,0,0,.3);
   font-weight:400;font-size:12px;line-height:1.4;color:var(--fg);white-space:normal;pointer-events:none}
 
@@ -302,12 +312,16 @@ dialog .tv{display:block;width:100%;text-align:left;margin-top:8px}
       <input id="profName" maxlength="40" placeholder="Profile name">
       <button class="accent" id="profSave">Save</button><button id="profCancel">Cancel</button>
     </div>
+    <div class="btns" style="margin-top:10px">
+      <button data-cmd="exportProfiles" data-tip="Saves your own profiles to a file wherever you choose – as a backup or to move them to another PC."><i class="ico">&#xE74E;</i>Export…</button>
+      <button data-cmd="importProfiles" data-tip="Adds profiles from a file saved with Export. If a profile with the same name exists, you'll be asked whether to replace it."><i class="ico">&#xE8B5;</i>Import…</button>
+    </div>
   </div>
   <div class="card" id="winCard">
     <h2><i class="ico">&#xE7F8;</i>Windows (this PC)</h2>
     <div class="sub" style="margin:-4px 0 6px">Windows settings for the TV's display – not settings on the TV.</div>
     <div class="opt"><div class="t">HDR<small>Same as Win + Alt + B</small></div><label class="switch"><input type="checkbox" id="winHdr"><span></span></label></div>
-    <div class="slider"><span>SDR content brightness</span><input type="range" id="winSdr" min="0" max="100" step="1"><span class="val" id="winSdrVal">–</span></div>
+    <div class="slider" id="winSdrRow"><span>SDR content brightness<small id="winSdrNote">Only with HDR on</small></span><input type="range" id="winSdr" min="0" max="100" step="1"><span class="val" id="winSdrVal">–</span></div>
   </div>
   </div>
   <div class="card">
@@ -318,7 +332,7 @@ dialog .tv{display:block;width:100%;text-align:left;margin-top:8px}
     <div class="row2"><span>Gamma</span><select id="gamma"></select></div>
     <div class="row2"><span>Energy saving</span><select id="energy"></select></div>
     <div class="btns" style="margin-top:10px">
-      <button data-cmd="loadPic"><i class="ico">&#xE72C;</i>Load from TV</button>
+      <button data-cmd="loadPic" data-tip="Reads the current picture settings from the TV again and refreshes this page. Use it after changing something with the TV remote – the app doesn't see that on its own. Nothing is sent to the TV."><i class="ico">&#xE72C;</i>Load from TV</button>
       <button data-cmd="screenOff"><i class="ico">&#xE7F4;</i>Screen off</button>
     </div>
     <div class="status-line" id="picStatus"></div>
@@ -330,15 +344,24 @@ dialog .tv{display:block;width:100%;text-align:left;margin-top:8px}
 <!-- ================= ADVANCED ================= -->
 <section class="page" id="adv">
   <div class="infohead"><h1>Advanced</h1><span class="sub" id="advPort" style="margin:0"></span>
-    <button data-cmd="advLoad"><i class="ico">&#xE72C;</i>Load from TV</button></div>
+    <button data-cmd="advLoad" data-tip="Reads the current advanced settings from the TV again and refreshes this page. Use it after changing something with the TV remote – the app doesn't see that on its own. Nothing is sent to the TV."><i class="ico">&#xE72C;</i>Load from TV</button></div>
+  <div class="card advbar">
+    <label><span class="dim">Picture mode</span><select id="advMode"></select></label>
+    <span><span class="dim">Profile</span> <b id="advProf">–</b></span>
+  </div>
+  <div class="card">
+    <h2><i class="ico">&#xE7F4;</i>PC connection<span class="for" id="advForPc"></span></h2>
+    <div id="advPcConn"></div>
+    <div class="sub">For a PC, both should be on: only then does the TV show full 4:4:4 colour (sharp text without coloured edges). The TV doesn't let apps read these – the buttons show what this app sent last.</div>
+  </div>
   <div class="grid two">
     <div class="card">
-      <h2><i class="ico">&#xE91B;</i>Picture processing</h2>
+      <h2><i class="ico">&#xE91B;</i>Picture processing<span class="for" id="advForMode"></span></h2>
       <div id="advPic"></div>
       <div class="sub">Applies to the current picture mode. In Game mode the TV locks some of these.</div>
     </div>
     <div class="card">
-      <h2><i class="ico">&#xE7FC;</i>Gaming and HDMI</h2>
+      <h2><i class="ico">&#xE7FC;</i>Gaming and HDMI<span class="for" id="advForIn"></span></h2>
       <div id="advGame"></div>
       <div class="sub">The TV doesn't let apps read these options. Values in italics and outlined buttons show what this app sent last – if you change an option on the TV, the app won't know.</div>
     </div>
@@ -458,6 +481,8 @@ const I18N = {
   "Maximum": ["Maksimalno", "Maximum"],
   "2.2 (with level)": ["2.2 (s razinom)", "2.2 (mit Stufe)"],
   "Load from TV": ["Učitaj s TV-a", "Vom TV laden"],
+  "Reads the current picture settings from the TV again and refreshes this page. Use it after changing something with the TV remote – the app doesn\'t see that on its own. Nothing is sent to the TV.": ["Ponovno čita trenutne postavke slike s TV-a i osvježava ovu stranicu. Koristi kad nešto promijeniš daljinskim na TV-u – program to sam ne vidi. Ništa se ne šalje TV-u.", "Liest die aktuellen Bildeinstellungen erneut vom TV und aktualisiert diese Seite. Nach Änderungen mit der TV-Fernbedienung verwenden – die App bemerkt sie nicht selbst. Es wird nichts an den TV gesendet."],
+  "Reads the current advanced settings from the TV again and refreshes this page. Use it after changing something with the TV remote – the app doesn\'t see that on its own. Nothing is sent to the TV.": ["Ponovno čita trenutne napredne postavke s TV-a i osvježava ovu stranicu. Koristi kad nešto promijeniš daljinskim na TV-u – program to sam ne vidi. Ništa se ne šalje TV-u.", "Liest die aktuellen erweiterten Einstellungen erneut vom TV und aktualisiert diese Seite. Nach Änderungen mit der TV-Fernbedienung verwenden – die App bemerkt sie nicht selbst. Es wird nichts an den TV gesendet."],
   "Changes apply to the picture mode and input currently active on the TV. SDR and HDR have separate settings.": ["Promjene vrijede za način slike i ulaz koji su trenutno aktivni na TV-u. SDR i HDR imaju zasebne postavke.", "Änderungen gelten für den Bildmodus und Eingang, die gerade am TV aktiv sind. SDR und HDR haben getrennte Einstellungen."],
   "Vivid": ["Živo", "Lebhaft"],
   "Standard": ["Standardno", "Standard"],
@@ -500,6 +525,20 @@ const I18N = {
   "Save": ["Spremi", "Speichern"],
   "Cancel": ["Odustani", "Abbrechen"],
   "Later": ["Kasnije", "Später"],
+  "Only with HDR on": ["Samo kad je HDR uključen", "Nur mit HDR an"],
+  "modified": ["izmijenjeno", "geändert"],
+  "PC connection": ["Veza s računalom", "PC-Verbindung"],
+  "PC mode (4:4:4)": ["PC način (4:4:4)", "PC-Modus (4:4:4)"],
+  "Full 4:4:4 chroma for sharp text. Changes the input icon to PC.": ["Puna kroma 4:4:4 za oštar tekst. Mijenja ikonu ulaza u PC.", "Volles 4:4:4-Chroma für scharfen Text. Ändert das Eingangssymbol auf PC."],
+  "HDMI Ultra HD Deep Colour": ["HDMI Ultra HD Deep Colour", "HDMI Ultra HD Deep Colour"],
+  "Needed for 4K 120 Hz and 4:4:4. The screen goes black for a moment after a change.": ["Potrebno za 4K 120 Hz i 4:4:4. Nakon promjene ekran se nakratko zacrni.", "Nötig für 4K 120 Hz und 4:4:4. Nach einer Änderung wird das Bild kurz schwarz."],
+  "On (4K)": ["Uključeno (4K)", "Ein (4K)"],
+  "For a PC, both should be on: only then does the TV show full 4:4:4 colour (sharp text without coloured edges). The TV doesn't let apps read these – the buttons show what this app sent last.": ["Za računalo oboje treba biti uključeno: tek tada TV prikazuje punu boju 4:4:4 (oštar tekst bez obojenih rubova). TV ne da programima čitati ove postavke – gumbi pokazuju što je program zadnje poslao.", "Für einen PC sollte beides an sein: erst dann zeigt der TV volle 4:4:4-Farbe (scharfer Text ohne Farbsäume). Der TV lässt Apps diese Werte nicht lesen – die Tasten zeigen, was die App zuletzt gesendet hat."],
+  "Profile": ["Profil", "Profil"],
+  "Export…": ["Izvezi…", "Exportieren…"],
+  "Import…": ["Uvezi…", "Importieren…"],
+  "Saves your own profiles to a file wherever you choose – as a backup or to move them to another PC.": ["Sprema tvoje profile u datoteku gdje god želiš – kao kopiju ili za prijenos na drugo računalo.", "Speichert deine Profile in eine Datei deiner Wahl – als Sicherung oder für einen anderen PC."],
+  "Adds profiles from a file saved with Export. If a profile with the same name exists, you'll be asked whether to replace it.": ["Dodaje profile iz datoteke spremljene izvozom. Ako profil s istim imenom postoji, pita te želiš li ga zamijeniti.", "Fügt Profile aus einer exportierten Datei hinzu. Gibt es ein Profil mit gleichem Namen, wirst du gefragt, ob es ersetzt werden soll."],
   "Update now": ["Ažuriraj sada", "Jetzt aktualisieren"],
   "No description for this version.": ["Za ovu verziju nema opisa.", "Keine Beschreibung für diese Version."],
   "Saved": ["Spremljeno", "Gespeichert"],
@@ -672,6 +711,9 @@ const I18N_RX = [
   [/^(.+) \(disabled\)$/, ["$1 (isključen)", "$1 (deaktiviert)"]],
   [/^Update to v(.+)$/, ["Ažuriraj na v$1", "Auf v$1 aktualisieren"]],
   [/^What's new in v(.+)$/, ["Što donosi v$1", "Neu in v$1"]],
+  [/^– for mode: (.+)$/, ["– za način: $1", "– für Modus: $1"]],
+  [/^– HDMI (\d+)$/, ["– HDMI $1", "– HDMI $1"]],
+  [/^– for HDMI (\d+), all picture modes$/, ["– za HDMI $1, svi načini slike", "– für HDMI $1, alle Bildmodi"]],
   [/^Updated (.+)$/, ["Osvježeno $1", "Aktualisiert $1"]],
   [/^On \((.+)\)$/, ["Uključeno ($1)", "Ein ($1)"]],
   [/^(\d+) \(muted\)$/, ["$1 (utišano)", "$1 (stumm)"]],
@@ -775,7 +817,7 @@ $$('.navbtn:not(.act)').forEach(n => n.onclick = () => {
   clearInterval(infoTimer); infoTimer = null;
   if (n.dataset.page === 'info') { send('info'); infoTimer = setInterval(() => { if (!document.hidden) send('info'); }, 3000); }
 });
-let infoTimer = null;
+let infoTimer = null, advMode = null, advPortNo = null;
 const LV = [['off', 'Off'], ['low', 'Low'], ['medium', 'Medium'], ['high', 'High']];
 const ONOFF = [['off', 'Off'], ['on', 'On']];
 const ADV_PIC = [
@@ -792,6 +834,10 @@ const ADV_PIC = [
   ['realCinema', 'Real Cinema', 'Judder-free 24p', ONOFF],
   ['eyeComfortMode', 'Eye comfort', 'Warmer colors', ONOFF],
   ['motionEyeCare', 'Motion Eye Care', '', ONOFF]
+];
+const ADV_PC = [
+  ['hdmiPcMode.hdmi{n}', 'PC mode (4:4:4)', 'Full 4:4:4 chroma for sharp text. Changes the input icon to PC.', null],
+  ['uhdDeepColorHDMI{n}', 'HDMI Ultra HD Deep Colour', 'Needed for 4K 120 Hz and 4:4:4. The screen goes black for a moment after a change.', [['off', 'Off'], ['4k', 'On (4K)']]]
 ];
 const ADV_GAME = [
   ['gameOptimization', 'VRR & G-Sync', 'Variable refresh rate', null],
@@ -821,6 +867,7 @@ function advRow(cat, [key, label, hint, opts]) {
 }
 $('#advPic').innerHTML = ADV_PIC.map(r => advRow('picture', r)).join('');
 $('#advGame').innerHTML = ADV_GAME.map(r => advRow('other', r)).join('');
+$('#advPcConn').innerHTML = ADV_PC.map(r => advRow('other', r)).join('');
 const advLabel = el => el.closest('.adv').querySelector('span').firstChild.textContent.trim();
 $$('#adv select').forEach(s => s.onchange = () => { if (s.value) send('advSet', { cat: s.dataset.cat, key: s.dataset.akey, value: s.value, label: advLabel(s) + ' → ' + s.selectedOptions[0].textContent }); });
 $$('#adv .rng input').forEach(r => {
@@ -851,6 +898,7 @@ function applyAdv(m) {
     g.querySelectorAll('button').forEach(b => b.classList.toggle('act', b.dataset.v === v));
   });
   $('#advPort').textContent = 'PC: HDMI ' + m.port;
+  advPortNo = m.port; $('#advForPc').textContent = '– HDMI ' + m.port; $('#advForIn').textContent = '– for HDMI ' + m.port + ', all picture modes';
 }
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 function rows(list) { return list.map(([l, v, t]) => `<div class="kv"><span>${esc(l)}</span><b class="${t || ''}">${esc(v)}</b></div>`).join(''); }
@@ -881,6 +929,7 @@ $$('#sliders input').forEach(r => {
 $('#temp').oninput = e => { $('#tempVal').textContent = tempLabel(+e.target.value); };
 $('#temp').onchange = e => send('picSet', { key: 'colorTemperature', value: +e.target.value });
 $('#mode').onchange = e => send('picMode', { id: e.target.value });
+$('#advMode').onchange = e => send('picMode', { id: e.target.value });
 $('#gamma').onchange = e => send('picSet', { key: 'gamma', value: e.target.value });
 $('#energy').onchange = e => send('picSet', { key: 'energySaving', value: e.target.value });
 
@@ -1010,6 +1059,7 @@ function applyWin(m) {
   $('#winCard').style.display = m.supported === false ? 'none' : '';
   $('#winHdr').checked = !!m.hdr;
   const r = $('#winSdr'); r.disabled = !m.hdr;
+  $('#winSdrRow').classList.toggle('off', !m.hdr); $('#winSdrNote').style.display = m.hdr ? 'none' : '';
   if (m.sdr > 0) { const v = Math.round((m.sdr - 80) / 4); setRange(r, v); $('#winSdrVal').textContent = Math.round(m.sdr) + ' nits'; }
   else $('#winSdrVal').textContent = '–';
 }
@@ -1037,9 +1087,12 @@ function applyState(s) {
   if ($('#inputs').dataset.h !== ih) { $('#inputs').innerHTML = ih; $('#inputs').dataset.h = ih; $$('#inputs button').forEach(b => b.onclick = () => send('input', { id: b.dataset.in })); }
   // presets
   const esc = t => t.replace(/"/g, '&quot;');
-  const up = s.userProfiles || [];
-  const ph = s.presets.map((p, i) => `<div class="preset" data-i="${i}" data-tip="${esc(p.hint)}"><i class="ico">&#xE91B;</i>${p.name}</div>`).join('')
-    + up.map((p, i) => `<div class="preset mine" data-u="${i}" data-tip="Your profile – ${p.count} settings"><i class="ico">&#xE734;</i><span class="pn">${esc(p.name).replace(/</g, '&lt;')}</span><b class="del" data-del="${i}" title="Delete">✕</b></div>`).join('')
+  const up = s.userProfiles || [], ap = s.activeProfile;
+  // the profile the TV is on: highlighted; dashed + “modified” if it was changed since
+  const act = key => !ap || ap.key !== key ? '' : ap.modified ? ' on mod' : ' on';
+  const tag = key => ap && ap.key === key && ap.modified ? '<span class="mod-tag">modified</span>' : '';
+  const ph = s.presets.map((p, i) => `<div class="preset${act('p:' + p.name)}" data-i="${i}" data-tip="${esc(p.hint)}"><i class="ico">&#xE91B;</i>${p.name}${tag('p:' + p.name)}</div>`).join('')
+    + up.map((p, i) => `<div class="preset mine${act('u:' + p.name)}" data-u="${i}" data-tip="Your profile – ${p.count} settings"><i class="ico">&#xE734;</i><span class="pn">${esc(p.name).replace(/</g, '&lt;')}</span>${tag('u:' + p.name)}<b class="del" data-del="${i}" title="Delete">✕</b></div>`).join('')
     + `<div class="preset save" data-i="save" data-tip="Reads the current picture settings from the TV and saves them as a new profile (same name = overwrite)."><i class="ico">&#xE710;</i>New profile</div>`;
   if ($('#presets').dataset.h !== ph) {
     $('#presets').innerHTML = ph; $('#presets').dataset.h = ph;
@@ -1055,6 +1108,15 @@ function applyState(s) {
   // picture
   const p = s.pic;
   fillSelect($('#mode'), p.modes, p.mode);
+  // Advanced: which picture mode / profile the mode-dependent settings belong to
+  fillSelect($('#advMode'), p.modes, p.mode);
+  const ml = (p.modes.find(x => x.id === p.mode) || {}).label;
+  $('#advForMode').textContent = ml ? '– for mode: ' + ml : '';
+  const apr = s.activeProfile;
+  $('#advProf').innerHTML = apr ? esc(apr.key.slice(2)) + (apr.modified ? '<span class="mod-tag">modified</span>' : '') : '–';
+  // the mode changed while Advanced is open (here, on the TV or by a profile) → its values are different now
+  if (p.mode && advMode && p.mode !== advMode && $('#adv').classList.contains('sel')) send('advLoad');
+  advMode = p.mode;
   for (const [k] of SL) if (p.values[k] != null) { const r = $(`#sliders [data-k=${k}]`); setRange(r, p.values[k]); $('#v_' + k).textContent = p.values[k]; }
   if (p.temp != null) { $('#temp').value = p.temp; $('#tempVal').textContent = tempLabel(p.temp); }
   fillSelect($('#gamma'), p.gammas, p.gamma); fillSelect($('#energy'), p.energies, p.energy);

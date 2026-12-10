@@ -47,7 +47,8 @@ namespace LgRemote
         public string MyProfile = "";     // old single profile (taken over as “My profile”)
         public List<(string name, string data)> Profiles = new List<(string, string)>();   // user picture profiles: "key:value;key:value"
         public long UpdateCheck;          // ticks of the last update check
-        public bool ServiceWanted;        // the user installed the service (so the app can notice when Windows removes or stops it)
+        public bool ServiceWanted;
+        public string LastProfile = "";   // last applied profile: "p:<name>" built-in, "u:<name>" user        // the user installed the service (so the app can notice when Windows removes or stops it)
         public string AdvLast = "";       // last values sent for options the TV won't report: "key:value;key:value"
         public string Lang = DefaultLang();
 
@@ -110,6 +111,7 @@ namespace LgRemote
                         case "advlast": c.AdvLast = v; break;
                         case "updatecheck": long.TryParse(v, out c.UpdateCheck); break;
                         case "service": c.ServiceWanted = v == "1"; break;
+                        case "lastprofile": c.LastProfile = v; break;
                     }
                 }
             }
@@ -130,7 +132,7 @@ namespace LgRemote
                 var lines = new List<string> { "currenttv=" + CurrentTv, "followdisplays=" + B(FollowDisplays),
                     "autostart=" + B(AutoStart), "onstartup=" + B(OnStartup), "onwake=" + B(OnWake),
                     "offshutdown=" + B(OffShutdown), "offsleep=" + B(OffSleep),
-                    "displayoff=" + DisplayOffAction, "wakeoninput=" + B(WakeOnInput), "offrestart=" + B(OffRestart), "lang=" + Lang, "advlast=" + AdvLast, "updatecheck=" + UpdateCheck, "service=" + B(ServiceWanted) };
+                    "displayoff=" + DisplayOffAction, "wakeoninput=" + B(WakeOnInput), "offrestart=" + B(OffRestart), "lang=" + Lang, "advlast=" + AdvLast, "updatecheck=" + UpdateCheck, "service=" + B(ServiceWanted), "lastprofile=" + LastProfile };
                 string Clean(string x) => (x ?? "").Replace("|", "/").Replace("\r", "").Replace("\n", "");
                 foreach (var t in Tvs)
                     if (t.Ip != "" || Tvs.Count == 1) lines.Add("tv=" + string.Join("|", Clean(t.Name), Clean(t.Ip), Clean(t.Key), Clean(t.Mac), Clean(t.PcInput), Clean(t.Display), t.Active ? "1" : "0"));

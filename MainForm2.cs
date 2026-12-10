@@ -470,10 +470,64 @@ namespace LgRemote
             SchedulePush();
         }
 
+        Dictionary<string, string> tvPicture;   // picture settings last read from the TV
+
+        /// <summary>Does the TV's current picture match these profile settings? Only the keys the profile sets count;
+        /// a non-HDR picture mode also matches its HDR version (the profile was applied while the signal was HDR).</summary>
+        static bool Matches(Dictionary<string, string> tvNow, IEnumerable<KeyValuePair<string, string>> profile)
+        {
+            if (tvNow == null) return false;
+            tvNow.TryGetValue("pictureMode", out var curMode);
+            curMode = curMode ?? "";
+            int compared = 0;
+            foreach (var kv in profile)
+            {
+                if (!tvNow.TryGetValue(kv.Key, out var v)) continue;   // the TV doesn't have it in this mode
+                compared++;
+                bool same = kv.Key == "pictureMode" ? MapForSignal(kv.Value, curMode) == curMode : v == kv.Value;
+                if (!same) return false;
+            }
+            return compared > 0;
+        }
+
+        static IEnumerable<KeyValuePair<string, string>> ParseProfile(string data) =>
+            data.Split(';').Select(p => p.Split(new[] { ':' }, 2)).Where(a => a.Length == 2 && a[0].Length > 0)
+                .Select(a => new KeyValuePair<string, string>(a[0], a[1]));
+
+        /// <summary>Which profile is the TV on? Exact match wins (the last applied one first); otherwise the last
+        /// applied profile is shown as “modified”. Key: "p:&lt;name&gt;" built-in, "u:&lt;name&gt;" user profile.</summary>
+        (string key, bool modified) ActiveProfile()
+        {
+            if (tvPicture == null) return (null, false);
+            var all = Presets.Select(p =>
+                {
+                    var set = p.settings.ToDictionary(kv => kv.Key, kv => kv.Value.ToString());
+                    if (p.hdr != null && tvPicture.TryGetValue("pictureMode", out var m) && (m.StartsWith("hdr") || m.StartsWith("dolbyHdr")))
+                        foreach (var kv in p.hdr) set[kv.Key] = kv.Value.ToString();
+                    return (key: "p:" + p.name, set: (IEnumerable<KeyValuePair<string, string>>)set);
+                })
+                .Concat(cfg.Profiles.Select(p => (key: "u:" + p.name, set: ParseProfile(p.data))))
+                .ToList();
+            var last = all.FirstOrDefault(a => a.key == cfg.LastProfile);
+            if (last.key != null && Matches(tvPicture, last.set)) return (last.key, false);
+            var hit = all.Where(a => a.key.StartsWith("u:")).Concat(all.Where(a => a.key.StartsWith("p:")))
+                         .FirstOrDefault(a => Matches(tvPicture, a.set));
+            if (hit.key != null) return (hit.key, false);
+            return last.key != null ? (last.key, true) : (null, false);
+        }
+
+        void RememberProfile(string key)
+        {
+            if (cfg.LastProfile == key) return;
+            cfg.LastProfile = key;
+            cfg.Save();
+        }
+
         async Task ApplyProfile(int index)
         {
             if (index < 0 || index >= cfg.Profiles.Count) return;
             var p = cfg.Profiles[index];
+            RememberProfile("u:" + p.name);
             var d = new Dictionary<string, object>();
             foreach (var part in p.data.Split(';'))
             {
@@ -483,6 +537,142 @@ namespace LgRemote
                 d[part.Substring(0, i)] = int.TryParse(v, out int n) ? (object)n : v;
             }
             await ApplyPreset(p.name, d);
+        }
+
+        // ---------- profiles to / from a file ----------
+        // File: JSON  { "app": "LG TV Remote", "version": "1.08", "profiles": [ { "name": "...", "settings": { "backlight": 51, ... } } ] }
+
+        void ExportProfiles()
+        {
+            if (cfg.Profiles.Count == 0)
+            {
+                Post(new { type = "toast", text = L("Nemaš svojih profila za izvoz.", "You have no profiles of your own to export.", "Keine eigenen Profile zum Exportieren.") });
+                return;
+            }
+            using (var dlg = new SaveFileDialog
+            {
+                Title = L("Izvoz profila", "Export profiles", "Profile exportieren"),
+                Filter = "LG TV Remote profiles (*.lgprofiles)|*.lgprofiles|JSON (*.json)|*.json",
+                FileName = "LG TV Remote profiles " + DateTime.Now.ToString("yyyy-MM-dd") + ".lgprofiles",
+                OverwritePrompt = true,
+            })
+            {
+                if (dlg.ShowDialog(this) != DialogResult.OK) return;
+                try
+                {
+                    var data = new Dictionary<string, object>
+                    {
+                        ["app"] = "LG TV Remote",
+                        ["version"] = AppInfo.Version,
+                        ["profiles"] = cfg.Profiles.Select(p => new Dictionary<string, object>
+                        {
+                            ["name"] = p.name,
+                            ["settings"] = ParseProfile(p.data).ToDictionary(kv => kv.Key,
+                                kv => int.TryParse(kv.Value, out int n) ? (object)n : kv.Value),
+                        }).ToList(),
+                    };
+                    System.IO.File.WriteAllText(dlg.FileName, PrettyJson(new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(data)),
+                        new System.Text.UTF8Encoding(false));
+                    Log($"Profiles exported ({cfg.Profiles.Count}): {dlg.FileName}");
+                    Post(new { type = "toast", text = L($"Izvezeno profila: {cfg.Profiles.Count}.", $"Exported {cfg.Profiles.Count} profile(s).", $"{cfg.Profiles.Count} Profil(e) exportiert.") });
+                }
+                catch (Exception ex)
+                {
+                    Log("Export profiles: " + ex.Message);
+                    MessageBox.Show(this, ex.Message, L("Izvoz profila", "Export profiles", "Profile exportieren"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+            }
+        }
+
+        void ImportProfiles()
+        {
+            var title = L("Uvoz profila", "Import profiles", "Profile importieren");
+            using (var dlg = new OpenFileDialog { Title = title, Filter = "LG TV Remote profiles (*.lgprofiles;*.json)|*.lgprofiles;*.json|All files (*.*)|*.*" })
+            {
+                if (dlg.ShowDialog(this) != DialogResult.OK) return;
+                List<(string name, string data)> found;
+                try { found = ReadProfileFile(System.IO.File.ReadAllText(dlg.FileName)); }
+                catch (Exception ex)
+                {
+                    Log("Import profiles: " + ex.Message);
+                    MessageBox.Show(this, L("Datoteka nije ispravna datoteka s profilima.", "This isn't a valid profiles file.", "Keine gültige Profildatei.") + "\n\n" + ex.Message,
+                        title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+                if (found.Count == 0)
+                {
+                    MessageBox.Show(this, L("U datoteci nema profila.", "The file has no profiles.", "Die Datei enthält keine Profile."), title, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+                var clash = found.Where(f => cfg.Profiles.Any(p => string.Equals(p.name, f.name, StringComparison.OrdinalIgnoreCase))).Select(f => f.name).ToList();
+                bool overwrite = false;
+                if (clash.Count > 0)
+                {
+                    var r = MessageBox.Show(this,
+                        L("Ovi profili već postoje:", "These profiles already exist:", "Diese Profile gibt es schon:") + "\n\n• " + string.Join("\n• ", clash.Take(10)) + (clash.Count > 10 ? "\n…" : "") + "\n\n" +
+                        L("Da – zamijeni ih onima iz datoteke\nNe – zadrži postojeće (uvezi samo nove)",
+                          "Yes – replace them with the ones from the file\nNo – keep the existing ones (import only new)",
+                          "Ja – durch die aus der Datei ersetzen\nNein – vorhandene behalten (nur neue importieren)"),
+                        title, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+                    if (r == DialogResult.Cancel) return;
+                    overwrite = r == DialogResult.Yes;
+                }
+                int added = 0, replaced = 0;
+                foreach (var f in found)
+                {
+                    int i = cfg.Profiles.FindIndex(p => string.Equals(p.name, f.name, StringComparison.OrdinalIgnoreCase));
+                    if (i < 0) { cfg.Profiles.Add(f); added++; }
+                    else if (overwrite) { cfg.Profiles[i] = (cfg.Profiles[i].name, f.data); replaced++; }
+                }
+                cfg.Save();
+                Log($"Profiles imported from {dlg.FileName}: {added} new, {replaced} replaced, {found.Count - added - replaced} skipped");
+                Post(new { type = "toast", text = L($"Uvezeno: {added} novih, {replaced} zamijenjeno.", $"Imported: {added} new, {replaced} replaced.", $"Importiert: {added} neu, {replaced} ersetzt.") });
+                SchedulePush();
+            }
+        }
+
+        /// <summary>Profiles from an export file. Only known picture settings are taken; names are cleaned like when saving.</summary>
+        internal static List<(string name, string data)> ReadProfileFile(string json)
+        {
+            var root = new System.Web.Script.Serialization.JavaScriptSerializer().DeserializeObject(json) as Dictionary<string, object>
+                       ?? throw new FormatException("not a JSON object");
+            if (!(root.TryGetValue("profiles", out var list) && list is object[] arr)) throw new FormatException("no \"profiles\" list");
+            var result = new List<(string, string)>();
+            foreach (var item in arr.OfType<Dictionary<string, object>>())
+            {
+                var name = (item.TryGetValue("name", out var n) ? n?.ToString() : null)?.Replace("|", "/").Trim() ?? "";
+                if (name.Length == 0) continue;
+                if (name.Length > 40) name = name.Substring(0, 40);
+                if (!(item.TryGetValue("settings", out var st) && st is Dictionary<string, object> set)) continue;
+                var parts = set.Where(kv => ProfileKeys.Contains(kv.Key) && kv.Value != null)
+                               .Select(kv => kv.Key + ":" + kv.Value.ToString().Replace(";", "").Replace("|", "")).ToList();
+                if (parts.Count == 0) continue;
+                if (result.Any(r => string.Equals(r.Item1, name, StringComparison.OrdinalIgnoreCase))) continue;   // twice in the file: first one wins
+                result.Add((name, string.Join(";", parts)));
+            }
+            return result;
+        }
+
+        /// <summary>Indents JavaScriptSerializer output so the file is readable (it has no indent option).</summary>
+        static string PrettyJson(string json)
+        {
+            var sb = new System.Text.StringBuilder();
+            int indent = 0; bool str = false;
+            for (int i = 0; i < json.Length; i++)
+            {
+                char c = json[i];
+                if (str) { sb.Append(c); if (c == '\\') sb.Append(json[++i]); else if (c == '"') str = false; continue; }
+                switch (c)
+                {
+                    case '"': str = true; sb.Append(c); break;
+                    case '{': case '[': sb.Append(c).Append("\r\n").Append(' ', ++indent * 2); break;
+                    case '}': case ']': sb.Append("\r\n").Append(' ', --indent * 2).Append(c); break;
+                    case ',': sb.Append(c).Append("\r\n").Append(' ', indent * 2); break;
+                    case ':': sb.Append(": "); break;
+                    default: sb.Append(c); break;
+                }
+            }
+            return sb.ToString();
         }
 
         void DeleteProfile(int index)
@@ -520,7 +710,9 @@ namespace LgRemote
 
         async Task LoadPicture()
         {
-            var s = await tv.GetSettings("picture", Sliders.Select(x => x.key).Concat(new[] { "pictureMode", "energySaving", "colorTemperature", "gamma" }).ToArray());
+            var s = await tv.GetSettings("picture", Sliders.Select(x => x.key).Concat(new[] { "pictureMode", "energySaving", "colorTemperature", "gamma" })
+                                                    .Concat(ProfileKeys).Distinct().ToArray());
+            tvPicture = s.Where(kv => kv.Value != null).ToDictionary(kv => kv.Key, kv => kv.Value.ToString());
             picLoading = true;
             try
             {

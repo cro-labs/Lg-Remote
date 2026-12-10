@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.08 – 2026-12-10
+
+### New
+- **PC connection card** (Advanced tab) – **PC mode (4:4:4)** for full chroma and sharp text, and **HDMI Ultra HD Deep Colour** (needed for 4K 120 Hz and 4:4:4), for the HDMI input the PC is on. Both used to be buried in the TV's menus.
+- **Picture mode bar on the Advanced tab** – shows and changes the current picture mode and shows the active profile, so you know which mode the picture-processing settings belong to. Card titles now say what they apply to (“for mode: …” / “for HDMI 1, all picture modes”).
+- **Active profile is highlighted** – the profile the TV is on gets an outline; if you changed settings since, it's dashed and marked “modified”.
+- **Export and import profiles** – save your own profiles to a file wherever you like (`.lgprofiles` / `.json`) and load them back, e.g. on another PC.
+
+### Improved
+- The “SDR content brightness” slider is dimmed with a note while Windows HDR is off (it only works with HDR on).
+- “Load from TV” buttons explain what they do (hover over them).
+
 ## v1.07 – 2026-12-07
 
 ### New

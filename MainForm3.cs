@@ -66,6 +66,13 @@ namespace LgRemote
         void PostStatus() => Post(new { type = "status", text = lblStatus.Text, color = Hex(lblStatus.ForeColor), connected = tv != null && tv.Connected });
 
         bool pushPending;
+        object ActiveProfileForUi()
+        {
+            if (tv == null || !tv.Connected) return null;
+            var (key, modified) = ActiveProfile();
+            return key == null ? null : new { key, modified };
+        }
+
         void SchedulePush()
         {
             if (!webMode || pushPending) return;
@@ -97,6 +104,7 @@ namespace LgRemote
                 apps = apps.Select(a => new { a.id, a.title }).ToArray(),
                 presets = Presets.Select(p => new { p.name, p.hint }).ToArray(),
                 userProfiles = cfg.Profiles.Select(p => new { name = p.name, count = p.data.Split(';').Length }).ToList(),
+                activeProfile = ActiveProfileForUi(),
                 pic = new
                 {
                     modes = currentModes.Select(m => new { m.id, m.label }).ToArray(),
@@ -194,7 +202,7 @@ namespace LgRemote
                             break;
                         }
                     case "loadPic": if (tv != null && tv.Connected) await Do(LoadPicture); break;
-                    case "advLoad": if (tv != null && tv.Connected) await Do(LoadAdvanced); break;
+                    case "advLoad": if (tv != null && tv.Connected) await Do(async () => { await LoadPicture(); await LoadAdvanced(); }); break;   // picture too: the bar shows the mode
                     case "advSet": { var c = S("cat"); var k = S("key"); var v = S("value"); var l = S("label"); await Do(() => SetAdvanced(c, k, v, l)); break; }
                     case "info":
                         if (infoBusy || !Visible || WindowState == FormWindowState.Minimized) return;   // in the tray / minimized: do nothing
@@ -217,12 +225,15 @@ namespace LgRemote
                     case "preset":
                         {
                             var p = Presets[Math.Max(0, Math.Min(Presets.Length - 1, I("index")))];
+                            RememberProfile("p:" + p.name);
                             await Do(() => ApplyPreset(p.name, p.settings, p.hdr));
                             break;
                         }
                     case "userProfile": { int i = Convert.ToInt32(m["index"]); await Do(() => ApplyProfile(i)); break; }
                     case "saveProfile": { var n = S("name"); await Do(() => SaveProfile(n)); break; }
                     case "deleteProfile": DeleteProfile(Convert.ToInt32(m["index"])); break;
+                    case "exportProfiles": ExportProfiles(); break;
+                    case "importProfiles": ImportProfiles(); break;
                     case "saveComp":
                         {
                             if (m["cfg"] is Dictionary<string, object> c)
