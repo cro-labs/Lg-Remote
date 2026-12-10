@@ -58,6 +58,27 @@ namespace LgRemote
                 }
                 catch { }
             }
+            // extra settings the TV lets apps read (category:key[.sub])
+            foreach (var id in new[] { "picture:blackLevel.unknown", "network:wolwowlOnOff" })
+            {
+                var c = id.Substring(0, id.IndexOf(':')); var key = id.Substring(id.IndexOf(':') + 1);
+                string sub = null;
+                if (key.Contains(".")) { sub = key.Substring(key.IndexOf('.') + 1); key = key.Substring(0, key.IndexOf('.')); }
+                try
+                {
+                    var s = await tv.GetSettings(c, key);
+                    if (s.TryGetValue(key, out var v))
+                    {
+                        if (v is Dictionary<string, object> d)
+                        {
+                            var mine = sub != null && d.TryGetValue(sub, out var sv) ? sv : d.TryGetValue("hdmi" + port, out var pv) ? pv : d.Values.FirstOrDefault();
+                            vals["other." + id] = mine?.ToString().ToLowerInvariant();
+                        }
+                        else vals["other." + id] = v?.ToString().ToLowerInvariant();
+                    }
+                }
+                catch { }
+            }
             var msg = string.Join(", ", failed);
             if (failed.Count > 0 && msg != lastAdvFailed) Log("Advanced: TV didn't return " + msg);   // log each change only once
             lastAdvFailed = msg;
