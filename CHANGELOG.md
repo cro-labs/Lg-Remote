@@ -4,7 +4,7 @@
 
 ### New
 - **Help tab** – explains what every TV setting in the app does, so there's no need to search the internet.
-- **Gaming tab** – the Game Optimizer settings (VRR, ALLM, Black Stabiliser…) and the PC connection card moved here from the Advanced tab, so the window is shorter.
+- **Gaming and PC tab** – the Game Optimizer settings (VRR, ALLM, Black Stabiliser…) and the PC connection card moved here from the Advanced tab, so the window is shorter.
 - **More TV settings** card (Advanced tab), all tested on an OLED42C5:
   - **Video Range** (Auto / Limited / Full) – the HDMI black level; Full for a PC. Read from the TV.
   - **Near Black Detail** and **Expression Enhancer**.
