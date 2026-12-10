@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.09 – 2026-12-10
+
+### Fixed
+- **PC connection card now works on 2025 TVs.** The v1.08 switches used names the TV ignores; they were replaced with ones tested on an OLED42C5:
+  - **Input icon** (PC / Game console) – on newer TVs the PC icon *is* PC mode. Note: it also renames the input, and the TV may reset 4:4:4.
+  - **4:4:4 Pass Through** – full 4:4:4 chroma; shows the real state read from the TV.
+  - **HDMI Deep Colour** (Off / 4K) – for the current input.
+
+### New
+- **Quick Media Switching**, **SIMPLINK (HDMI-CEC)** and **Dolby Vision PC** on the PC connection card – the rest of the TV's HDMI Settings menu.
+
 ## v1.08 – 2026-12-10
 
 ### New

@@ -528,11 +528,16 @@ const I18N = {
   "Only with HDR on": ["Samo kad je HDR uključen", "Nur mit HDR an"],
   "modified": ["izmijenjeno", "geändert"],
   "PC connection": ["Veza s računalom", "PC-Verbindung"],
-  "PC mode (4:4:4)": ["PC način (4:4:4)", "PC-Modus (4:4:4)"],
-  "Full 4:4:4 chroma for sharp text. Changes the input icon to PC.": ["Puna kroma 4:4:4 za oštar tekst. Mijenja ikonu ulaza u PC.", "Volles 4:4:4-Chroma für scharfen Text. Ändert das Eingangssymbol auf PC."],
-  "HDMI Ultra HD Deep Colour": ["HDMI Ultra HD Deep Colour", "HDMI Ultra HD Deep Colour"],
-  "Needed for 4K 120 Hz and 4:4:4. The screen goes black for a moment after a change.": ["Potrebno za 4K 120 Hz i 4:4:4. Nakon promjene ekran se nakratko zacrni.", "Nötig für 4K 120 Hz und 4:4:4. Nach einer Änderung wird das Bild kurz schwarz."],
-  "On (4K)": ["Uključeno (4K)", "Ein (4K)"],
+  "4:4:4 Pass Through": ["4:4:4 Pass Through", "4:4:4 Pass Through"],
+  "No black screen when the frame rate changes (QMS-VRR)": ["Bez crnog ekrana kad se promijeni broj sličica (QMS-VRR)", "Kein schwarzes Bild beim Wechsel der Bildrate (QMS-VRR)"],
+  "Control of HDMI devices – also why the TV can switch inputs or turn on by itself": ["Upravljanje HDMI uređajima – i razlog zašto TV sam mijenja ulaz ili se pali", "Steuerung von HDMI-Geräten – auch der Grund, warum der TV selbst den Eingang wechselt oder einschaltet"],
+  "Dolby Vision from a PC (Windows HDR)": ["Dolby Vision s računala (Windows HDR)", "Dolby Vision vom PC (Windows HDR)"],
+  "Full 4:4:4 chroma for sharp text.": ["Puna kroma 4:4:4 za oštar tekst.", "Volles 4:4:4-Chroma für scharfen Text."],
+  "Input icon": ["Ikona ulaza", "Eingangssymbol"],
+  "PC = PC mode (sharp text). Also renames the input and the TV may reset 4:4:4 – check it after a change.": ["PC = PC način (oštar tekst). Mijenja i naziv ulaza, a TV može promijeniti 4:4:4 – provjeri ga nakon promjene.", "PC = PC-Modus (scharfer Text). Benennt auch den Eingang um, und der TV kann 4:4:4 zurücksetzen – danach prüfen."],
+  "Game console": ["Igraća konzola", "Spielkonsole"],
+  "HDMI Deep Colour": ["HDMI Deep Colour", "HDMI Deep Colour"],
+  "Needed for 4K 120 Hz and 4:4:4. Applies to the current input. The screen goes black for a moment after a change.": ["Potrebno za 4K 120 Hz i 4:4:4. Vrijedi za trenutni ulaz. Nakon promjene ekran se nakratko zacrni.", "Nötig für 4K 120 Hz und 4:4:4. Gilt für den aktuellen Eingang. Nach einer Änderung wird das Bild kurz schwarz."],
   "For a PC, both should be on: only then does the TV show full 4:4:4 colour (sharp text without coloured edges). The TV doesn't let apps read these – the buttons show what this app sent last.": ["Za računalo oboje treba biti uključeno: tek tada TV prikazuje punu boju 4:4:4 (oštar tekst bez obojenih rubova). TV ne da programima čitati ove postavke – gumbi pokazuju što je program zadnje poslao.", "Für einen PC sollte beides an sein: erst dann zeigt der TV volle 4:4:4-Farbe (scharfer Text ohne Farbsäume). Der TV lässt Apps diese Werte nicht lesen – die Tasten zeigen, was die App zuletzt gesendet hat."],
   "Profile": ["Profil", "Profil"],
   "Export…": ["Izvezi…", "Exportieren…"],
@@ -836,8 +841,12 @@ const ADV_PIC = [
   ['motionEyeCare', 'Motion Eye Care', '', ONOFF]
 ];
 const ADV_PC = [
-  ['hdmiPcMode.hdmi{n}', 'PC mode (4:4:4)', 'Full 4:4:4 chroma for sharp text. Changes the input icon to PC.', null],
-  ['uhdDeepColorHDMI{n}', 'HDMI Ultra HD Deep Colour', 'Needed for 4K 120 Hz and 4:4:4. The screen goes black for a moment after a change.', [['off', 'Off'], ['4k', 'On (4K)']]]
+  ['eim:icon', 'Input icon', 'PC = PC mode (sharp text). Also renames the input and the TV may reset 4:4:4 – check it after a change.', [['pc', 'PC'], ['gameconsole', 'Game console']]],
+  ['444BypassHDMI{n}', '4:4:4 Pass Through', 'Full 4:4:4 chroma for sharp text.', ONOFF],
+  ['uhdDeepColor', 'HDMI Deep Colour', 'Needed for 4K 120 Hz and 4:4:4. Applies to the current input. The screen goes black for a moment after a change.', [['off', 'Off'], ['4k', '4K']]],
+  ['qmsVrr', 'Quick Media Switching', 'No black screen when the frame rate changes (QMS-VRR)', ONOFF],
+  ['simplinkEnable', 'SIMPLINK (HDMI-CEC)', 'Control of HDMI devices – also why the TV can switch inputs or turn on by itself', ONOFF],
+  ['enableDolbyVisionPC', 'Dolby Vision PC', 'Dolby Vision from a PC (Windows HDR)', ONOFF]
 ];
 const ADV_GAME = [
   ['gameOptimization', 'VRR & G-Sync', 'Variable refresh rate', null],

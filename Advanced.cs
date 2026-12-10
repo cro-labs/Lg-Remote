@@ -47,6 +47,17 @@ namespace LgRemote
                 }
                 catch (Exception ex) { failed.Add(key + " (" + ex.Message + ")"); }
             }
+            // HDMI settings the TV does let apps read (per input)
+            foreach (var id in new[] { "444BypassHDMI{n}", "simplinkEnable", "qmsVrr", "enableDolbyVisionPC" })
+            {
+                try
+                {
+                    var key = id.Replace("{n}", port);
+                    var s = await tv.GetSettings("other", key);
+                    if (s.TryGetValue(key, out var v)) vals["other." + id] = v?.ToString();
+                }
+                catch { }
+            }
             var msg = string.Join(", ", failed);
             if (failed.Count > 0 && msg != lastAdvFailed) Log("Advanced: TV didn't return " + msg);   // log each change only once
             lastAdvFailed = msg;
@@ -84,9 +95,30 @@ namespace LgRemote
             if (int.TryParse(value, out int n)) val = n;
             else if (value == "true" || value == "false") val = value == "true";
             // "a|b" = send several keys one after another (the TV ignores keys it doesn't use)
+            if (key == "eim:icon")
+            {
+                // input icon (PC, Game console…) – on newer TVs this is what PC mode is
+                var iconLabel = value == "pc" ? "PC" : value == "gameconsole" ? "Game Console" : value;
+                try
+                {
+                    await tv.Luna("com.webos.service.eim/setDeviceInfo", TvClient.Obj("id", "HDMI_" + port, "icon", value + ".png", "label", iconLabel));
+                    Log("Advanced: input icon HDMI_" + port + " = " + value);
+                }
+                catch (Exception ex) { Log("Advanced: input icon failed: " + ex.Message); }
+                RememberSent("other." + key, value);
+                Post(new { type = "toast", text = "Sent to the TV: " + iconLabel });
+                // the TV resets 4:4:4 etc. to the icon's defaults – read the real state again once it has settled
+                await Task.Delay(2000);
+                await LoadAdvanced();
+                return;
+            }
             foreach (var k in key.Split('|'))
             {
                 var realKey = k.Replace("{n}", port);
+                // "picture:key" = send this key in another category than the row's
+                var kcat = cat;
+                int colon = realKey.IndexOf(':');
+                if (colon > 0) { kcat = realKey.Substring(0, colon); realKey = realKey.Substring(colon + 1); }
                 // "a.b" = a setting that is an object per input, e.g. hdmiPcMode.hdmi1 → { "hdmiPcMode": { "hdmi1": true } }
                 Dictionary<string, object> payload;
                 var dot = realKey.IndexOf('.');
@@ -96,8 +128,8 @@ namespace LgRemote
                     payload = TvClient.Obj(realKey.Substring(0, dot), new Dictionary<string, object> { [realKey.Substring(dot + 1)] = inner });
                 }
                 else payload = TvClient.Obj(realKey, val);
-                try { await tv.SetSettings(cat, payload); Log("Advanced: " + cat + "." + realKey + " = " + value); }
-                catch (Exception ex) { Log("Advanced: " + cat + "." + realKey + " failed: " + ex.Message); }
+                try { await tv.SetSettings(kcat, payload); Log("Advanced: " + kcat + "." + realKey + " = " + value); }
+                catch (Exception ex) { Log("Advanced: " + kcat + "." + realKey + " failed: " + ex.Message); }
             }
             if (cat == "other") RememberSent(cat + "." + key, value);
             Post(new { type = "toast", text = "Sent to the TV: " + label });
