@@ -64,10 +64,10 @@ The output is a single file: `bin\Release\net48\LG_TV_Remote.exe` (the WebView2 
 | `Manifest.cs` | pairing manifest |
 | `MainForm*.cs` | main window, bridge to the HTML UI, picture settings, power handling |
 | `TvService.cs` | Windows service |
-| `Info.cs`, `Advanced.cs` | Information and Advanced tabs |
-| `WebUi.cs`, `web/index.html` | HTML/CSS UI hosted in WebView2 |
+| `Info.cs`, `Advanced.cs` | Information tab; TV settings on the Advanced and Gaming and PC tabs |
+| `WebUi.cs`, `web/index.html` | HTML/CSS UI hosted in WebView2, including the Help texts and HR/DE translations |
 | `Theme.cs`, `UiKit.cs` | theme and fallback WinForms UI |
-| `Version.cs` | app version (currently 1.07) and the GitHub repo used for updates |
+| `Version.cs` | app version and the GitHub repo used for updates |
 | `MultiTv.cs` | several TVs and following the Windows display setup |
 | `Updater.cs` | update check and self-update via GitHub Releases |
 
