@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.10 – 2026-12-10
+
+### New
+- **Help tab** – explains what every TV setting in the app does, so there's no need to search the internet.
+- **Gaming tab** – the Game Optimizer settings (VRR, ALLM, Black Stabiliser…) and the PC connection card moved here from the Advanced tab, so the window is shorter.
+- **More TV settings** card (Advanced tab), all tested on an OLED42C5:
+  - **Video Range** (Auto / Limited / Full) – the HDMI black level; Full for a PC. Read from the TV.
+  - **Near Black Detail** and **Expression Enhancer**.
+  - **Just Scan** – the whole picture 1:1, without cutting the edges.
+  - **Logo Luminance Adjustment** and **Screen Shift** – OLED care for static parts like the taskbar.
+  - **Turn on via Wi-Fi / LAN** – lets this app turn the TV on over the network. Read from the TV.
+
 ## v1.09 – 2026-12-10
 
 ### Fixed

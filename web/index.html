@@ -65,6 +65,13 @@ main::-webkit-scrollbar{width:10px} main::-webkit-scrollbar-thumb{background:var
 h1{font-size:20px;font-weight:600;margin:2px 0 10px}
 .page{display:none;animation:fade .2s ease}
 .page.sel{display:block}
+#helpBody .card{margin-bottom:8px}
+#helpBody .helphead{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+#helpBody .tabtag{background:var(--accent);color:var(--accent-fg);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}
+#helpBody .arrow{color:var(--muted);font-weight:400}
+#helpBody dl{margin:0;display:grid;grid-template-columns:minmax(170px,240px) 1fr;gap:8px 18px}
+#helpBody dt{font-weight:600}
+#helpBody dd{margin:0;color:var(--muted);line-height:1.45}
 @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px}
 .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;box-shadow:var(--shadow)}
@@ -214,8 +221,10 @@ dialog .tv{display:block;width:100%;text-align:left;margin-top:8px}
   <div class="navbtn sel" data-page="remote"><i class="ico">&#xE7F4;</i>Remote</div>
   <div class="navbtn" data-page="picture"><i class="ico">&#xE91B;</i>Picture</div>
   <div class="navbtn" data-page="adv"><i class="ico">&#xE9E9;</i>Advanced</div>
+  <div class="navbtn" data-page="game"><i class="ico">&#xE7FC;</i>Gaming</div>
   <div class="navbtn" data-page="power"><i class="ico">&#xE7E8;</i>Power on / off</div>
   <div class="navbtn" data-page="info"><i class="ico">&#xE946;</i>Information</div>
+  <div class="navbtn" data-page="help"><i class="ico">&#xE897;</i>Help</div>
   <div class="navsep"></div>
   <div class="navbtn act" data-act="toTray" title="Keeps running in the background (icon next to the clock)"><i class="ico">&#xE921;</i>Minimize to tray</div>
   <div class="navbtn act exit" data-act="exit" title="Close the program completely"><i class="ico">&#xE711;</i>Exit</div>
@@ -342,17 +351,12 @@ dialog .tv{display:block;width:100%;text-align:left;margin-top:8px}
 </section>
 
 <!-- ================= ADVANCED ================= -->
-<section class="page" id="adv">
+<section class="page advpage" id="adv">
   <div class="infohead"><h1>Advanced</h1><span class="sub" id="advPort" style="margin:0"></span>
     <button data-cmd="advLoad" data-tip="Reads the current advanced settings from the TV again and refreshes this page. Use it after changing something with the TV remote – the app doesn't see that on its own. Nothing is sent to the TV."><i class="ico">&#xE72C;</i>Load from TV</button></div>
   <div class="card advbar">
     <label><span class="dim">Picture mode</span><select id="advMode"></select></label>
     <span><span class="dim">Profile</span> <b id="advProf">–</b></span>
-  </div>
-  <div class="card">
-    <h2><i class="ico">&#xE7F4;</i>PC connection<span class="for" id="advForPc"></span></h2>
-    <div id="advPcConn"></div>
-    <div class="sub">For sharp text from a PC: input icon PC and 4:4:4 Pass Through on. Values in italics can't be read from the TV – they show what this app sent last.</div>
   </div>
   <div class="grid two">
     <div class="card">
@@ -361,11 +365,35 @@ dialog .tv{display:block;width:100%;text-align:left;margin-top:8px}
       <div class="sub">Applies to the current picture mode. In Game mode the TV locks some of these.</div>
     </div>
     <div class="card">
-      <h2><i class="ico">&#xE7FC;</i>Gaming and HDMI<span class="for" id="advForIn"></span></h2>
+      <h2><i class="ico">&#xE9F5;</i>More TV settings</h2>
+      <div id="advExtra"></div>
+      <div class="sub">Video Range and Turn on via Wi-Fi / LAN are read from the TV; the others show what this app sent last.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= GAMING ================= -->
+<section class="page advpage" id="game">
+  <div class="infohead"><h1>Gaming</h1>
+    <button data-cmd="advLoad" data-tip="Reads the current settings from the TV again and refreshes this page. Nothing is sent to the TV."><i class="ico">&#xE72C;</i>Load from TV</button></div>
+  <div class="grid two">
+    <div class="card">
+      <h2><i class="ico">&#xE7FC;</i>Game Optimizer and HDMI<span class="for" id="advForIn"></span></h2>
       <div id="advGame"></div>
       <div class="sub">The TV doesn't let apps read these options. Values in italics and outlined buttons show what this app sent last – if you change an option on the TV, the app won't know.</div>
     </div>
+    <div class="card">
+      <h2><i class="ico">&#xE7F4;</i>PC connection<span class="for" id="advForPc"></span></h2>
+      <div id="advPcConn"></div>
+      <div class="sub">For sharp text from a PC: input icon PC and 4:4:4 Pass Through on. Values in italics can't be read from the TV – they show what this app sent last.</div>
+    </div>
   </div>
+</section>
+
+<!-- ================= HELP ================= -->
+<section class="page" id="help">
+  <div class="infohead"><h1>Help</h1><span class="sub" style="margin:0">What each TV setting does</span></div>
+  <div id="helpBody" class="notr"></div>
 </section>
 
 <!-- ================= INFORMATION ================= -->
@@ -532,6 +560,32 @@ const I18N = {
   "No black screen when the frame rate changes (QMS-VRR)": ["Bez crnog ekrana kad se promijeni broj sličica (QMS-VRR)", "Kein schwarzes Bild beim Wechsel der Bildrate (QMS-VRR)"],
   "Control of HDMI devices – also why the TV can switch inputs or turn on by itself": ["Upravljanje HDMI uređajima – i razlog zašto TV sam mijenja ulaz ili se pali", "Steuerung von HDMI-Geräten – auch der Grund, warum der TV selbst den Eingang wechselt oder einschaltet"],
   "Dolby Vision from a PC (Windows HDR)": ["Dolby Vision s računala (Windows HDR)", "Dolby Vision vom PC (Windows HDR)"],
+  "Limited": ["Ograničeno", "Begrenzt"],
+  "Full": ["Puno", "Voll"],
+  "Detail": ["Detalji", "Details"],
+  "Light": ["Slabo", "Leicht"],
+  "Gaming": ["Igre", "Gaming"],
+  "Help": ["Pomoć", "Hilfe"],
+  "What each TV setting does": ["Što radi koja postavka TV-a", "Was jede TV-Einstellung bewirkt"],
+  "Game Optimizer and HDMI": ["Game Optimizer i HDMI", "Game Optimizer und HDMI"],
+  "Reads the current settings from the TV again and refreshes this page. Nothing is sent to the TV.": ["Ponovno čita trenutne postavke s TV-a i osvježava ovu stranicu. Ništa se ne šalje TV-u.", "Liest die aktuellen Einstellungen erneut vom TV und aktualisiert diese Seite. Es wird nichts an den TV gesendet."],
+  "More TV settings": ["Ostale postavke TV-a", "Weitere TV-Einstellungen"],
+  "Video Range and Turn on via Wi-Fi / LAN are read from the TV; the others show what this app sent last.": ["Video Range i Uključi putem Wi-Fi / LAN čitaju se s TV-a; ostale pokazuju što je program zadnje poslao.", "Videobereich und Über WLAN / LAN einschalten werden vom TV gelesen; die anderen zeigen, was die App zuletzt gesendet hat."],
+  "Video Range": ["Video Range", "Videobereich"],
+  "HDMI black level – Full for a PC, Limited for most TV boxes and consoles": ["HDMI razina crne – Full za računalo, Limited za većinu TV boxova i konzola", "HDMI-Schwarzwert – Full für einen PC, Limited für die meisten TV-Boxen und Konsolen"],
+  "Near Black Detail": ["Near Black Detail", "Near Black Detail"],
+  "Brightens or darkens details close to black": ["Posvjetljuje ili zatamnjuje detalje blizu crne", "Hellt Details nahe Schwarz auf oder dunkelt sie ab"],
+  "Expression Enhancer": ["Expression Enhancer", "Expression Enhancer"],
+  "Highlight": ["Isticanje", "Hervorhebung"],
+  "Just Scan": ["Just Scan", "Just Scan"],
+  "Shows the whole picture 1:1, without cutting the edges": ["Prikazuje cijelu sliku 1:1, bez rezanja rubova", "Zeigt das ganze Bild 1:1, ohne die Ränder abzuschneiden"],
+  "Logo Luminance Adjustment": ["Prilagodba svjetline logotipa", "Logo-Helligkeitsanpassung"],
+  "OLED care – dims static parts like the taskbar": ["Zaštita OLED-a – zatamnjuje statične dijelove poput trake zadataka", "OLED-Pflege – dunkelt statische Teile wie die Taskleiste ab"],
+  "Strong": ["Jako", "Stark"],
+  "Screen Shift": ["Pomak zaslona", "Bildverschiebung"],
+  "OLED care – moves the picture slightly now and then": ["Zaštita OLED-a – povremeno malo pomakne sliku", "OLED-Pflege – verschiebt das Bild ab und zu leicht"],
+  "Turn on via Wi-Fi / LAN": ["Uključi putem Wi-Fi / LAN", "Über WLAN / LAN einschalten"],
+  "Lets this app turn the TV on over the network": ["Omogućuje programu da TV upali preko mreže", "Lässt diese App den TV über das Netzwerk einschalten"],
   "Full 4:4:4 chroma for sharp text.": ["Puna kroma 4:4:4 za oštar tekst.", "Volles 4:4:4-Chroma für scharfen Text."],
   "Input icon": ["Ikona ulaza", "Eingangssymbol"],
   "PC = PC mode (sharp text). Also renames the input and the TV may reset 4:4:4 – check it after a change.": ["PC = PC način (oštar tekst). Mijenja i naziv ulaza, a TV može promijeniti 4:4:4 – provjeri ga nakon promjene.", "PC = PC-Modus (scharfer Text). Benennt auch den Eingang um, und der TV kann 4:4:4 zurücksetzen – danach prüfen."],
@@ -791,6 +845,7 @@ function setLang(l, save) {
   document.documentElement.lang = ['hr', 'en', 'de'][LANG];
   trBusy = true; try { trAll(document.body, true); } finally { trBusy = false; }
   document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('sel', b.dataset.l === ['hr', 'en', 'de'][LANG]));
+  if (typeof renderHelp === 'function') renderHelp();
   if (save) { send('lang', { lang: ['hr', 'en', 'de'][LANG] }); setTimeout(() => typeof ensureFit === 'function' && ensureFit(), 150); }   // only grows if needed; never shrinks or jumps
 }
 
@@ -818,7 +873,8 @@ $$('.navbtn:not(.act)').forEach(n => n.onclick = () => {
   $$('.page').forEach(p => p.classList.toggle('sel', p.id === n.dataset.page));
   setTimeout(ensureFit, 60);
   if (n.dataset.page === 'picture') { send('loadPic'); send('winLoad'); }
-  if (n.dataset.page === 'adv') send('advLoad');
+  if (n.dataset.page === 'adv' || n.dataset.page === 'game') send('advLoad');
+  if (n.dataset.page === 'help') renderHelp();
   clearInterval(infoTimer); infoTimer = null;
   if (n.dataset.page === 'info') { send('info'); infoTimer = setInterval(() => { if (!document.hidden) send('info'); }, 3000); }
 });
@@ -847,6 +903,15 @@ const ADV_PC = [
   ['qmsVrr', 'Quick Media Switching', 'No black screen when the frame rate changes (QMS-VRR)', ONOFF],
   ['simplinkEnable', 'SIMPLINK (HDMI-CEC)', 'Control of HDMI devices – also why the TV can switch inputs or turn on by itself', ONOFF],
   ['enableDolbyVisionPC', 'Dolby Vision PC', 'Dolby Vision from a PC (Windows HDR)', ONOFF]
+];
+const ADV_EXTRA = [
+  ['picture:blackLevel.unknown', 'Video Range', 'HDMI black level – Full for a PC, Limited for most TV boxes and consoles', [['auto', 'Auto'], ['low', 'Limited'], ['high', 'Full']]],
+  ['picture:nearBlackDetail', 'Near Black Detail', 'Brightens or darkens details close to black', { min: -10, max: 10 }],
+  ['picture:expressionEnhancer', 'Expression Enhancer', '', [['off', 'Off'], ['detail', 'Detail'], ['highlight', 'Highlight']]],
+  ['aspectRatio:justScan', 'Just Scan', 'Shows the whole picture 1:1, without cutting the edges', [['auto', 'Auto'], ['on', 'On'], ['off', 'Off']]],
+  ['picture:logoLuminanceAdjust', 'Logo Luminance Adjustment', 'OLED care – dims static parts like the taskbar', [['off', 'Off'], ['light', 'Light'], ['strong', 'Strong']]],
+  ['picture:screenShift', 'Screen Shift', 'OLED care – moves the picture slightly now and then', ONOFF],
+  ['network:wolwowlOnOff', 'Turn on via Wi-Fi / LAN', 'Lets this app turn the TV on over the network', [['false', 'Off'], ['true', 'On']]]
 ];
 const ADV_GAME = [
   ['gameOptimization', 'VRR & G-Sync', 'Variable refresh rate', null],
@@ -877,30 +942,246 @@ function advRow(cat, [key, label, hint, opts]) {
 $('#advPic').innerHTML = ADV_PIC.map(r => advRow('picture', r)).join('');
 $('#advGame').innerHTML = ADV_GAME.map(r => advRow('other', r)).join('');
 $('#advPcConn').innerHTML = ADV_PC.map(r => advRow('other', r)).join('');
+$('#advExtra').innerHTML = ADV_EXTRA.map(r => advRow('other', r)).join('');
 const advLabel = el => el.closest('.adv').querySelector('span').firstChild.textContent.trim();
-$$('#adv select').forEach(s => s.onchange = () => { if (s.value) send('advSet', { cat: s.dataset.cat, key: s.dataset.akey, value: s.value, label: advLabel(s) + ' → ' + s.selectedOptions[0].textContent }); });
-$$('#adv .rng input').forEach(r => {
+$$('.advpage select').forEach(s => s.onchange = () => { if (s.value) send('advSet', { cat: s.dataset.cat, key: s.dataset.akey, value: s.value, label: advLabel(s) + ' → ' + s.selectedOptions[0].textContent }); });
+$$('.advpage .rng input').forEach(r => {
   const show = () => { r.nextElementSibling.textContent = r.value; r.style.setProperty('--p', (r.value - r.min) / (r.max - r.min) * 100 + '%'); };
   r.oninput = show;
   r.onchange = () => { show(); send('advSet', { cat: r.dataset.cat, key: r.dataset.akey, value: r.value, label: advLabel(r) + ' → ' + r.value }); };
 });
-$$('#adv .wo button').forEach(b => b.onclick = () => send('advSet', { cat: b.dataset.cat, key: b.dataset.akey, value: b.dataset.v, label: advLabel(b) + ' → ' + b.textContent.trim() }));
+$$('.advpage .wo button').forEach(b => b.onclick = () => send('advSet', { cat: b.dataset.cat, key: b.dataset.akey, value: b.dataset.v, label: advLabel(b) + ' → ' + b.textContent.trim() }));
+// ===== HELP: what each TV setting does (en / hr / de) =====
+const HELP = [
+  [['Picture', null, '&#xE91B;'], [
+    [['Picture mode', 'Način slike', 'Bildmodus'],
+     ['A preset with its own settings. Game Optimizer has the lowest input lag, Filmmaker is the most accurate for films. Every mode remembers its own brightness, contrast and so on.',
+      'Unaprijed složen način sa svojim postavkama. Game Optimizer ima najmanje kašnjenje, Filmmaker je najtočniji za filmove. Svaki način pamti svoju svjetlinu, kontrast itd.',
+      'Eine Voreinstellung mit eigenen Werten. Game Optimizer hat die geringste Eingabeverzögerung, Filmmaker ist für Filme am genauesten. Jeder Modus merkt sich seine eigene Helligkeit, seinen Kontrast usw.']],
+    [['OLED brightness', 'OLED svjetlina', 'OLED-Helligkeit'],
+     ['How brightly the OLED pixels light up overall. Lower is easier on the eyes in a dark room and on the panel when the picture is static (desktop, taskbar).',
+      'Koliko jako svijetle OLED pikseli. Niža vrijednost je ugodnija u mračnoj sobi i štedi panel kad je slika statična (radna površina, traka zadataka).',
+      'Wie hell die OLED-Pixel insgesamt leuchten. Niedriger schont im dunklen Raum die Augen und bei statischen Bildern (Desktop, Taskleiste) das Panel.']],
+    [['Contrast', 'Kontrast', 'Kontrast'],
+     ['Brightness of the bright parts of the picture. Too high and bright details (clouds, white text on light backgrounds) blend into plain white.',
+      'Svjetlina svijetlih dijelova slike. Ako je previsok, svijetli detalji (oblaci, bijeli tekst na svijetloj podlozi) stapaju se u bijelo.',
+      'Helligkeit der hellen Bildteile. Zu hoch, und helle Details (Wolken, weißer Text auf hellem Grund) verschwimmen zu reinem Weiß.']],
+    [['Brightness (black)', 'Svjetlina (crna)', 'Helligkeit (Schwarz)'],
+     ['Sets the black level, not the overall brightness. 50 is correct; higher turns black grey, lower hides details in dark scenes.',
+      'Određuje razinu crne, ne ukupnu svjetlinu. 50 je ispravno; više pretvara crnu u sivu, niže skriva detalje u tamnim scenama.',
+      'Bestimmt den Schwarzwert, nicht die Gesamthelligkeit. 50 ist richtig; höher macht Schwarz grau, niedriger verschluckt Details in dunklen Szenen.']],
+    [['Color', 'Boja', 'Farbe'],
+     ['Colour saturation. 50 is accurate; higher makes colours stronger than they really are.',
+      'Zasićenost boja. 50 je točno; više čini boje jačima nego što stvarno jesu.',
+      'Farbsättigung. 50 ist korrekt; höher macht Farben kräftiger, als sie wirklich sind.']],
+    [['Sharpness', 'Oštrina', 'Schärfe'],
+     ['Artificial edge sharpening. For a PC keep it at 0 – higher adds halos around text and lines.',
+      'Umjetno izoštravanje rubova. Za računalo ostavi 0 – više dodaje svijetle obrube oko teksta i linija.',
+      'Künstliche Kantenschärfung. Für einen PC auf 0 lassen – höher erzeugt Säume um Text und Linien.']],
+    [['Color temperature', 'Temperatura boje', 'Farbtemperatur'],
+     ['Tint of white: warmer (yellowish) or cooler (bluish). The warm end is closest to the standard films and photos are made for.',
+      'Nijansa bijele: toplija (žućkasta) ili hladnija (plavkasta). Topli kraj je najbliži standardu za koji se rade filmovi i fotografije.',
+      'Farbton von Weiß: wärmer (gelblich) oder kühler (bläulich). Das warme Ende kommt dem Standard für Filme und Fotos am nächsten.']],
+    [['Gamma', 'Gama', 'Gamma'],
+     ['How quickly brightness rises from black. A lower gamma shows more shadow detail in a bright room; a higher one gives deeper, more cinematic shadows in a dark room.',
+      'Koliko brzo svjetlina raste od crne. Niža gama pokazuje više detalja u sjeni u svijetloj sobi; viša daje dublje, filmske sjene u mračnoj sobi.',
+      'Wie schnell die Helligkeit aus dem Schwarz ansteigt. Niedriges Gamma zeigt im hellen Raum mehr Schattendetails, höheres ergibt im dunklen Raum tiefere, kinoartige Schatten.']],
+    [['Energy saving', 'Ušteda energije', 'Energiesparen'],
+     ['Lowers brightness to save power and can change it on its own. Off keeps the picture steady. Screen off turns only the picture off – sound keeps playing.',
+      'Smanjuje svjetlinu radi uštede i može je sama mijenjati. Isključeno drži sliku stalnom. „Screen off” gasi samo sliku – zvuk ostaje.',
+      'Senkt die Helligkeit, um Strom zu sparen, und kann sie selbst ändern. Aus hält das Bild konstant. „Screen off” schaltet nur das Bild aus – der Ton läuft weiter.']],
+    [['HDR and SDR content brightness', 'HDR i SDR content brightness', 'HDR und SDR-Inhaltshelligkeit'],
+     ['Windows settings, not TV settings. HDR on is needed for HDR games and videos; SDR content brightness sets how bright normal (non-HDR) windows look while HDR is on.',
+      'Postavke Windowsa, ne TV-a. Uključen HDR treba za HDR igre i videa; SDR content brightness određuje koliko su svijetli obični (ne-HDR) prozori dok je HDR uključen.',
+      'Windows-Einstellungen, keine TV-Einstellungen. HDR an braucht man für HDR-Spiele und -Videos; die SDR-Inhaltshelligkeit bestimmt, wie hell normale (Nicht-HDR-)Fenster bei eingeschaltetem HDR sind.']]
+  ]],
+  [['Advanced', 'Picture processing', '&#xE9E9;'], [
+    [['Dynamic tone mapping', 'Dinamičko mapiranje tonova', 'Dynamisches Tone Mapping'],
+     ['How the TV squeezes HDR brightness it can\'t show into what it can. On makes the picture brighter, Off follows the content. HGIG leaves it to the game – best for PC games together with the Windows HDR Calibration app.',
+      'Kako TV sabija HDR svjetlinu koju ne može prikazati u onu koju može. On daje svjetliju sliku, Off prati sadržaj. HGIG to prepušta igri – najbolje za igre na računalu, uz aplikaciju Windows HDR Calibration.',
+      'Wie der TV HDR-Helligkeit, die er nicht darstellen kann, in seinen Bereich einpasst. On macht das Bild heller, Off folgt dem Inhalt. HGIG überlässt es dem Spiel – am besten für PC-Spiele zusammen mit der App Windows HDR Calibration.']],
+    [['Peak brightness', 'Vršna svjetlina', 'Spitzenhelligkeit'],
+     ['Lets the brightest highlights get brighter. Higher looks punchier but the overall brightness changes more between bright and dark scenes.',
+      'Dopušta najsvjetlijim dijelovima da budu još svjetliji. Više izgleda upečatljivije, ali se ukupna svjetlina više mijenja između svijetlih i tamnih scena.',
+      'Lässt die hellsten Lichter heller werden. Höher wirkt knackiger, aber die Gesamthelligkeit schwankt stärker zwischen hellen und dunklen Szenen.']],
+    [['Dynamic contrast', 'Dinamički kontrast', 'Dynamischer Kontrast'],
+     ['Changes contrast scene by scene. Looks punchier but can crush shadow detail; Off for an accurate picture.',
+      'Mijenja kontrast od scene do scene. Izgleda upečatljivije, ali može progutati detalje u sjeni; Off za točnu sliku.',
+      'Ändert den Kontrast je nach Szene. Wirkt knackiger, kann aber Schattendetails verschlucken; Aus für ein genaues Bild.']],
+    [['Super resolution', 'Super rezolucija', 'Super Resolution'],
+     ['Extra sharpening for low-resolution video. Not needed for a PC, which already sends a full-resolution picture.',
+      'Dodatno izoštravanje za video niske rezolucije. Ne treba za računalo, koje već šalje sliku pune rezolucije.',
+      'Zusätzliche Schärfung für Videos mit niedriger Auflösung. Für einen PC unnötig, er liefert bereits volle Auflösung.']],
+    [['Noise reduction / MPEG noise reduction', 'Smanjenje šuma / MPEG šuma', 'Rauschreduzierung / MPEG-Rauschreduzierung'],
+     ['Smooth out grain and compression blocks in poor video. They soften fine detail and add delay – Off for a PC and games.',
+      'Izglađuju zrnatost i blokove kompresije u lošem videu. Omekšavaju fine detalje i dodaju kašnjenje – Off za računalo i igre.',
+      'Glätten Körnung und Kompressionsblöcke in schlechtem Video. Sie machen feine Details weich und erhöhen die Verzögerung – Aus für PC und Spiele.']],
+    [['Smooth gradation', 'Glatka gradacija', 'Weiche Abstufung'],
+     ['Hides banding (visible steps in skies and gradients), but can also blur fine detail.',
+      'Skriva pruge (vidljive stepenice na nebu i prijelazima), ali može zamutiti i fine detalje.',
+      'Verbirgt Banding (sichtbare Stufen in Himmeln und Verläufen), kann aber auch feine Details verwischen.']],
+    [['TruMotion', 'TruMotion', 'TruMotion'],
+     ['Adds made-up frames for smoother motion ("soap opera" look). Off for games and PC – it adds delay. Cinema Clear is the gentlest setting for films.',
+      'Ubacuje izmišljene sličice za glađe kretanje (izgled „sapunice”). Off za igre i računalo – dodaje kašnjenje. Cinema Clear je najblaža postavka za filmove.',
+      'Fügt erfundene Bilder für flüssigere Bewegung ein („Seifenoper-Look"). Aus für Spiele und PC – erhöht die Verzögerung. Cinema Clear ist die sanfteste Einstellung für Filme.']],
+    [['Color gamut', 'Raspon boja', 'Farbraum'],
+     ['Auto uses the colours the content was made for – correct for almost everything. The wider options make normal content oversaturated.',
+      'Auto koristi boje za koje je sadržaj napravljen – ispravno za gotovo sve. Širi izbori čine obični sadržaj prezasićenim.',
+      'Auto nutzt die Farben, für die der Inhalt gemacht wurde – für fast alles richtig. Die breiteren Optionen übersättigen normale Inhalte.']],
+    [['Dynamic color', 'Dinamička boja', 'Dynamische Farbe'],
+     ['Boosts colour saturation. Off for natural colours.',
+      'Pojačava zasićenost boja. Off za prirodne boje.',
+      'Verstärkt die Farbsättigung. Aus für natürliche Farben.']],
+    [['Real Cinema', 'Real Cinema', 'Real Cinema'],
+     ['Shows 24 fps films at their natural cadence, without uneven judder.',
+      'Prikazuje filmove od 24 sličice u sekundi u njihovom prirodnom ritmu, bez neravnomjernog trzanja.',
+      'Zeigt Filme mit 24 Bildern pro Sekunde in ihrem natürlichen Takt, ohne ungleichmäßiges Ruckeln.']],
+    [['Eye comfort', 'Udobnost očiju', 'Augenkomfort'],
+     ['Makes the picture warmer (less blue).',
+      'Čini sliku toplijom (manje plave).',
+      'Macht das Bild wärmer (weniger Blau).']],
+    [['Motion Eye Care', 'Motion Eye Care', 'Motion Eye Care'],
+     ['Slightly dims very bright moving scenes to reduce eye strain.',
+      'Malo zatamni vrlo svijetle scene u pokretu da manje zamaraju oči.',
+      'Dunkelt sehr helle bewegte Szenen leicht ab, um die Augen zu schonen.']]
+  ]],
+  [['Advanced', 'More TV settings', '&#xE9E9;'], [
+    [['Video Range', 'Video Range', 'Videobereich'],
+     ['Must match what the PC sends. Full when the graphics card outputs full RGB (the usual PC setting), Limited for most TV boxes and consoles. If it doesn\'t match, black looks grey or dark details disappear.',
+      'Mora odgovarati onome što šalje računalo. Full kad grafička šalje puni RGB (uobičajeno za računalo), Limited za većinu TV boxova i konzola. Ako se ne poklapa, crna je siva ili nestaju tamni detalji.',
+      'Muss zu dem passen, was der PC sendet. Full, wenn die Grafikkarte volles RGB ausgibt (üblich am PC), Limited für die meisten TV-Boxen und Konsolen. Passt es nicht, wirkt Schwarz grau oder dunkle Details verschwinden.']],
+    [['Near Black Detail', 'Near Black Detail', 'Near Black Detail'],
+     ['Brightens (+) or darkens (−) the details just above black. Handy when shadows in a game look crushed.',
+      'Posvjetljuje (+) ili zatamnjuje (−) detalje tik iznad crne. Korisno kad su sjene u igri previše crne.',
+      'Hellt (+) oder dunkelt (−) die Details knapp über Schwarz auf bzw. ab. Hilfreich, wenn Schatten im Spiel zu dunkel sind.']],
+    [['Expression Enhancer', 'Expression Enhancer', 'Expression Enhancer'],
+     ['Extra processing that brings out fine detail (Detail) or bright highlights (Highlight). Off for an accurate picture.',
+      'Dodatna obrada koja ističe fine detalje (Detalji) ili svijetle dijelove (Isticanje). Off za točnu sliku.',
+      'Zusätzliche Bearbeitung, die feine Details (Details) oder helle Lichter (Hervorhebung) betont. Aus für ein genaues Bild.']],
+    [['Just Scan', 'Just Scan', 'Just Scan'],
+     ['Shows the whole picture pixel for pixel. Without it the TV may zoom in slightly and cut off the edges (the taskbar, for example).',
+      'Prikazuje cijelu sliku piksel za piksel. Bez toga TV može malo zumirati i odrezati rubove (npr. traku zadataka).',
+      'Zeigt das ganze Bild Pixel für Pixel. Ohne es kann der TV leicht zoomen und die Ränder abschneiden (z. B. die Taskleiste).']],
+    [['Logo Luminance Adjustment', 'Prilagodba svjetline logotipa', 'Logo-Helligkeitsanpassung'],
+     ['Detects parts that never move (taskbar, logos) and dims them a little to protect the OLED panel from burn-in.',
+      'Prepoznaje dijelove koji se ne miču (traka zadataka, logotipi) i malo ih zatamni da zaštiti OLED panel od urezivanja.',
+      'Erkennt Bildteile, die sich nie bewegen (Taskleiste, Logos), und dunkelt sie leicht ab, um das OLED-Panel vor Einbrennen zu schützen.']],
+    [['Screen Shift', 'Pomak zaslona', 'Bildverschiebung'],
+     ['Moves the whole picture by a few pixels now and then so static parts don\'t burn in. Can cut off a pixel or two at the edges.',
+      'Povremeno pomakne cijelu sliku za par piksela da se statični dijelovi ne urežu. Može odrezati piksel-dva na rubovima.',
+      'Verschiebt das ganze Bild ab und zu um ein paar Pixel, damit statische Teile nicht einbrennen. Kann am Rand ein, zwei Pixel abschneiden.']],
+    [['Turn on via Wi-Fi / LAN', 'Uključi putem Wi-Fi / LAN', 'Über WLAN / LAN einschalten'],
+     ['Lets the TV be woken over the network. This app needs it to turn the TV on. Uses a little more power in standby.',
+      'Omogućuje paljenje TV-a preko mreže. Program to treba da bi upalio TV. U stanju pripravnosti troši malo više struje.',
+      'Lässt den TV über das Netzwerk aufwecken. Diese App braucht es, um den TV einzuschalten. Verbraucht im Standby etwas mehr Strom.']]
+  ]],
+  [['Gaming', 'Game Optimizer and HDMI', '&#xE7FC;'], [
+    [['VRR & G-Sync', 'VRR i G-Sync', 'VRR & G-Sync'],
+     ['The TV follows the game\'s frame rate instead of a fixed refresh rate – no tearing and less stutter.',
+      'TV prati broj sličica igre umjesto fiksnog osvježavanja – bez kidanja slike i s manje trzanja.',
+      'Der TV folgt der Bildrate des Spiels statt einer festen Bildwiederholrate – kein Tearing und weniger Ruckeln.']],
+    [['AMD FreeSync Premium', 'AMD FreeSync Premium', 'AMD FreeSync Premium'],
+     ['The same idea as VRR, for AMD graphics cards.',
+      'Ista ideja kao VRR, za AMD grafičke kartice.',
+      'Dieselbe Idee wie VRR, für AMD-Grafikkarten.']],
+    [['Quick Frame Transport', 'Quick Frame Transport', 'Quick Frame Transport'],
+     ['Sends each frame to the screen faster, which lowers input lag at lower frame rates.',
+      'Brže šalje svaku sličicu na ekran, što smanjuje kašnjenje pri nižem broju sličica.',
+      'Überträgt jedes Bild schneller zum Bildschirm und senkt so die Verzögerung bei niedrigeren Bildraten.']],
+    [['144Hz Mode', '144Hz način', '144-Hz-Modus'],
+     ['Allows up to 144 Hz instead of 120 Hz. On a TV that doesn\'t support it, nothing changes.',
+      'Dopušta do 144 Hz umjesto 120 Hz. Na TV-u koji to ne podržava ništa se ne mijenja.',
+      'Erlaubt bis zu 144 Hz statt 120 Hz. Auf einem TV ohne Unterstützung ändert sich nichts.']],
+    [['ALLM', 'ALLM', 'ALLM'],
+     ['Auto Low Latency Mode: a console or PC tells the TV to switch to game mode by itself when a game starts.',
+      'Auto Low Latency Mode: konzola ili računalo samo prebaci TV u način za igre kad igra krene.',
+      'Auto Low Latency Mode: Konsole oder PC schalten den TV beim Spielstart selbst in den Spielmodus.']],
+    [['Prevent Input Delay', 'Sprječavanje kašnjenja', 'Eingabeverzögerung verhindern'],
+     ['Boost lowers input lag even further than Standard.',
+      'Boost još više smanjuje kašnjenje od Standarda.',
+      'Boost senkt die Eingabeverzögerung noch weiter als Standard.']],
+    [['Reduce Blue Light', 'Smanjenje plave svjetlosti', 'Blaulicht reduzieren'],
+     ['Warmer, less blue picture – easier on the eyes in the evening.',
+      'Toplija slika s manje plave – ugodnije za oči navečer.',
+      'Wärmeres, weniger blaues Bild – abends angenehmer für die Augen.']],
+    [['Dark Room Mode', 'Način za mračnu sobu', 'Dunkelraum-Modus'],
+     ['Lowers the overall brightness for playing in a dark room.',
+      'Smanjuje ukupnu svjetlinu za igranje u mračnoj sobi.',
+      'Senkt die Gesamthelligkeit zum Spielen im dunklen Raum.']],
+    [['Menu Colour', 'Boja izbornika', 'Menüfarbe'],
+     ['Only the colour of the Game Optimizer menu on the TV.',
+      'Samo boja izbornika Game Optimizer na TV-u.',
+      'Nur die Farbe des Game-Optimizer-Menüs am TV.']],
+    [['Game Genre', 'Žanr igre', 'Spielgenre'],
+     ['Picture presets for different kinds of games, e.g. FPS makes dark areas easier to see.',
+      'Unaprijed složene postavke slike za vrstu igre, npr. FPS olakšava gledanje u tamna područja.',
+      'Bildvoreinstellungen für verschiedene Spielarten, z. B. macht FPS dunkle Bereiche besser sichtbar.']],
+    [['Black Stabiliser', 'Stabilizator crne', 'Schwarzstabilisator'],
+     ['Brightens dark areas so you can see enemies in the shadows. Higher means brighter shadows.',
+      'Posvjetljuje tamne dijelove da vidiš protivnike u sjeni. Više znači svjetlije sjene.',
+      'Hellt dunkle Bereiche auf, damit man Gegner im Schatten sieht. Höher heißt hellere Schatten.']],
+    [['White Stabiliser', 'Stabilizator bijele', 'Weißstabilisator'],
+     ['Darkens very bright areas so detail in them stays visible.',
+      'Zatamnjuje vrlo svijetla područja da u njima ostanu vidljivi detalji.',
+      'Dunkelt sehr helle Bereiche ab, damit Details darin sichtbar bleiben.']],
+    [['Game Contrast / Black Level / Sharpness / Colour Depth', 'Kontrast / razina crne / oštrina / dubina boje u igri', 'Spielkontrast / Schwarzwert / Schärfe / Farbtiefe'],
+     ['Game Optimizer\'s own versions of contrast, black level, sharpness and colour saturation.',
+      'Inačice kontrasta, razine crne, oštrine i zasićenosti boja samo za Game Optimizer.',
+      'Die eigenen Versionen von Kontrast, Schwarzwert, Schärfe und Farbsättigung im Game Optimizer.']]
+  ]],
+  [['Gaming', 'PC connection', '&#xE7FC;'], [
+    [['Input icon', 'Ikona ulaza', 'Eingangssymbol'],
+     ['On 2025 TVs the PC icon is what turns PC mode on: the TV treats the input as a computer and skips processing that blurs text. Changing the icon also renames the input and can reset 4:4:4.',
+      'Na TV-ima iz 2025. ikona PC uključuje PC način: TV ulaz tretira kao računalo i preskače obradu koja muti tekst. Promjena ikone mijenja i naziv ulaza i može resetirati 4:4:4.',
+      'Bei TVs von 2025 schaltet das PC-Symbol den PC-Modus ein: Der TV behandelt den Eingang als Computer und überspringt Bearbeitung, die Text unscharf macht. Das Symbol ändert auch den Eingangsnamen und kann 4:4:4 zurücksetzen.']],
+    [['4:4:4 Pass Through', '4:4:4 Pass Through', '4:4:4 Pass Through'],
+     ['Keeps full colour information for every pixel. Without it, coloured text (red on black, for example) gets fuzzy edges.',
+      'Čuva punu informaciju o boji za svaki piksel. Bez toga obojeni tekst (npr. crveni na crnom) ima mutne rubove.',
+      'Behält die volle Farbinformation für jedes Pixel. Ohne sie bekommt farbiger Text (z. B. Rot auf Schwarz) unscharfe Ränder.']],
+    [['HDMI Deep Colour', 'HDMI Deep Colour', 'HDMI Deep Colour'],
+     ['Unlocks the full HDMI bandwidth – needed for 4K 120 Hz, 4:4:4 and HDR from a PC. Turn it off only for an old device that shows no picture with it on.',
+      'Otključava punu HDMI propusnost – potrebno za 4K 120 Hz, 4:4:4 i HDR s računala. Isključi samo za stari uređaj koji s tim nema slike.',
+      'Schaltet die volle HDMI-Bandbreite frei – nötig für 4K 120 Hz, 4:4:4 und HDR vom PC. Nur für ein altes Gerät ausschalten, das damit kein Bild zeigt.']],
+    [['Quick Media Switching', 'Quick Media Switching', 'Quick Media Switching'],
+     ['Avoids the black screen when a video changes frame rate (e.g. 60 to 24 fps). Works only if the source supports QMS.',
+      'Sprječava crni ekran kad video promijeni broj sličica (npr. sa 60 na 24). Radi samo ako izvor podržava QMS.',
+      'Vermeidet das schwarze Bild, wenn ein Video die Bildrate wechselt (z. B. 60 auf 24). Funktioniert nur, wenn die Quelle QMS unterstützt.']],
+    [['SIMPLINK (HDMI-CEC)', 'SIMPLINK (HDMI-CEC)', 'SIMPLINK (HDMI-CEC)'],
+     ['Lets HDMI devices control each other (one remote, turning on together). It is also why the TV can switch input or turn on by itself – turn it off if that bothers you.',
+      'Omogućuje HDMI uređajima da upravljaju jedan drugim (jedan daljinski, zajedničko paljenje). Zbog toga TV može sam promijeniti ulaz ili se upaliti – isključi ako ti to smeta.',
+      'Lässt HDMI-Geräte sich gegenseitig steuern (eine Fernbedienung, gemeinsames Einschalten). Deshalb kann der TV auch selbst den Eingang wechseln oder sich einschalten – ausschalten, wenn das stört.']],
+    [['Dolby Vision PC', 'Dolby Vision PC', 'Dolby Vision PC'],
+     ['Allows Dolby Vision from a computer (only some apps and games use it). Leave it off if you only use normal HDR.',
+      'Dopušta Dolby Vision s računala (koriste ga samo neke aplikacije i igre). Ostavi isključeno ako koristiš samo običan HDR.',
+      'Erlaubt Dolby Vision vom Computer (nur manche Apps und Spiele nutzen es). Aus lassen, wenn du nur normales HDR nutzt.']]
+  ]]
+];
+function renderHelp() {
+  const li = LANG === 0 ? 1 : LANG === 2 ? 2 : 0;          // HELP texts: en, hr, de
+  const esc2 = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const where = LANG === 0 ? 'Kartica' : LANG === 2 ? 'Registerkarte' : 'Tab';
+  $('#helpBody').innerHTML = HELP.map(([[tab, card, icon], items]) =>
+    `<div class="card"><h2 class="helphead"><i class="ico">${icon}</i><span class="tabtag" title="${where}">${esc2(trText(tab))}</span>` +
+    (card ? `<span class="arrow">›</span><span>${esc2(trText(card))}</span>` : '') + `</h2>` +
+    `<dl>${items.map(([t, d]) => `<dt>${esc2(t[li])}</dt><dd>${esc2(d[li])}</dd>`).join('')}</dl></div>`).join('');
+}
+
 function applyAdv(m) {
-  $$('#adv select').forEach(s => {
+  $$('.advpage select').forEach(s => {
     const v = m.values[s.dataset.cat + '.' + s.dataset.akey];
     if (v != null && ![...s.options].some(o => o.value === v)) s.add(new Option(v, v));
     s.value = v != null ? v : '';
   });
   const mem = new Set(m.remembered || []);
-  $$('#adv select').forEach(s => s.classList.toggle('mem', mem.has(s.dataset.cat + '.' + s.dataset.akey)));
+  $$('.advpage select').forEach(s => s.classList.toggle('mem', mem.has(s.dataset.cat + '.' + s.dataset.akey)));
   // sliders: show the remembered value
-  $$('#adv .rng input').forEach(r => {
+  $$('.advpage .rng input').forEach(r => {
     const id = r.dataset.cat + '.' + r.dataset.akey, v = m.values[id];
     if (v != null) { r.value = v; r.nextElementSibling.textContent = v; r.style.setProperty('--p', (r.value - r.min) / (r.max - r.min) * 100 + '%'); }
     r.closest('.rng').classList.toggle('mem', mem.has(id));
   });
   // buttons: highlight the current (or last sent) state
-  $$('#adv .wo').forEach(g => {
+  $$('.advpage .wo').forEach(g => {
     g.classList.toggle('mem', mem.has(g.querySelector('button').dataset.cat + '.' + g.querySelector('button').dataset.akey));
     const b0 = g.querySelector('button'), raw = m.values[b0.dataset.cat + '.' + b0.dataset.akey];
     const v = raw == null ? null : /^(on|true|1)$/i.test(raw) ? 'on' : /^(off|false|0)$/i.test(raw) ? 'off' : null;
@@ -1124,7 +1405,7 @@ function applyState(s) {
   const apr = s.activeProfile;
   $('#advProf').innerHTML = apr ? esc(apr.key.slice(2)) + (apr.modified ? '<span class="mod-tag">modified</span>' : '') : '–';
   // the mode changed while Advanced is open (here, on the TV or by a profile) → its values are different now
-  if (p.mode && advMode && p.mode !== advMode && $('#adv').classList.contains('sel')) send('advLoad');
+  if (p.mode && advMode && p.mode !== advMode && ($('#adv').classList.contains('sel') || $('#game').classList.contains('sel'))) send('advLoad');
   advMode = p.mode;
   for (const [k] of SL) if (p.values[k] != null) { const r = $(`#sliders [data-k=${k}]`); setRange(r, p.values[k]); $('#v_' + k).textContent = p.values[k]; }
   if (p.temp != null) { $('#temp').value = p.temp; $('#tempVal').textContent = tempLabel(p.temp); }
@@ -1158,6 +1439,7 @@ function pagesHeight() {
   main.appendChild(box);   // inside <main>, so the same CSS rules apply
   let h = 0;
   for (const p of $$('main .page')) {
+    if (p.id === 'help') continue;   // long text – it scrolls instead of making the window taller
     const c = p.cloneNode(true);
     c.style.cssText = 'display:block;animation:none';
     box.appendChild(c);
@@ -1172,7 +1454,8 @@ let lastSent = 0;
 // real check: if the current page or the nav still scrolls, grow by the difference
 function ensureFit() {
   const main = document.querySelector('main'), nav = document.querySelector('nav');
-  const extra = Math.max(main.scrollHeight - main.clientHeight, nav.scrollHeight - nav.clientHeight,
+  const onHelp = $('#help').classList.contains('sel');
+  const extra = Math.max(onHelp ? 0 : main.scrollHeight - main.clientHeight, nav.scrollHeight - nav.clientHeight,
                          pagesHeight() - main.clientHeight);
   if (extra > 0) {
     const base = Math.max(lastSent, document.documentElement.clientHeight);
