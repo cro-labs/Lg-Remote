@@ -78,6 +78,9 @@ Settings are stored in `%APPDATA%\LG TV Remote\settings.ini`, the log in `log.tx
 - The app is not code-signed, so Windows Defender sometimes flags it as suspicious (because of autostart, the service and network scanning). Fix: add the app's folder to Defender exclusions.
 - This is not an official LG app.
 
+## Code signing policy
+Releases are not signed yet. See the [code signing policy](CODE_SIGNING.md), which also describes privacy: no telemetry, only your TV and the update check on GitHub.
+
 ## Credits
 - [aiowebostv](https://github.com/home-assistant-libs/aiowebostv) – pairing manifest
 - [bscpylgtv](https://github.com/chros73/bscpylgtv) – list of settings and luna commands

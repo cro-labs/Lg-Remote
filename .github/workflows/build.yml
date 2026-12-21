@@ -1,0 +1,39 @@
+name: Build
+
+# Builds LG_TV_Remote.exe from the source in this repository.
+# The result is on the run's page under "Artifacts" (LG_TV_Remote.zip with the exe inside).
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Build
+        run: dotnet build LG_TV_Remote.csproj -c Release
+
+      - name: Version and checksum
+        shell: pwsh
+        run: |
+          $exe = "bin/Release/net48/LG_TV_Remote.exe"
+          "Version: $((Get-Item $exe).VersionInfo.ProductVersion)" >> $env:GITHUB_STEP_SUMMARY
+          "" >> $env:GITHUB_STEP_SUMMARY
+          "SHA-256: $((Get-FileHash $exe -Algorithm SHA256).Hash)" >> $env:GITHUB_STEP_SUMMARY
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: LG_TV_Remote
+          path: bin/Release/net48/LG_TV_Remote.exe
+          if-no-files-found: error
