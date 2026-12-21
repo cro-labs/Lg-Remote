@@ -120,7 +120,9 @@ namespace LgRemote
                 {
                     autoStart = cfg.AutoStart, wakeOnInput = cfg.WakeOnInput, onStartup = cfg.OnStartup, onWake = cfg.OnWake,
                     offShutdown = cfg.OffShutdown, offRestart = cfg.OffRestart, offSleep = cfg.OffSleep,
-                    displayOff = cfg.DisplayOffAction.ToString(), pcInput = cfg.PcInput, followDisplays = cfg.FollowDisplays
+                    displayOff = cfg.DisplayOffAction.ToString(), pcInput = cfg.PcInput, followDisplays = cfg.FollowDisplays,
+                    idleMinutes = cfg.IdleMinutes.ToString(), idleAction = cfg.IdleAction.ToString(),
+                    idleSkipFullscreen = cfg.IdleSkipFullscreen, idleSkipVideo = cfg.IdleSkipVideo
                 },
                 tvs = cfg.Tvs.Select(t => new { name = t.Label, ip = t.Ip, display = t.Display }).ToList(),
                 currentTv = cfg.CurrentTv,
@@ -246,6 +248,9 @@ namespace LgRemote
                                 cmbDisp.SelectedIndex = int.TryParse(T("displayOff"), out int d) ? Math.Max(0, Math.Min(2, d)) : 0;
                                 cmbIn.SelectedIndex = Math.Max(0, Array.IndexOf(InputIds, T("pcInput")));
                                 cfg.FollowDisplays = B("followDisplays");
+                                cfg.IdleMinutes = int.TryParse(T("idleMinutes"), out int im) ? Math.Max(0, im) : 0;
+                                cfg.IdleAction = T("idleAction") == "2" ? 2 : 1;
+                                cfg.IdleSkipFullscreen = B("idleSkipFullscreen"); cfg.IdleSkipVideo = B("idleSkipVideo");
                                 if (c.TryGetValue("tvDisplays", out var td) && td is System.Collections.ArrayList al)
                                     for (int i = 0; i < al.Count && i < cfg.Tvs.Count; i++) cfg.Tvs[i].Display = al[i]?.ToString() ?? "";
                                 SaveCompanion();

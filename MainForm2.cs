@@ -84,6 +84,7 @@ namespace LgRemote
             BuildTray();
             Theme.StyleMenu(tray.ContextMenuStrip);
             HookPower();
+            StartIdleTimer();
         }
 
         Panel[] pages;
@@ -1246,6 +1247,7 @@ namespace LgRemote
                 if (cfg.DisplayOffAction == 0) return;
                 if (state == 0)
                 {
+                    IdleHandOver();
                     if (cfg.DisplayOffAction == 1) await ForAllTvs(c => c.SetScreen(false), true);
                     else await ForAllTvs(c => c.Request("system/turnOff"), true);
                 }
