@@ -25,8 +25,8 @@ Tested on the **LG OLED42C5**. It should also work on other 2024/2025 webOS mode
 - **Picture** – picture mode, brightness, contrast, color temperature, gamma, quick profiles (PC work, Game, Movie/HDR, Night) and any number of your own named profiles; Windows HDR on/off and SDR content brightness; automatically picks the HDR/Dolby variant of a mode
 - **Advanced** – dynamic tone mapping (HGIG), peak brightness, TruMotion, color gamut, noise reduction…; Video Range (HDMI black level), Near Black Detail, Expression Enhancer, Just Scan, OLED care (logo luminance, screen shift), turn on via Wi-Fi / LAN
 - **Gaming and PC** – VRR & G-Sync, Quick Frame Transport, 144Hz mode, ALLM, FreeSync, game genre, black/white stabiliser, game contrast, black level, sharpness and colour depth, input delay, blue light, dark room mode; PC connection: input icon (PC mode), 4:4:4 Pass Through, HDMI Deep Colour, Quick Media Switching, SIMPLINK, Dolby Vision PC
-- **Help** – what every TV setting does, in all three languages
-- **Power on / off** – turn the TV on when the PC starts or wakes, off when it shuts down / restarts / sleeps (separate options), off when Windows turns off the display, only if the TV is on the PC input
+- **Help** – what every setting does, in all three languages; also shown when you hover over the “i” next to an option
+- **Power on / off** – turn the TV on when the PC starts or wakes, off when it shuts down / restarts / sleeps (separate options), off when Windows turns off the display or after a chosen idle time (own idle timer that works with video wallpapers), only if the TV is on the PC input
 - **Several TVs** – switch between TVs; power on/off with the PC handles all of them
 - **Follow Windows display settings** – a TV disabled as a display (Win+P) isn't turned on; enabling/disabling it turns the TV on/off
 - **Service** – also works on the sign-in screen, before anyone signs in
@@ -63,6 +63,7 @@ The output is a single file: `bin\Release\net48\LG_TV_Remote.exe` (the WebView2 
 | `TvClient.cs` | webOS SSAP client (WebSocket, pairing, commands, Wake-on-LAN, TV discovery) |
 | `Manifest.cs` | pairing manifest |
 | `MainForm*.cs` | main window, bridge to the HTML UI, picture settings, power handling |
+| `Idle.cs` | idle timer |
 | `TvService.cs` | Windows service |
 | `Info.cs`, `Advanced.cs` | Information tab; TV settings on the Advanced and Gaming and PC tabs |
 | `WebUi.cs`, `web/index.html` | HTML/CSS UI hosted in WebView2, including the Help texts and HR/DE translations |

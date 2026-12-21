@@ -44,6 +44,9 @@ namespace LgRemote
         public bool? OffRestartRaw;
         public bool OffRestart { get => OffRestartRaw ?? OffShutdown; set => OffRestartRaw = value; }
         public int DisplayOffAction;      // 0 nothing, 1 turn off the TV screen, 2 turn off the TV
+        public int IdleMinutes;           // own idle timer: 0 off, otherwise minutes without mouse/keyboard
+        public int IdleAction = 1;        // 1 turn off the TV screen, 2 turn off the TV
+        public bool IdleSkipFullscreen = true, IdleSkipVideo = true;
         public string MyProfile = "";     // old single profile (taken over as “My profile”)
         public List<(string name, string data)> Profiles = new List<(string, string)>();   // user picture profiles: "key:value;key:value"
         public long UpdateCheck;          // ticks of the last update check
@@ -97,6 +100,10 @@ namespace LgRemote
                         case "offshutdown": c.OffShutdown = v == "1"; break;
                         case "offsleep": c.OffSleep = v == "1"; break;
                         case "displayoff": int.TryParse(v, out c.DisplayOffAction); break;
+                        case "idleminutes": int.TryParse(v, out c.IdleMinutes); break;
+                        case "idleaction": c.IdleAction = v == "2" ? 2 : 1; break;
+                        case "idleskipfullscreen": c.IdleSkipFullscreen = v != "0"; break;
+                        case "idleskipvideo": c.IdleSkipVideo = v != "0"; break;
                         case "pcinput": legacy.PcInput = v; break;
                         case "wakeoninput": c.WakeOnInput = v != "0"; break;
                         case "offrestart": c.OffRestartRaw = v == "1"; break;
@@ -132,7 +139,8 @@ namespace LgRemote
                 var lines = new List<string> { "currenttv=" + CurrentTv, "followdisplays=" + B(FollowDisplays),
                     "autostart=" + B(AutoStart), "onstartup=" + B(OnStartup), "onwake=" + B(OnWake),
                     "offshutdown=" + B(OffShutdown), "offsleep=" + B(OffSleep),
-                    "displayoff=" + DisplayOffAction, "wakeoninput=" + B(WakeOnInput), "offrestart=" + B(OffRestart), "lang=" + Lang, "advlast=" + AdvLast, "updatecheck=" + UpdateCheck, "service=" + B(ServiceWanted), "lastprofile=" + LastProfile };
+                    "displayoff=" + DisplayOffAction, "idleminutes=" + IdleMinutes, "idleaction=" + IdleAction,
+                    "idleskipfullscreen=" + B(IdleSkipFullscreen), "idleskipvideo=" + B(IdleSkipVideo), "wakeoninput=" + B(WakeOnInput), "offrestart=" + B(OffRestart), "lang=" + Lang, "advlast=" + AdvLast, "updatecheck=" + UpdateCheck, "service=" + B(ServiceWanted), "lastprofile=" + LastProfile };
                 string Clean(string x) => (x ?? "").Replace("|", "/").Replace("\r", "").Replace("\n", "");
                 foreach (var t in Tvs)
                     if (t.Ip != "" || Tvs.Count == 1) lines.Add("tv=" + string.Join("|", Clean(t.Name), Clean(t.Ip), Clean(t.Key), Clean(t.Mac), Clean(t.PcInput), Clean(t.Display), t.Active ? "1" : "0"));

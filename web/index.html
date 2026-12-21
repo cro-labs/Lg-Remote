@@ -183,6 +183,14 @@ button[data-tip]{position:relative}
   padding:8px 10px;border-radius:8px;background:var(--card);border:1px solid var(--border);box-shadow:0 6px 18px rgba(0,0,0,.3);
   font-weight:400;font-size:12px;line-height:1.4;color:var(--fg);white-space:normal;pointer-events:none}
 
+/* small “i” next to an option: what it does (same text as on the Help tab) */
+.hint{display:inline-block;width:14px;height:14px;margin-left:6px;border-radius:50%;border:1px solid var(--muted);color:var(--muted);
+  font:italic 600 10px/12px Georgia,"Times New Roman",serif;text-align:center;vertical-align:1px;cursor:help;opacity:.75;flex:none}
+.hint:hover,.hint:focus{color:var(--accent-fg);background:var(--accent);border-color:var(--accent);opacity:1;outline:none}
+#hintBox{position:fixed;z-index:50;max-width:320px;padding:9px 12px;border-radius:8px;background:var(--card);border:1px solid var(--border);
+  box-shadow:0 6px 18px rgba(0,0,0,.3);font-size:12px;line-height:1.45;color:var(--fg);pointer-events:none;visibility:hidden}
+#hintBox b{display:block;margin-bottom:3px}
+
 /* ---- switches ---- */
 .opt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--border)}
 .opt:last-child{border-bottom:none}
@@ -194,6 +202,9 @@ button[data-tip]{position:relative}
 .switch input:checked+span{background:var(--accent);border-color:var(--accent)}
 .switch input:checked+span::after{left:23px;background:#fff}
 .opt select{width:240px}
+.idlegrid{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
+.idlegrid .opt select{width:auto;min-width:130px}
+.idlegrid .opt:nth-child(3){border-bottom:none}
 .savebar{position:sticky;bottom:0;margin-top:8px;padding:8px 12px;border-radius:var(--radius);background:var(--card);border:1px solid var(--border);
   display:flex;align-items:center;gap:10px;box-shadow:0 -2px 12px rgba(0,0,0,.08)}
 .savebar .msg{font-size:13px;margin-left:6px}
@@ -392,7 +403,7 @@ dialog .tv{display:block;width:100%;text-align:left;margin-top:8px}
 
 <!-- ================= HELP ================= -->
 <section class="page" id="help">
-  <div class="infohead"><h1>Help</h1><span class="sub" style="margin:0">What each TV setting does</span></div>
+  <div class="infohead"><h1>Help</h1><span class="sub" style="margin:0">What each setting does</span></div>
   <div id="helpBody" class="notr"></div>
 </section>
 
@@ -432,12 +443,25 @@ dialog .tv{display:block;width:100%;text-align:left;margin-top:8px}
       <h2><i class="ico">&#xE713;</i>Behaviour</h2>
       <div class="opt"><div class="t">When Windows turns off the display (idle)</div>
         <select data-c="displayOff"><option value="0">Do nothing</option><option value="1">Turn off the TV screen only</option><option value="2">Turn off the TV</option></select></div>
-      <div class="opt"><div class="t">Turn off only if the TV is on the PC input<small>So the TV doesn't turn off while someone watches Netflix or plays PS5.</small></div>
+      <div class="opt"><div class="t">Turn off only if the TV is on the PC input</div>
         <select data-c="pcInput"><option value="">Any input (always turn off)</option><option value="HDMI_1">HDMI 1</option><option value="HDMI_2">HDMI 2</option><option value="HDMI_3">HDMI 3</option><option value="HDMI_4">HDMI 4</option></select></div>
-      <div class="opt"><div class="t">Turn the TV screen on with mouse or keyboard<small>After “Screen off”.</small></div><label class="switch"><input type="checkbox" data-c="wakeOnInput"><span></span></label></div>
-      <div class="opt"><div class="t">Start with Windows<small>Hidden in the tray next to the clock.</small></div><label class="switch"><input type="checkbox" data-c="autoStart"><span></span></label></div>
-      <div class="opt"><div class="t">Follow Windows display settings<small>A TV disabled as a display (Win+P, Display settings) isn't turned on with the PC; enabling or disabling it turns the TV on or off.</small></div><label class="switch"><input type="checkbox" data-c="followDisplays"><span></span></label></div>
+      <div class="idlegrid">
+        <div class="opt"><div class="t">Turn the TV screen on with mouse or keyboard</div><label class="switch"><input type="checkbox" data-c="wakeOnInput"><span></span></label></div>
+        <div class="opt"><div class="t">Start with Windows</div><label class="switch"><input type="checkbox" data-c="autoStart"><span></span></label></div>
+        <div class="opt"><div class="t">Follow Windows display settings</div><label class="switch"><input type="checkbox" data-c="followDisplays"><span></span></label></div>
+      </div>
       <div id="tvDispBox"></div>
+    </div>
+    <div class="card wide">
+      <h2><i class="ico">&#xE823;</i>Idle timer</h2>
+      <div class="idlegrid">
+        <div class="opt"><div class="t">When nobody uses the PC for</div>
+          <select data-c="idleMinutes"><option value="0">Off</option><option value="1">1 minute</option><option value="2">2 minutes</option><option value="3">3 minutes</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">60 minutes</option><option value="120">120 minutes</option></select></div>
+        <div class="opt"><div class="t">Then</div>
+          <select data-c="idleAction"><option value="1">Turn off the TV screen only</option><option value="2">Turn off the TV</option></select></div>
+        <div class="opt"><div class="t">Not while an app or game is fullscreen</div><label class="switch"><input type="checkbox" data-c="idleSkipFullscreen"><span></span></label></div>
+        <div class="opt"><div class="t">Not while a video is playing</div><label class="switch"><input type="checkbox" data-c="idleSkipVideo"><span></span></label></div>
+      </div>
     </div>
     <div class="card wide">
       <h2><i class="ico">&#xE912;</i>Service</h2>
@@ -456,6 +480,7 @@ dialog .tv{display:block;width:100%;text-align:left;margin-top:8px}
 </main>
 
 <div id="toastMsg"></div>
+<div id="hintBox" class="notr"></div>
 <dialog id="updDlg"><b id="updTitle"></b><div id="updNotes" class="notr"></div>
   <div class="btns" style="margin-top:12px;justify-content:flex-end"><button id="updLater">Later</button><button class="accent" id="updGo">Update now</button></div></dialog>
 <dialog id="pick"><b>Several TVs found</b><div id="pickList"></div><div class="btns" style="margin-top:12px;justify-content:flex-end"><button onclick="pick.close()">Cancel</button></div></dialog>
@@ -531,6 +556,14 @@ const I18N = {
   "When the PC shuts down": ["Kad se računalo gasi", "Wenn der PC herunterfährt"],
   "When the PC restarts": ["Kad se računalo restarta", "Wenn der PC neu startet"],
   "When the PC goes to sleep": ["Kad računalo ide spavati", "Wenn der PC in den Ruhezustand geht"],
+  "Idle timer": ["Mjerač neaktivnosti", "Inaktivitäts-Timer"],
+  "When nobody uses the PC for": ["Kad nitko ne koristi računalo", "Wenn niemand den PC benutzt"],
+  "Then": ["Tada", "Dann"],
+  "Not while an app or game is fullscreen": ["Ne dok je aplikacija ili igra preko cijelog ekrana", "Nicht, während eine App oder ein Spiel im Vollbild läuft"],
+  "Not while a video is playing": ["Ne dok se reproducira video", "Nicht, während ein Video läuft"],
+  "1 minute": ["1 minuta", "1 Minute"],
+  "2 minutes": ["2 minute", "2 Minuten"],
+  "3 minutes": ["3 minute", "3 Minuten"],
   "Behaviour": ["Ponašanje", "Verhalten"],
   "When Windows turns off the display (idle)": ["Kad Windows ugasi zaslon (neaktivnost)", "Wenn Windows den Bildschirm abschaltet (Inaktivität)"],
   "Do nothing": ["Ne radi ništa", "Nichts tun"],
@@ -566,7 +599,7 @@ const I18N = {
   "Light": ["Slabo", "Leicht"],
   "Gaming and PC": ["Igre i PC", "Gaming und PC"],
   "Help": ["Pomoć", "Hilfe"],
-  "What each TV setting does": ["Što radi koja postavka TV-a", "Was jede TV-Einstellung bewirkt"],
+  "What each setting does": ["Što radi koja postavka", "Was jede Einstellung bewirkt"],
   "Game Optimizer and HDMI": ["Game Optimizer i HDMI", "Game Optimizer und HDMI"],
   "Reads the current settings from the TV again and refreshes this page. Nothing is sent to the TV.": ["Ponovno čita trenutne postavke s TV-a i osvježava ovu stranicu. Ništa se ne šalje TV-u.", "Liest die aktuellen Einstellungen erneut vom TV und aktualisiert diese Seite. Es wird nichts an den TV gesendet."],
   "More TV settings": ["Ostale postavke TV-a", "Weitere TV-Einstellungen"],
@@ -751,6 +784,7 @@ const I18N = {
   "Disable": ["Isključi", "Deaktivieren"]
 };
 const I18N_RX = [
+  [/^(\d+) minutes$/, ["$1 minuta", "$1 Minuten"]],
   [/^Switching to “(.+)”…$/, ["Prebacujem na „$1”…", "Wechsle zu „$1“…"]],
   [/^Picture mode: (.+)$/, ["Način slike: $1", "Bildmodus: $1"]],
   [/^The TV didn't switch to “(.+)” \(still: (.*)\)\. In HDR only HDR modes are available\.$/, ["TV nije prebacio na „$1” (ostao: $2). U HDR-u su dostupni samo HDR načini.", "Der TV hat nicht zu „$1“ gewechselt (noch: $2). In HDR sind nur HDR-Modi verfügbar."]],
@@ -1154,6 +1188,68 @@ const HELP = [
      ['Allows Dolby Vision from a computer (only some apps and games use it). Leave it off if you only use normal HDR.',
       'Dopušta Dolby Vision s računala (koriste ga samo neke aplikacije i igre). Ostavi isključeno ako koristiš samo običan HDR.',
       'Erlaubt Dolby Vision vom Computer (nur manche Apps und Spiele nutzen es). Aus lassen, wenn du nur normales HDR nutzt.']]
+  ]],
+  [['Power on / off', null, '&#xE7E8;'], [
+    [['When the PC starts', 'Kad se računalo pokrene', 'Wenn der PC startet'],
+     ['Turns the TV on as soon as Windows starts. With the service installed this happens before you sign in.',
+      'Pali TV čim se Windows pokrene. Uz instaliran servis to radi i prije prijave.',
+      'Schaltet den TV ein, sobald Windows startet. Mit installiertem Dienst schon vor der Anmeldung.']],
+    [['When the PC wakes from sleep', 'Kad se računalo probudi iz spavanja', 'Wenn der PC aus dem Ruhezustand aufwacht'],
+     ['Turns the TV on every time the PC wakes – also when it wakes by itself at night, for example for an update.',
+      'Pali TV svaki put kad se računalo probudi – i kad se probudi samo po noći, npr. zbog ažuriranja.',
+      'Schaltet den TV bei jedem Aufwachen ein – auch wenn der PC nachts von selbst aufwacht, z. B. für ein Update.']],
+    [['When the PC shuts down', 'Kad se računalo gasi', 'Wenn der PC herunterfährt'],
+     ['Turns the TV off together with the PC.',
+      'Gasi TV zajedno s računalom.',
+      'Schaltet den TV zusammen mit dem PC aus.']],
+    [['When the PC restarts', 'Kad se računalo restarta', 'Wenn der PC neu startet'],
+     ['Usually best left off: the PC is back in a minute and the TV doesn\'t have to turn off and on again.',
+      'Obično je bolje isključeno: računalo se vrati za minutu, pa se TV ne mora gasiti i paliti.',
+      'Meist besser aus: Der PC ist nach einer Minute zurück und der TV muss nicht aus- und wieder eingeschaltet werden.']],
+    [['When the PC goes to sleep', 'Kad računalo ide spavati', 'Wenn der PC in den Ruhezustand geht'],
+     ['Turns the TV off when the PC goes to sleep, so it doesn\'t stay on with “No signal”.',
+      'Gasi TV kad računalo ode u mirovanje, da ne ostane upaljen s porukom „Nema signala”.',
+      'Schaltet den TV aus, wenn der PC in den Energiesparmodus geht, damit er nicht mit „Kein Signal” an bleibt.']],
+    [['When Windows turns off the display (idle)', 'Kad Windows ugasi zaslon (neaktivnost)', 'Wenn Windows den Bildschirm abschaltet (Inaktivität)'],
+     ['What the TV does when Windows turns its display off (Windows Settings → Power → Screen timeout). The time is set in Windows. If you want the time and exceptions here instead, use the Idle timer below.',
+      'Što TV radi kad Windows ugasi zaslon (Postavke Windowsa → Napajanje → isključivanje zaslona). Vrijeme se određuje u Windowsima. Ako vrijeme i iznimke želiš birati ovdje, koristi Mjerač neaktivnosti ispod.',
+      'Was der TV macht, wenn Windows den Bildschirm abschaltet (Windows-Einstellungen → Energie → Bildschirm-Timeout). Die Zeit wird in Windows eingestellt. Für Zeit und Ausnahmen hier in der App den Inaktivitäts-Timer unten nutzen.']],
+    [['Turn off only if the TV is on the PC input', 'Gasi TV samo ako je na ulazu računala', 'Nur ausschalten, wenn der TV auf dem PC-Eingang ist'],
+     ['Choose the HDMI input the PC is on. When the TV shows something else (Netflix, a console), the app leaves it alone. Applies to every way of turning off on this page.',
+      'Odaberi HDMI ulaz na kojem je računalo. Kad TV prikazuje nešto drugo (Netflix, konzolu), program ga ne dira. Vrijedi za sva gašenja na ovoj kartici.',
+      'Wähle den HDMI-Eingang des PCs. Zeigt der TV etwas anderes (Netflix, Konsole), lässt die App ihn in Ruhe. Gilt für jedes Ausschalten auf dieser Seite.']],
+    [['Turn the TV screen on with mouse or keyboard', 'Uključi ekran TV-a mišem ili tipkom', 'TV-Bildschirm mit Maus oder Taste einschalten'],
+     ['After you click “Screen off”, moving the mouse or pressing a key brings the picture back. Without it, use “Screen on” or the TV remote. The idle timer always brings the picture back.',
+      'Nakon klika na „Isključi ekran” slika se vraća pomakom miša ili pritiskom tipke. Bez toga koristi „Ekran uključi” ili daljinski. Mjerač neaktivnosti uvijek sam vraća sliku.',
+      'Nach „Bildschirm aus” holt eine Mausbewegung oder ein Tastendruck das Bild zurück. Ohne diese Option „Bildschirm an” oder die TV-Fernbedienung nutzen. Der Inaktivitäts-Timer holt das Bild immer zurück.']],
+    [['Start with Windows', 'Pokreni program s Windowsima', 'Mit Windows starten'],
+     ['The app starts hidden in the tray. It has to be running for the idle timer and most options on this page to work.',
+      'Program se pokreće skriven u traci pored sata. Mora raditi da bi radili mjerač neaktivnosti i većina opcija na ovoj kartici.',
+      'Die App startet versteckt im Infobereich. Sie muss laufen, damit der Inaktivitäts-Timer und die meisten Optionen dieser Seite funktionieren.']],
+    [['Follow Windows display settings', 'Prati postavke zaslona u Windowsima', 'Windows-Anzeigeeinstellungen folgen'],
+     ['For several displays. When you disable the TV as a display (Win+P), the app turns it off and stops turning it on with the PC; enabling it turns it on again.',
+      'Za više zaslona. Kad TV isključiš kao zaslon (Win+P), program ga ugasi i više ga ne pali s računalom; kad ga opet uključiš, upali ga.',
+      'Für mehrere Bildschirme. Deaktivierst du den TV als Anzeige (Win+P), schaltet die App ihn aus und nicht mehr mit dem PC ein; aktivierst du ihn wieder, schaltet sie ihn ein.']],
+    [['When nobody uses the PC for', 'Kad nitko ne koristi računalo', 'Wenn niemand den PC benutzt'],
+     ['The app\'s own idle timer. After this long without mouse or keyboard the TV turns off; touching the mouse or a key brings it back. Protects the OLED panel from a static desktop. Set it shorter than the screen timeout in Windows. Video wallpapers don\'t disturb it, and tiny movements of a mouse nobody is touching are ignored. A game controller doesn\'t count as mouse or keyboard.',
+      'Vlastiti mjerač neaktivnosti. Nakon toliko vremena bez miša i tipkovnice TV se ugasi, a vrati se čim pomakneš miš ili pritisneš tipku. Čuva OLED panel od statične radne površine. Postavi ga kraće od isključivanja zaslona u Windowsima. Video pozadine mu ne smetaju, a sitno pomicanje miša koji nitko ne dira se zanemaruje. Kontroler za igre se ne računa kao miš ili tipkovnica.',
+      'Eigener Inaktivitäts-Timer der App. Nach dieser Zeit ohne Maus und Tastatur geht der TV aus; eine Mausbewegung oder Taste holt ihn zurück. Schützt das OLED-Panel vor einem statischen Desktop. Kürzer einstellen als das Bildschirm-Timeout in Windows. Video-Hintergründe stören ihn nicht, und winzige Bewegungen einer unberührten Maus werden ignoriert. Ein Gamecontroller zählt nicht als Maus oder Tastatur.']],
+    [['Then', 'Tada', 'Dann'],
+     ['Screen only: the picture goes off, sound keeps playing and it\'s back almost at once. Turn off the TV: saves more power, but takes several seconds to come back.',
+      'Samo ekran: ugasi se slika, zvuk ostaje i sve se vrati gotovo odmah. Ugasi TV: manja potrošnja, ali povratak traje nekoliko sekundi.',
+      'Nur Bildschirm: Das Bild geht aus, der Ton läuft weiter und es ist fast sofort zurück. TV ausschalten: spart mehr Strom, braucht aber einige Sekunden zum Zurückkommen.']],
+    [['Not while an app or game is fullscreen', 'Ne dok je aplikacija ili igra preko cijelog ekrana', 'Nicht, während eine App oder ein Spiel im Vollbild läuft'],
+     ['Keeps the TV on while you play with a controller or watch something fullscreen. Looks at the window in front; the desktop with a video wallpaper (Wallpaper Engine, Lively) doesn\'t count. The countdown starts over when you leave fullscreen.',
+      'Drži TV upaljenim dok igraš kontrolerom ili gledaš nešto preko cijelog ekrana. Gleda se prozor u prvom planu; radna površina s video pozadinom (Wallpaper Engine, Lively) se ne računa. Odbrojavanje kreće ispočetka kad izađeš iz cijelog ekrana.',
+      'Lässt den TV an, während du mit dem Controller spielst oder etwas im Vollbild ansiehst. Es zählt das Fenster im Vordergrund; der Desktop mit Video-Hintergrund (Wallpaper Engine, Lively) zählt nicht. Nach dem Verlassen des Vollbilds beginnt die Zeit von vorn.']],
+    [['Not while a video is playing', 'Ne dok se reproducira video', 'Nicht, während ein Video läuft'],
+     ['Also for videos in a window. Browsers and players tell Windows to keep the display on while a video plays, and the app looks at that. If the TV never turns off, some program does this all the time – log.txt says so; then turn this option off.',
+      'I za video u prozoru. Preglednici i playeri javljaju Windowsima da ne gase zaslon dok video svira, a program to prati. Ako se TV nikad ne ugasi, neki program to javlja stalno – piše u log.txt; tada isključi ovu opciju.',
+      'Auch für Videos im Fenster. Browser und Player melden Windows, dass der Bildschirm anbleiben soll, solange ein Video läuft; darauf achtet die App. Geht der TV nie aus, meldet das ein Programm ständig – steht in log.txt; dann diese Option ausschalten.']],
+    [['Service', 'Servis', 'Dienst'],
+     ['A small Windows service that turns the TV on and off at startup, shutdown and sleep even when nobody is signed in or the app is closed. The idle timer needs the app itself.',
+      'Mali Windows servis koji pali i gasi TV pri paljenju, gašenju i mirovanju i kad nitko nije prijavljen ili je program zatvoren. Mjerač neaktivnosti radi samo dok je program pokrenut.',
+      'Ein kleiner Windows-Dienst, der den TV beim Starten, Herunterfahren und Energiesparen ein- und ausschaltet, auch wenn niemand angemeldet oder die App geschlossen ist. Der Inaktivitäts-Timer braucht die App selbst.']]
   ]]
 ];
 function renderHelp() {
@@ -1165,6 +1261,39 @@ function renderHelp() {
     (card ? `<span class="arrow">›</span><span>${esc2(trText(card))}</span>` : '') + `</h2>` +
     `<dl>${items.map(([t, d]) => `<dt>${esc2(t[li])}</dt><dd>${esc2(d[li])}</dd>`).join('')}</dl></div>`).join('');
 }
+
+// ---- “i” next to the options: the Help text on hover ----
+const HINTS = {};
+HELP.forEach(([, items]) => items.forEach(it => HINTS[it[0][0]] = it));
+// options that share one Help entry, or are named a little differently there
+const HINT_ALIAS = {
+  'Noise reduction': 'Noise reduction / MPEG noise reduction', 'MPEG noise reduction': 'Noise reduction / MPEG noise reduction',
+  'Game Contrast': 'Game Contrast / Black Level / Sharpness / Colour Depth', 'Game Black Level': 'Game Contrast / Black Level / Sharpness / Colour Depth',
+  'Game Sharpness': 'Game Contrast / Black Level / Sharpness / Colour Depth', 'Game Colour Depth': 'Game Contrast / Black Level / Sharpness / Colour Depth',
+  'HDR': 'HDR and SDR content brightness', 'SDR content brightness': 'HDR and SDR content brightness',
+  'Works on the sign-in screen too, before anyone signs in': 'Service'
+};
+function addHints() {   // runs before the page is translated, so the labels are still the English source
+  $$('.adv > span, .slider > span:first-child, .row2 > span, .opt > .t, .advbar .dim').forEach(el => {
+    const first = el.firstChild, key = first.nodeValue.trim(), id = HINTS[key] ? key : HINT_ALIAS[key];
+    if (!id) return;
+    const i = document.createElement('span');
+    i.className = 'hint notr'; i.textContent = 'i'; i.tabIndex = 0; i.dataset.hint = id;
+    first.after(i);
+  });
+}
+function showHint(el) {
+  const it = HINTS[el.dataset.hint], li = LANG === 0 ? 1 : LANG === 2 ? 2 : 0, b = $('#hintBox');
+  b.innerHTML = `<b>${esc(it[0][li])}</b>${esc(it[1][li])}`;
+  const r = el.getBoundingClientRect(), w = b.offsetWidth, h = b.offsetHeight, W = innerWidth, H = innerHeight;
+  b.style.left = Math.max(8, Math.min(r.left - 12, W - w - 8)) + 'px';
+  b.style.top = (r.bottom + 8 + h <= H - 4 ? r.bottom + 8 : Math.max(4, r.top - h - 8)) + 'px';   // above when there's no room below
+  b.style.visibility = 'visible';
+}
+const hideHint = () => { $('#hintBox').style.visibility = 'hidden'; };
+for (const ev of ['mouseover', 'focusin']) document.addEventListener(ev, e => { if (e.target.classList?.contains('hint')) showHint(e.target); });
+for (const ev of ['mouseout', 'focusout']) document.addEventListener(ev, e => { if (e.target.classList?.contains('hint')) hideHint(); });
+document.addEventListener('scroll', hideHint, true);
 
 function applyAdv(m) {
   $$('.advpage select').forEach(s => {
@@ -1222,6 +1351,8 @@ $('#mode').onchange = e => send('picMode', { id: e.target.value });
 $('#advMode').onchange = e => send('picMode', { id: e.target.value });
 $('#gamma').onchange = e => send('picSet', { key: 'gamma', value: e.target.value });
 $('#energy').onchange = e => send('picSet', { key: 'energySaving', value: e.target.value });
+
+addHints();
 
 // ---- power on / off ----
 $$('[data-c]').forEach(el => el.onchange = () => { dirty = true; $('#saveMsg').textContent = 'Changes not saved'; $('#saveMsg').style.color = '#d97706'; });

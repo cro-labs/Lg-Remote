@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.11 – 2026-12-21
+
+### New
+- **Idle timer** (Power on / off tab) – turns off the TV screen (or the TV) after 1–120 minutes without mouse or keyboard, independent of the Windows display timeout; the mouse or a key brings it back.
+  - Doesn't turn off while an app or game is fullscreen or a video is playing (two separate switches).
+  - Works with video wallpapers (Wallpaper Engine, Lively): the desktop isn't taken for a fullscreen app, and only real input turns the TV back on, so the screen can't go into an off/on loop.
+  - Tiny movements of a mouse nobody is touching are ignored.
+- **Info icons** – hover over the “i” next to an option to see what it does, without opening the Help tab.
+- Help now also explains the Power on / off tab.
+
 ## v1.10 – 2026-12-10
 
 ### New
